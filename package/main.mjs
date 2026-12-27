@@ -12908,7 +12908,8 @@ var init_results = __esm({
       why: external_exports.string().max(500).optional().describe("Why there is no picture."),
       errors: external_exports.array(external_exports.string().max(500)).max(20),
       failed: external_exports.array(Failed).max(20),
-      wide: external_exports.number().int().min(0).describe("How many pixels wider than the window the page is.")
+      wide: external_exports.number().int().min(0).describe("How many pixels wider than the window the page is."),
+      moving: external_exports.boolean().optional().describe("It never stood still, so the picture shows one moment, and that can be a loading screen.")
     }).strict();
     LookResult = external_exports.object({ pages: external_exports.array(LookPage).max(100) }).strict();
     CommandInput = external_exports.object({
@@ -12974,8 +12975,8 @@ var init_signup = __esm({
 
 // packages/contract/src/checkup.ts
 function addressIn(text4) {
-  const whole2 = text4.match(/https?:\/\/[^\s<>"'“”]+/gi) ?? [], bare2 = /\s/.test(text4) ? text4.match(/(?<![\w@./-])(?:[a-z0-9-]+\.)+[a-z]{2,}(?::\d+)?(?:[/?][^\s<>"'“”]*)?(?!@)/gi) ?? [] : [];
-  const one = whole2.length === 1 ? whole2[0] : !whole2.length && bare2.length === 1 && text4.split(/\s+/).length > 2 ? bare2[0] : text4;
+  const whole2 = text4.match(/https?:\/\/[^\s<>"'“”]+/gi) ?? [], bare3 = /\s/.test(text4) ? text4.match(/(?<![\w@./-])(?:[a-z0-9-]+\.)+[a-z]{2,}(?::\d+)?(?:[/?][^\s<>"'“”]*)?(?!@)/gi) ?? [] : [];
+  const one = whole2.length === 1 ? whole2[0] : !whole2.length && bare3.length === 1 && text4.split(/\s+/).length > 2 ? bare3[0] : text4;
   return one.replace(/^[<("'“]+|[>)"'”.,;!]+$/g, "").replace(/^h?t{1,2}p(s?)[:;]?\/{1,3}(?=[^/])/i, (_, s2) => `http${s2}://`);
 }
 var phone, desk, views, viewNames, secretKinds, s, own2, n, low, also2, threw, secret, seconds, size, kinds, findingKinds, Finding, CheckAddress, NewCheck, CheckupInput, Looked, CheckupResult;
@@ -13394,15 +13395,17 @@ var init_checkup = __esm({
 });
 
 // packages/contract/src/opens.ts
-function opens(path, read5) {
+function whatOpens(path, read5) {
   const name2 = path.split("/").at(-1);
-  if (byFolder.test(path) || byName.some((n2) => n2.test(name2))) return true;
+  if (byFolder.test(path) || byName.some((n2) => n2.test(name2))) return "account";
   const text4 = read5();
-  if (packers.test(name2) && /(_auth|_authToken|_password|npmAuthToken|npmAuthIdent)["']?\s*[=:]\s*["']?(?!\$)[^\s"']/i.test(text4)) return true;
-  if (/^(auth|tokens?)\.json$/i.test(name2) && /"(access_?token|refresh_?token|id_?token|bearer|password|\w*api_?key|github\.com)"\s*:\s*"[^"\s]{20,}"/i.test(text4)) return true;
-  return /-----BEGIN [A-Z ]*PRIVATE KEY( BLOCK)?-----|AGE-SECRET-KEY-1[0-9A-Z]{40}|^PuTTY-User-Key-File-\d/m.test(text4) || cookies(name2, text4);
+  if (packers.test(name2) && /(_auth|_authToken|_password|npmAuthToken|npmAuthIdent)["']?\s*[=:]\s*["']?(?!\$)[^\s"']/i.test(text4)) return "account";
+  if (/^(auth|tokens?)\.json$/i.test(name2) && /"(access_?token|refresh_?token|id_?token|bearer|password|\w*api_?key|github\.com)"\s*:\s*"[^"\s]{20,}"/i.test(text4)) return "account";
+  if (/-----BEGIN [A-Z ]*PRIVATE KEY BLOCK-----|AGE-SECRET-KEY-1[0-9A-Z]{40}|^PuTTY-User-Key-File-\d/m.test(text4) || cookies(name2, text4)) return "account";
+  if (head.test(text4)) return /"(private_key_id|client_email)"\s*:/.test(text4) ? "account" : "key";
+  return asFile.test(name2) ? "key" : void 0;
 }
-var byName, byFolder, packers, cookies;
+var byName, asFile, head, byFolder, packers, cookies, opens, keepFile;
 var init_opens = __esm({
   "packages/contract/src/opens.ts"() {
     "use strict";
@@ -13411,7 +13414,8 @@ var init_opens = __esm({
       /^\.env/i,
       /\.env$/i,
       /^\.dev\.vars/i,
-      /\.(pem|key|p12|pfx|p8|cer|crt|der|jks|keystore|mobileprovision|ovpn|kdbx|gpg|tfstate|tfvars)$/i,
+      /\.private-key\.pem$/i,
+      /\.(p8|mobileprovision|ovpn|kdbx|gpg|tfstate|tfvars)$/i,
       /\.tfstate\./i,
       /^id_(rsa|dsa|ecdsa|ed25519)/i,
       /^\.(netrc|pgpass|git-credentials|pypirc|htpasswd|dockercfg|secrets?|s3cfg|boto|my\.cnf|vault[_-](pass|token))$/i,
@@ -13426,9 +13430,13 @@ var init_opens = __esm({
       /^\.?cookie-?jar(\.(txt|json))?$/i,
       /^storage[-_]?state[^/]*\.json$/i
     ];
+    asFile = /\.(pem|key|p12|pfx|cer|crt|der|jks|keystore)$/i;
+    head = /-----BEGIN [A-Z ]*PRIVATE KEY-----/;
     byFolder = new RegExp(`(^|/)(\\.(ssh|aws|gnupg|kube|docker|azure|auth|${brand.folder.slice(1)})|\\.config/(gh|gcloud))/`);
     packers = /^\.(npmrc|yarnrc|yarnrc\.yml)$/;
     cookies = (name2, text4) => /^# (Netscape )?HTTP Cookie File/m.test(text4) || /\.(json|har)$/i.test(name2) && (/"httpOnly"\s*:/.test(text4) && /"domain"\s*:/.test(text4) && /"value"\s*:\s*"[^"]{8,}"/.test(text4) || /"name"\s*:\s*"(cookie|set-cookie|authorization)"\s*,\s*"value"\s*:\s*"[^"]{8,}"/i.test(text4));
+    opens = (path, read5) => !!whatOpens(path, read5);
+    keepFile = `${brand.folder}keep`;
   }
 });
 
@@ -13615,11 +13623,16 @@ var init_machines = __esm({
 });
 
 // packages/contract/src/plans.ts
-var PlanId, runMeans, Limits;
+var plans, PlanId, runMeans, Limits;
 var init_plans = __esm({
   "packages/contract/src/plans.ts"() {
     "use strict";
     init_zod();
+    plans = {
+      free: { name: "Free", month: 0, year: 0, proofs: 20, machines: 1, kept: 3, atOnce: 1, sites: 3, people: 1, days: 30, runs: 20, commands: 40 },
+      pro: { name: "Pro", month: 29, year: 290, proofs: 150, machines: 3, kept: 50, atOnce: 5, sites: 25, people: 3, days: 90, runs: null, commands: 600 },
+      team: { name: "Team", month: 99, year: 990, proofs: 600, machines: 10, kept: 500, atOnce: 7, sites: 1e3, people: 25, days: 90, runs: null, commands: 3e3 }
+    };
     PlanId = external_exports.enum(["free", "pro", "team"]);
     runMeans = "A run is one command on one of our computers, like your tests or a build, whether it passes or fails.";
     Limits = external_exports.object({
@@ -13672,6 +13685,13 @@ var init_later = __esm({
   }
 });
 
+// packages/contract/src/inside.ts
+var init_inside = __esm({
+  "packages/contract/src/inside.ts"() {
+    "use strict";
+  }
+});
+
 // packages/contract/src/macs.ts
 var MacModel, macTimes, MacTime, macSpans, macRules, macAnew, macAgents, macInside, macMinutes, minutesWord, soonWords, macSoon, free, none, macPromise, heats, LOW_DISK, NewRental, HOUR, DAY, behind, macHost, diskWords, macSize, macGoesOn, macPurpose;
 var init_macs = __esm({
@@ -13679,6 +13699,7 @@ var init_macs = __esm({
     "use strict";
     init_zod();
     init_billing();
+    init_inside();
     MacModel = external_exports.enum(["small", "big"]);
     macTimes = ["day", "week", "month"];
     MacTime = external_exports.enum(macTimes);
@@ -13701,7 +13722,7 @@ var init_macs = __esm({
     };
     macAnew = "under two minutes";
     macAgents = false;
-    macInside = macAnew && "You get a fresh copy of macOS made just for you, and nobody else is on that Mac. It runs in a virtual machine on one of ours, which keeps the rest of the memory and disk. So anything that needs its own virtual machine won’t run in it, like Docker Desktop or an Android emulator, and you can’t sign in to the App Store there.";
+    macInside = macAnew && "You get a fresh copy of macOS made just for you, and nobody else is on that Mac. It runs in a virtual machine on one of ours. So anything that needs its own virtual machine won’t run in it, like Docker Desktop or an Android emulator, and you can’t sign in to the App Store there.";
     macMinutes = 1;
     minutesWord = (minutes) => minutes === 1 ? "a minute" : `${minutes} minutes`;
     soonWords = (minutes) => minutes ? { yours: `it’s usually yours in about ${minutesWord(minutes)}, within 24 hours at the latest`, sign: `usually yours in about ${minutesWord(minutes)}`, when: `usually in about ${minutesWord(minutes)}, within 24 hours at the latest` } : { yours: "it’s yours within a day", sign: "yours within a day", when: "within a day" };
@@ -13717,7 +13738,7 @@ var init_macs = __esm({
     behind = 6 * HOUR;
     macHost = (name2) => name2.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40);
     diskWords = (gb) => gb >= 1e3 ? `${gb / 1e3} TB` : `${gb} GB`;
-    macSize = (m) => `${m.memory} GB of memory, ${diskWords(m.disk)} of disk`;
+    macSize = (m) => `${m.memory} GB of memory${m.disk ? `, ${diskWords(m.disk)} of disk` : ""}`;
     macGoesOn = (every) => every === "month";
     macPurpose = "I’ll use it to develop software: to write it, build it and test it. I accept Apple’s licenses for macOS and Xcode. I want it as soon as it’s ready, and if I withdraw within 14 days, I pay for the days I had it.";
   }
@@ -13755,7 +13776,7 @@ var init_unit = __esm({
       }),
       /** Somebody stands before one of its doors: call back with this number, and bring them there. `steady`: to SSH too, by a way that outlives its line (steady.ts). */
       external_exports.object({ say: external_exports.literal("bring"), way: external_exports.string(), to: external_exports.enum(wayTos) }),
-      /** Its customer wants it to start anew. `at`: when they pressed. Each is done once, however often it is heard. */
+      /** Its customer wants it to start anew, or an owner does while nobody has it. `at`: when they pressed. Each is done once, however often it is heard. */
       external_exports.object({ say: external_exports.literal("anew"), at: external_exports.number().int() }),
       /** It belongs to another site of ours from now on, which gave these letters for it. Only heard while nobody has it (packages/mac/src/moves.ts). */
       external_exports.object({ say: external_exports.literal("moves"), site: external_exports.string().max(200).regex(/^https?:\/\/[\w.:-]+$/), word: external_exports.string().regex(/^[0-9a-z]{8}$/) })
@@ -14146,7 +14167,7 @@ var init_ready = __esm({
 
 // packages/contract/src/telling.ts
 function plain2(out2) {
-  const lines2 = out2.replace(colours, "").split("\n").map((l) => l.slice(l.lastIndexOf("\r", l.length - 2) + 1).trimEnd()), kept = [];
+  const lines2 = bare(out2).split("\n").map((l) => l.slice(l.lastIndexOf("\r", l.length - 2) + 1).trimEnd()), kept = [];
   for (let i = 0; i < lines2.length; i++) {
     const own3 = lines2[i].replace(/^npm (error|ERR!) ?/, "");
     if (help.test(own3)) {
@@ -14179,11 +14200,12 @@ function telling(out2, failed2, most = failed2 ? 4e3 : 3e3) {
   if (takes.size <= LAST) return { text: whole2.slice(-most / 2).replace(/^[^\n]*\n/, ""), all: false };
   return { text: [...takes].sort((a, b) => a - b).flatMap((at2, i, all2) => i && at2 > all2[i - 1] + 1 ? ["…", lines2[at2]] : [lines2[at2]]).join("\n"), all: false };
 }
-var colours, talk, bad, fine, help, LAST;
+var colours, bare, talk, bad, fine, help, LAST;
 var init_telling = __esm({
   "packages/contract/src/telling.ts"() {
     "use strict";
     colours = /\x1b\[[0-9;?]*[A-Za-z]|\x1b\][^\x07]*\x07/g;
+    bare = (text4) => text4.replace(colours, "");
     talk = /^npm (notice|warn (deprecated|old lockfile))\b|^npm (error|ERR!)( A complete log of this run.*| errno .*)?\s*$|^\s+at (async )?.*(\(node:|node:internal|\/node_modules\/)|^\s*$/;
     bad = /\b(errors?|fail(s|ed|ing|ures?)?|exception|panic(ked)?|fatal|traceback|expected|received|actual|cannot|can't|could not|unable|not found|no such|missing|refused|denied|timed out|timeout|stays closed|killed)\b|\w(Error|Exception)\b|^\s*[✗✕✖✘●×]|^\s*not ok\b|^E\s/i;
     fine = /^\s*(✓|✔|√|ok \d|PASS\b)|\b(0|no) (errors?|fail(ed|ures|ing)?)\b|\bfail(ed|ures)?:? 0\b/i;
@@ -14235,23 +14257,33 @@ function pictureOf(r, says, fallback) {
   const p = run9 && (run9.pictures.find((x) => x.of === "fault") ?? run9.pictures.find((x) => x.of === "end") ?? run9.pictures.at(-1)), job2 = run9?.job ?? fallback;
   return p && job2 ? [{ job: job2, name: p.file, says }] : [];
 }
-async function until(g, first, again2) {
+function soFar(it) {
+  const { state, seconds: seconds2, note, waits } = it, last = state === "running" && note ? bare(note).trim() : "";
+  return state === "waiting" && waits ? `. ${waits}` : `${seconds2 ? ` after ${long(seconds2)}` : ""}.${last ? ` Latest: ${theirs(last, 160)}` : ""}`;
+}
+async function untilOver(g, first, again2, beat = BEAT) {
   const end = Date.now() + g.patience * 1e3;
-  let it = first, said = "";
+  let it = first, said = "", next = Date.now() + beat;
   while (!over(it.state)) {
     const left2 = (end - Date.now()) / 1e3;
     if (left2 < 1) break;
     const began = Date.now();
-    it = await again2(Math.min(20, left2));
+    it = await again2(Math.min(20, left2, Math.max(1, (next - began) / 1e3)));
     const waits = it.waits;
-    if (waits && waits !== said) g.note?.(said = waits);
+    if (waits && waits !== said) {
+      g.note?.(said = waits);
+      next = Date.now() + beat;
+    } else if (!over(it.state) && Date.now() >= next) {
+      g.note?.(`Still ${it.state === "waiting" ? "waiting" : "running"}${soFar(it)}`);
+      next = Date.now() + beat;
+    }
     if (!over(it.state) && Date.now() - began < 1e3) await new Promise((go) => setTimeout(go, 1e3));
     g.signal?.throwIfAborted();
   }
   return it;
 }
 async function proofAnswer(g, first) {
-  const p = await until(g, first, (wait2) => g.client.proof(first.id, wait2)), bug2 = p.case.number;
+  const p = await untilOver(g, first, (wait2) => g.client.proof(first.id, wait2)), bug2 = p.case.number;
   if (!over(p.state)) return stillRunning(g, p.id, p, [p.before, p.after].flatMap((s2) => s2?.devices ?? []).reduce((n2, d) => n2 + d.runs.length, 0));
   if (p.state !== "done") return { text: list([`Bug ${bug2}: this run ${p.state === "cancelled" ? "was canceled" : "didn’t finish"}, so it says nothing about the page. ${p.error ?? ""}`.trim(), `Next: run it again. The failed run cost nothing.`]), code: 3, data: p, pictures: [] };
   const [c, status] = await Promise.all([g.client.case(p.case.id).catch(() => void 0), howItStands(g)]);
@@ -14298,11 +14330,12 @@ function whatItSaw(p) {
   if (p.wide) lines2.push(`- The page is ${p.wide} pixels too wide, so it scrolls sideways.`);
   if (p.errors.length) lines2.push(`- ${many(p.errors.length, "error")} on the page: ${p.errors.slice(0, 3).map((e) => theirs(e, 200)).join(" | ")}`);
   if (p.failed.length) lines2.push(`- ${many(p.failed.length, "request")} failed: ${p.failed.slice(0, 3).map((f) => `${flat(f.url, 120)} (${flat(f.why, 120)})`).join(", ")}`);
+  if (p.moving) lines2.push("- It never stood still, so the picture shows one moment of it. That can be a loading screen or half an animation. Look at it before you say how the page looks.");
   if (lines2.length === 1 && !p.why) lines2.push("- No errors, no failed requests, nothing runs off the side. Look at the picture to see if it looks right.");
   return lines2.join("\n");
 }
 async function lookAnswer(g, first) {
-  const job2 = await until(g, first, (wait2) => g.client.job(first.id, wait2));
+  const job2 = await untilOver(g, first, (wait2) => g.client.job(first.id, wait2));
   if (!over(job2.state)) return stillRunning(g, job2.id, job2);
   if (!job2.result) return failed(job2);
   const pages = job2.result.pages, bad2 = pages.filter((p) => !p.picture || (p.status ?? 200) >= 400);
@@ -14345,7 +14378,7 @@ Next: ${step(g, "wait_for", { id: c.id })}`, code: 2, data: c, pictures: [] };
   };
 }
 async function commandAnswer(g, first, run9, sent2) {
-  const job2 = await until(g, first, (wait2) => g.client.job(first.id, wait2));
+  const job2 = await untilOver(g, first, (wait2) => g.client.job(first.id, wait2));
   if (!over(job2.state)) {
     const more = stillRunning(g, job2.id, job2);
     return sent2 ? { ...more, text: `${sent2.says}
@@ -14359,6 +14392,7 @@ ${more.text}` } : more;
     text: list([
       before ? `${line4} never started: the setup command exited with ${r.code}.` : `${line4} ${bad2 ? "failed: it" : ""} exited with ${r.code} on ${job2.machine?.name ?? "one of our computers"} after ${many(Math.round(job2.seconds), "second")}.${whole2 ? bad2 ? " The part that says why:" : " The end of the output:" : ""}`.replace("  ", " "),
       printed(text4),
+      bad2 && job2.shut?.length ? `It asked for ${job2.shut.map((h) => flat(h, 100)).join(", ")}, and couldn’t reach ${job2.shut.length === 1 ? "it" : "them"}. In a trial and on ${plans.free.name}, a command only reaches the places packages come from. If yours needs more, use a paid plan (${brand.site}/pricing) or your own machine.` : "",
       sent2?.says ?? "",
       job2.files.length ? `Files: ${job2.files.map((f) => f.name).join(", ")}` : "",
       next && `Next: ${next}`
@@ -14376,7 +14410,7 @@ function failed(job2) {
 Next: ${refused ? "run a command that’s allowed there, or have its owner allow this one" : `run it again${late ? ", with less to do" : ""}`}.`, code: 3, data: job2, pictures: [] };
 }
 async function releaseAnswer(g, first) {
-  const r = await until(g, first, (wait2) => g.client.release(first.id, wait2));
+  const r = await untilOver(g, first, (wait2) => g.client.release(first.id, wait2));
   if (!over(r.state)) return stillRunning(g, r.id, r);
   if (r.state !== "done") return { text: `The check didn’t finish, so it says nothing about the page.
 Next: run it again.`, code: 3, data: r, pictures: [] };
@@ -14488,7 +14522,7 @@ async function small(client, p) {
   }
   return null;
 }
-var commandOf, jobOf, onlyInformation, instructions, macInstructions, ordered, inTurn, list, many, cut, flat, theirs, printed, names2, day, newAddress, person, howItStands, marked, only, stillRunning, stateNames, caseLine, inWords, oldVersion, oneLine, say, local, tidy, bug, ons, url2, label, commit, headers, version2, versionOf, reads, writes, tool, example, machine, macFolder, send, Compare, tools, whenPaid, called, noneNow, macList, rentalLine, healthLine, runsLeft, named2, made, toolList, asIn, whatThereIs, far;
+var commandOf, jobOf, onlyInformation, instructions, macInstructions, ordered, inTurn, list, many, cut, flat, theirs, printed, names2, day, newAddress, person, howItStands, marked, only, BEAT, stillRunning, stateNames, caseLine, inWords, oldVersion, oneLine, say, local, tidy, bug, ons, url2, label, commit, headers, version2, versionOf, reads, writes, tool, example, machine, macFolder, send, Compare, tools, whenPaid, called, noneNow, macList, rentalLine, healthLine, runsLeft, named2, made, toolList, asIn, whatThereIs, far;
 var init_tools = __esm({
   "packages/contract/src/tools.ts"() {
     "use strict";
@@ -14508,6 +14542,7 @@ var init_tools = __esm({
     init_ready();
     init_results();
     init_steps();
+    init_compare();
     init_telling();
     commandOf = {
       open_page: "look",
@@ -14570,7 +14605,8 @@ ${text4.replace(/<(?=\/?output\b)/gi, "‹")}
     howItStands = (g) => g.client.status().catch(() => null);
     marked = (lines2, said = "") => lines2.length ? [...lines2.filter((l) => !said.includes(l)), notOurs] : lines2;
     only = (s2, d) => s2?.devices.find((r) => deviceKey(r.device) === deviceKey(d));
-    stillRunning = (g, id, data, runs2 = 0) => ({ text: `Still running${runs2 ? `, ${many(runs2, "run")} so far` : ""}.
+    BEAT = 3e4;
+    stillRunning = (g, id, data, runs2 = 0) => ({ text: `Still ${data.state === "waiting" ? "waiting" : "running"}${runs2 ? `, ${many(runs2, "run")} so far.` : soFar(data)}
 Next: ${step(g, "wait_for", { id })}`, code: 2, data, pictures: [] });
     stateNames = { new: "new, never seen failing", reproduced: "open, seen failing", fixed: "fixed", still_broken: "still broken", not_reproduced: "didn’t show up", back: "BACK, it was fixed before" };
     caseLine = (c) => `${c.number}. ${flat(c.title)} [${stateNames[c.state]}${c.kept ? ", kept" : ""}] ${c.url} on ${deviceName(c.device)}`;
@@ -14860,11 +14896,11 @@ Anyone with this link can see the ${proof.startsWith("rcp_") ? "receipt" : "proo
         run: async (_, g) => statusAnswer(await g.client.status())
       })
     ];
-    whenPaid = (pays, comes) => pays === "now" ? `One is available now: ${macPromise.free}.` : `They’re all taken right now: ${macPromise.none}, which is ${day(comes)}.`;
+    whenPaid = (pays, comes) => pays === "now" ? `One is available now: ${macPromise.free}.` : `They’re all taken right now: ${macPromise.none}${comes ? `, which is ${day(comes)}` : ""}.`;
     called = (m) => `${m.name} ${m.chip}`;
     noneNow = "You can’t order a Mac right now.";
     macList = (g, { macs: macs2, open: open2, says }) => !macs2.length ? says ?? noneNow : list([
-      ...macs2.map((m) => `${m.model}: ${called(m)}, ${m.holds ?? macSize(m)}. ${(m.open ?? open2).map((t2) => `${dollars(m[t2])} a ${t2}`).join(", ")}. ${whenPaid(m.pays, m.comes)}`),
+      ...macs2.map((m) => `${m.model}: ${called(m)}, ${m.holds ?? macSize(m)}. ${m.access ? `${m.access}. ` : ""}${(m.open ?? open2).map((t2) => `${dollars(m[t2])} a ${t2}`).join(", ")}. ${whenPaid(m.pays, m.comes)}`),
       `You can rent ${macSpans(open2)} right now. Apple’s rules: one customer per Mac, for at least ${macRules.leastHours} hours, and only to develop software. If you paid and the Mac isn’t yours in time, you get your money back automatically. ${taxWords}`,
       ...macInside ? [macInside] : [],
       ...macs2.flatMap((m) => m.leave ? [`${macs2.length > 1 ? `${m.model}: ` : ""}${m.leave}`] : []),
@@ -15061,8 +15097,25 @@ function read2(argv, known4, command) {
     flags: flags2,
     has: (name2) => flags2.has(name2),
     one: (name2) => flags2.get(name2)?.at(-1),
-    all: (name2) => (flags2.get(name2) ?? []).flatMap((v) => /^\s*[[{]/.test(v) ? [v] : v.split(",")).map((v) => v.trim()).filter(Boolean)
+    all: (name2) => (flags2.get(name2) ?? []).flatMap(apart).map((v) => v.trim()).filter(Boolean)
   };
+}
+function apart(text4) {
+  if (/^\s*\[/.test(text4)) return [text4];
+  const parts = [""];
+  let deep = 0, quoted3 = false;
+  for (let i = 0; i < text4.length; i++) {
+    const c = text4[i];
+    if (quoted3) {
+      if (c === "\\") parts[parts.length - 1] += text4[i++];
+      else if (c === '"') quoted3 = false;
+    } else if (c === '"') quoted3 = deep > 0;
+    else if (/[{[]/.test(c)) deep++;
+    else if (/[}\]]/.test(c)) deep--;
+    if (c === "," && !deep && !quoted3) parts.push("");
+    else parts[parts.length - 1] += text4[i] ?? "";
+  }
+  return parts;
 }
 function json2(text4, what) {
   try {
@@ -15083,7 +15136,7 @@ var init_args = __esm({
     "use strict";
     init_src();
     everywhere = { json: false, help: false, h: false, key: true, site: true, quiet: false, source: true, version: false };
-    screens = (values) => values.map((v) => /^\s*\{/.test(v) ? json2(v, "--on") : ["chromium", "webkit", "firefox", "safari", "iphone"].includes(v) ? { engine: v, ...v === "iphone" && { width: 390, height: 844, scale: 3, touch: true } } : v);
+    screens = (values) => values.flatMap((v) => /^\s*\[/.test(v) ? json2(v, "--on") : [v]).map((v) => typeof v !== "string" ? v : /^\s*\{/.test(v) ? json2(v, "--on") : ["chromium", "webkit", "firefox", "safari", "iphone"].includes(v) ? { engine: v, ...v === "iphone" && { width: 390, height: 844, scale: 3, touch: true } } : v);
   }
 });
 
@@ -15442,10 +15495,10 @@ If the command fails, you get the part that says why, and a file with the full o
   --machine <name>, --project <name>     on your own machine, where the project already is
 Exit code: 0 the command exited with 0, 1 it failed, 2 not done yet, 3 it couldn’t run.`,
       mac: `${run} mac                        which Macs you can rent, for how long, what they cost, and when you’d get one
-${run} mac small                  order that one
+${run} mac small --for day        order that one for a day. A week or a month works too
 This charges nothing: it gives you a link where a person adds a card. ${macPromise.both} In a trial, the same link also keeps your work. The Mac then becomes one of your own machines, for real Safari, Xcode and anything else, and ${brand.name}'s work on it uses no proofs.
 A month renews until you cancel. Anything shorter ends on its own. Looking needs no account.
-  --for <length>                         one of the lengths in the list, if there’s more than one
+  --for <length>                         day, week or month. The list says which of them you can order right now
   --name "Build Mac"`,
       ssh: `${run} ssh "Build Mac"
 ${run} ssh "Build Mac" -- sw_vers       run one command there and come back
@@ -15601,7 +15654,7 @@ async function reach(name2, way3, { anew = false, loose = false, other = false }
     const { signIn: signIn2 } = await Promise.resolve().then(() => (init_pair(), pair_exports)), { name: shop } = await signIn2(site(way3.site), "Let this computer into your account once, and your Mac opens.", { again: "the same command again" });
     say2(`This computer now uses the workspace “${shop}”.`);
   }
-  const { client, base, kept } = await door(way3), { machines } = await client.machines(), macs2 = machines.filter((m) => m.rental), named3 = macs2.filter((m) => fits({ name: m.name, rental: m.rental, hosts: [m.id, macHost(m.name), ...here.find((k) => k.rental === m.rental)?.hosts ?? []] })), bare2 = loose && !named3.length && macs2.length === 1, found2 = bare2 ? macs2 : named3;
+  const { client, base, kept } = await door(way3), { machines } = await client.machines(), macs2 = machines.filter((m) => m.rental), named3 = macs2.filter((m) => fits({ name: m.name, rental: m.rental, hosts: [m.id, macHost(m.name), ...here.find((k) => k.rental === m.rental)?.hosts ?? []] })), bare3 = loose && !named3.length && macs2.length === 1, found2 = bare3 ? macs2 : named3;
   if (found2.length !== 1) throw new Problem(name2 || !macs2.length ? "not_found" : "wrong_input", !macs2.length ? kept?.trial ? "This computer is on a trial, and a trial has no Mac." : `The workspace${kept ? ` “${kept.workspace.name}”` : ""} has no Mac you can get into right now.` : name2 ? `You have no Mac called ${name2}.` : "Which Mac?", macs2.length ? `Name one of these: ${macs2.map((m) => `"${m.name}"`).join(", ")}.` : `If yours is in another account, run npx -y ${brand.cli} in. To rent one: npx -y ${brand.cli} mac`);
   const rental = found2[0].rental, dir = at(), key = join4(dir, "id_ed25519");
   mkdirSync4(dir, { recursive: true, mode: 448 });
@@ -15615,7 +15668,7 @@ async function reach(name2, way3, { anew = false, loose = false, other = false }
   const hosts = [.../* @__PURE__ */ new Set([macHost(found2[0].name) || "mac", "mac", rental])].filter((h) => !taken.has(h)), one = { rental, site: base, name: found2[0].name, hosts, ...await client.macSsh(rental, `${kind} ${mark}`) }, was = known2().find((k) => k.rental === rental && k.site === base);
   if (was && was.hostKey !== one.hostKey && !other) throw new Problem("not_allowed", `The host key of ${one.name} has changed, so this may not be your Mac. Nothing was sent to it.`, `It only changes if we had to move you to another Mac. If you know that’s what happened: npx -y ${brand.cli} ssh ${hosts[0]} --new-host-key. If not, don’t go on, and write to ${brand.mail}`);
   write([...others, one]);
-  return { ...ready(one, way3, true), ...bare2 && { bare: bare2 } };
+  return { ...ready(one, way3, true), ...bare3 && { bare: bare3 } };
 }
 function ready(k, way3, fresh) {
   const given = way3.key ?? process.env[`${brand.short.toUpperCase()}_KEY`];
@@ -15912,19 +15965,28 @@ var init_leaks = __esm({
 
 // packages/cli/src/stays.ts
 function stays(path, data) {
-  const text4 = data.subarray(0, 8e3).includes(0) ? "" : Buffer.from(data.buffer, data.byteOffset, data.byteLength).toString("latin1");
-  if (opens(path, () => text4)) return "named";
-  const begins = text4.slice(0, 5e6);
-  if (begins && (leaksIn(begins, true).some((l) => !l.test) || inSettings.test(begins) && !shownBy.test(begins))) return "key";
+  const text4 = textOf(data);
+  if (opens(path, () => text4)) return isCode.test(path) && !opens(path, () => "") ? "key" : "named";
+  if (isLive(text4)) return "key";
 }
-var inSettings, shownBy;
+function mayGo(path, data) {
+  const text4 = textOf(data);
+  return whatOpens(path, () => text4) === "key" && !isLive(text4);
+}
+var inSettings, isCode, shownBy, textOf, isLive;
 var init_stays = __esm({
   "packages/cli/src/stays.ts"() {
     "use strict";
     init_src();
     init_leaks();
     inSettings = /aws_secret_access_key["']?\s*[=:]\s*["']?[A-Za-z0-9/+]{40}(?![A-Za-z0-9/+])/i;
+    isCode = /\.([cm]?[jt]sx?|py|rb|go|rs|java|kt|swift|php|cs|vue|svelte|astro)$/i;
     shownBy = /AKIAIOSFODNN7EXAMPLE|wJalrXUtnFEMI/;
+    textOf = (data) => data.subarray(0, 8e3).includes(0) ? "" : Buffer.from(data.buffer, data.byteOffset, data.byteLength).toString("latin1");
+    isLive = (text4) => {
+      const begins = text4.slice(0, 5e6);
+      return !!begins && (leaksIn(begins, true).some((l) => !l.test && l.of !== "private") || inSettings.test(begins) && !shownBy.test(begins));
+    };
   }
 });
 
@@ -15960,11 +16022,16 @@ function asGitKeeps(root) {
   }
   return (path) => all2.get(path) ?? {};
 }
+function keeps(root, list4) {
+  const at2 = join5(root, keepFile);
+  if (!list4.includes(keepFile) || !lstatSync2(at2, { throwIfNoEntry: false })?.isFile()) return [];
+  return [...new Set(readFileSync3(at2, "utf8").replace(/^\uFEFF/, "").split(/\r?\n/).map((l) => l.trim().replace(/^\.\//, "")).filter((l) => l && !l.startsWith("#")))];
+}
 async function pack2(folder2, there3 = windows2) {
   const root = resolve2(folder2);
   const list4 = execFileSync2("git", [...quietly, "ls-files", "-co", "--exclude-standard", "-z"], { cwd: root, encoding: "utf8", maxBuffer: 64e6, stdio: ["ignore", "pipe", "pipe"] }).split("\0").filter(Boolean);
   const left2 = [], keyed = [], zip = createGzip({ level: 6 }), parts = [];
-  const kept = there3 ? asGitKeeps(root) : void 0;
+  const kept = there3 ? asGitKeeps(root) : void 0, wanted = keeps(root, list4), named3 = { went: [], may: [], held: [], lost: wanted.filter((path) => !list4.includes(path)) };
   let files2 = 0, size3 = 0;
   zip.on("data", (d) => {
     parts.push(d);
@@ -15986,21 +16053,28 @@ async function pack2(folder2, there3 = windows2) {
       const to = (s2.isSymbolicLink() ? readlinkSync(at2) : readFileSync3(at2, "utf8")).replaceAll("\\", there3 ? "/" : "\\"), goes = relative2(root, resolve2(dirname2(at2), to));
       if (isAbsolute2(to) || goes.startsWith("..")) {
         left2.push(path);
+        if (wanted.includes(path)) named3.held.push(path);
         continue;
       }
-      await put3(head(path, 0, 511, "2", to));
+      await put3(head2(path, 0, 511, "2", to));
       files2++;
       continue;
     }
     if (!s2.isFile()) continue;
     const read5 = readFileSync3(at2), why = stays(path, read5);
     if (why) {
-      left2.push(path);
-      if (why === "key") keyed.push(path);
-      continue;
+      const may2 = mayGo(path, read5), asked = wanted.includes(path);
+      if (may2 && asked) named3.went.push(path);
+      else {
+        left2.push(path);
+        if (why === "key") keyed.push(path);
+        if (may2) named3.may.push(path);
+        if (asked) named3.held.push(path);
+        continue;
+      }
     }
     const data = git3?.turned ? Buffer.from(read5.toString("latin1").replaceAll("\r\n", "\n"), "latin1") : read5;
-    await put3(head(path, data.length, (git3 ? git3.runs ?? script(data) : s2.mode & 73) ? 493 : 420, "0"));
+    await put3(head2(path, data.length, (git3 ? git3.runs ?? script(data) : s2.mode & 73) ? 493 : 420, "0"));
     await put3(data);
     if (data.length % 512) await put3(Buffer.alloc(512 - data.length % 512));
     files2++;
@@ -16013,7 +16087,7 @@ async function pack2(folder2, there3 = windows2) {
   await put3(Buffer.alloc(1024));
   zip.end();
   await done;
-  return { data: new Uint8Array(Buffer.concat(parts)), files: files2, left: left2, keyed };
+  return { data: new Uint8Array(Buffer.concat(parts)), files: files2, left: left2, keyed, named: named3 };
 }
 async function archive(list4) {
   const zip = createGzip({ level: 6 }), parts = [], done = new Promise((yes2, no) => {
@@ -16025,7 +16099,7 @@ async function archive(list4) {
   });
   for (const { name: name2, at: at2 } of list4) {
     const s2 = statSync2(at2), data = readFileSync3(at2);
-    zip.write(head(name2, data.length, (windows2 ? script(data) : s2.mode & 73) ? 493 : 420, "0", "", Math.floor(s2.mtimeMs / 1e3)));
+    zip.write(head2(name2, data.length, (windows2 ? script(data) : s2.mode & 73) ? 493 : 420, "0", "", Math.floor(s2.mtimeMs / 1e3)));
     zip.write(data);
     if (data.length % 512) zip.write(Buffer.alloc(512 - data.length % 512));
   }
@@ -16033,7 +16107,7 @@ async function archive(list4) {
   await done;
   return new Uint8Array(Buffer.concat(parts));
 }
-function head(name2, size3, mode, type, link = "", time3 = 0) {
+function head2(name2, size3, mode, type, link = "", time3 = 0) {
   const long2 = [["path", name2], ["linkpath", link]].filter(([, v]) => Buffer.byteLength(v) > 100 || /[^\x20-\x7e]/.test(v));
   const before = long2.length && type !== "x" ? (() => {
     const text4 = long2.map(([k, v]) => {
@@ -16044,7 +16118,7 @@ function head(name2, size3, mode, type, link = "", time3 = 0) {
       return `${n2} ${k}=${v}
 `;
     }).join(""), b = Buffer.from(text4);
-    return Buffer.concat([head("PaxHeader", b.length, 420, "x"), b, Buffer.alloc((512 - b.length % 512) % 512)]);
+    return Buffer.concat([head2("PaxHeader", b.length, 420, "x"), b, Buffer.alloc((512 - b.length % 512) % 512)]);
   })() : Buffer.alloc(0);
   const h = Buffer.alloc(512), oct = (n2, w) => n2.toString(8).padStart(w - 1, "0") + "\0";
   h.write(name2, 0, 100);
@@ -16114,8 +16188,17 @@ async function along({ folder: folder2, run: run9, before, keep }, as, note) {
   const began = performance.now(), cpu = process.cpuUsage(), { root, at: at2 } = place(folder2, as), no = lacks(reads2(join6(root, at2)), run9);
   if (no) throw new Problem("wrong_input", `${no.says} in ${join6(root, at2)}.`, no.hint);
   const packed = await pack2(root), first = before === void 0 ? getsReady(reads2(root), run9) : void 0;
-  const files2 = `${packed.files} ${packed.files === 1 ? "file" : "files"} from ${root}`, plain4 = packed.left.filter((f) => !packed.keyed.includes(f)), one = packed.keyed.length === 1;
-  const stays2 = (word2) => `.env files and keys ${word2} here${plain4.length ? ` (${some(plain4)})` : ""}.${packed.keyed.length ? ` ${some(packed.keyed)} ${word2 === "stay" ? one ? "stays" : "stay" : word2} here too, because there’s a live key in ${one ? "it" : "them"}. If your command needs ${one ? "that file" : "those files"}, move the key into .env.` : ""}`;
+  const files2 = `${packed.files} ${packed.files === 1 ? "file" : "files"} from ${root}`, plain4 = packed.left.filter((f) => !packed.keyed.includes(f)), { went, may: may2, held, lost } = packed.named;
+  const keyed = packed.keyed, live = keyed.filter((f) => !may2.includes(f)), all2 = live.length === keyed.length, one = keyed.length === 1;
+  const stays2 = (word2) => [
+    `.env files and keys ${word2} here${plain4.length ? ` (${some(plain4)})` : ""}.`,
+    keyed.length ? `${some(keyed)} ${word2 === "stay" && one ? "stays" : word2} here too, because there’s a live key in ${one ? "it" : "them"}.` : "",
+    live.length ? `If your command needs ${all2 ? one ? "that file" : "those files" : some(live)}, move the key into .env.` : "",
+    may2.length ? `If ${some(may2)} ${may2.length === 1 ? "is only a sample for tests, add its path" : "are only samples for tests, add their paths"} to ${keepFile} to send ${may2.length === 1 ? "it" : "them"}.` : "",
+    went.length ? `${some(went)} ${word2 === "stay" ? went.length === 1 ? "goes" : "go" : "went"} along, because ${keepFile} names ${went.length === 1 ? "it" : "them"}.` : "",
+    held.length ? `${keepFile} ${went.length ? "also names" : "names"} ${some(held)}, but ${held.length === 1 ? "it" : "they"} ${word2 === "stay" && held.length === 1 ? "stays" : word2}: .env files, sign-ins, live keys and links out of the project always do.` : "",
+    lost.length ? `${keepFile} names ${some(lost.map((l) => l.length > 100 ? `${l.slice(0, 99)}…` : l))}, and Git has no such ${lost.length === 1 ? "file" : "files"} here. It takes whole paths, no patterns.` : ""
+  ].filter(Boolean).join(" ");
   const whole2 = at2 ? ` That’s the whole project, because its dependencies are listed at the top. Your command runs in ${at2}.` : "", why = first && `“${first.line}”, because it found ${first.because}`;
   note?.(`Sending ${files2} to ${brand.name} (${size2(packed.data.length)}): everything Git doesn’t ignore. ${stays2("stay")} It’s all deleted with the job.${whole2}${as === "command" ? " To send nothing: --no-folder" : ""}`);
   if (why) note?.(`Setup there: ${why}.${as === "command" ? ' To change it: --before "…"' : ""}`);
@@ -16161,7 +16244,7 @@ function begin3(line4, { folder: folder2, ...options } = {}) {
   const words3 = "shell" in line4 ? ["/bin/sh", "-c", line4.shell] : [line4.program, ...line4.args];
   const child = spawn2("/bin/sh", ["-c", "counts" in line4 && line4.counts ? around(ROOM) : AROUND, "sh", ...words3], { detached: true, ...options, shell: false, stdio: [...options.stdio ?? ["ignore", "pipe", "pipe"], "pipe"] });
   let told = "";
-  const pipe2 = child.stdio[3], over2 = new Promise((done) => {
+  const pipe2 = child.stdio[3], over3 = new Promise((done) => {
     pipe2.on("data", (d) => {
       told += d;
     });
@@ -16186,14 +16269,14 @@ function begin3(line4, { folder: folder2, ...options } = {}) {
       return looks.memory;
     },
     async end() {
-      const [seen] = await Promise.all([looks.end(), over2]), inside2 = [...told.matchAll(/^busy ([\d.]+)$/gm)].at(-1), exact = inside2 ? +inside2[1] : ended2(told);
+      const [seen] = await Promise.all([looks.end(), over3]), inside3 = [...told.matchAll(/^busy ([\d.]+)$/gm)].at(-1), exact = inside3 ? +inside3[1] : ended2(told);
       const strays = seen.strays, largest = Math.max(0, ...[...told.matchAll(/^\s*(\d+)\s+maximum resident set size/gm)].map((m) => +m[1] / 2 ** 20)), alone3 = !seen.memory && largest > 0;
-      const heard2 = (exact ?? 0) + (inside2 ? 0 : strays), more = exact !== void 0 && !inside2 && seen.busy > heard2 + 0.1;
+      const heard2 = (exact ?? 0) + (inside3 ? 0 : strays), more = exact !== void 0 && !inside3 && seen.busy > heard2 + 0.1;
       lacks2 = [
-        exact === void 0 ? "It was cut short, so its processor time only counts what we saw until then." : more ? "Part of it ran in a separate process group that doesn’t report what it used, so we sampled its processor time. It’s at least this much." : strays && !inside2 ? "Some of its processes detached, so we sampled part of its processor time. It’s at least this much." : "",
+        exact === void 0 ? "It was cut short, so its processor time only counts what we saw until then." : more ? "Part of it ran in a separate process group that doesn’t report what it used, so we sampled its processor time. It’s at least this much." : strays && !inside3 ? "Some of its processes detached, so we sampled part of its processor time. It’s at least this much." : "",
         alone3 ? `${seen.shut ? SHUT : "It finished before we could look at all of its processes together."} Its memory is that of its largest process alone, so it used at least this much.` : seen.memory ? "" : seen.shut ? `${SHUT} We don’t know how much memory it used.` : "It finished before we could measure its memory."
       ].filter(Boolean).join(" ");
-      return { busy: exact === void 0 ? seen.busy : inside2 ? heard2 : Math.max(heard2, seen.busy), memory: Math.max(seen.memory, largest), cores: cores() };
+      return { busy: exact === void 0 ? seen.busy : inside3 ? heard2 : Math.max(heard2, seen.busy), memory: Math.max(seen.memory, largest), cores: cores() };
     }
   };
 }
@@ -16274,7 +16357,7 @@ function watchMac(family, folder2) {
     }));
   };
   void whose();
-  const over2 = () => {
+  const over3 = () => {
     if (now2.length) {
       family.saw(now2, ours2);
       if (!asking) void whose();
@@ -16286,7 +16369,7 @@ function watchMac(family, folder2) {
     rest = lines2.pop();
     for (const l of lines2) {
       if (l.startsWith("Processes:")) {
-        over2();
+        over3();
         continue;
       }
       const m = /^(\d+)\*?\s+(\d+)\s+(\d+)\s+([\d:.]+)\s+([\d.]+)([BKMG])/.exec(l);
@@ -16296,13 +16379,13 @@ function watchMac(family, folder2) {
       }
     }
     clearTimeout(quiet2);
-    quiet2 = setTimeout(over2, 60);
+    quiet2 = setTimeout(over3, 60);
   });
   let quiet2;
   return { look: whose, stop: async () => {
     top.kill();
     clearTimeout(quiet2);
-    over2();
+    over3();
     while (asking) await asking;
   } };
 }
@@ -16467,22 +16550,14 @@ async function compare({ receipt: wanted, ...asked }, g) {
   g.note?.("On this computer …");
   const here = await what.here(), { code: mine, why, ...counted } = here, { code: theirs2, seconds: seconds2, why: whyThere, job: job2, ...more } = cloud;
   const side2 = { ...more, ready: Math.max(0, wall - seconds2), seconds: seconds2 }, own3 = { ready: 0, ...counted, load: load2, computer: thisComputer() };
-  const ended3 = mine !== void 0 && theirs2 !== void 0 ? { here: mine, cloud: theirs2 } : void 0, differ = differs(what.name, ended3);
+  const ended3 = mine !== void 0 && theirs2 !== void 0 ? { here: mine, cloud: theirs2 } : void 0, differ = differs(what.name, ended3, missed(what.stayed ?? [], whyThere, what.may));
   const m = { kind: what.kind, what: what.says, at: (/* @__PURE__ */ new Date()).toISOString(), here: own3, cloud: { computer: "one of our computers", ...side2 }, meanwhile, ...ended3 && { ended: ended3 }, ...(why || whyThere) && { why: { ...why && { here: why }, ...whyThere && { cloud: whyThere } } }, ...what.first && { first: what.first }, result: compared(own3, side2, meanwhile, what.name), ...differ && { differ } };
   if (what.kind !== "line") return m;
   const [kept, runs2] = await Promise.all([!differ && wanted !== false && job2 && side2.cores ? receipt(m, job2, g) : void 0, left(g)]);
   return { ...m, ...kept && { receipt: kept }, ...runs2 && { left: runs2 } };
 }
 async function wait(g, first) {
-  let j = first, said = "";
-  while (!over(j.state)) {
-    g.signal?.throwIfAborted();
-    const waits = j.waits ?? j.note;
-    if (waits && waits !== said) g.note?.(said = waits);
-    const at2 = Date.now();
-    j = await g.client.job(j.id, 25);
-    if (!over(j.state) && Date.now() - at2 < 500) await new Promise((go) => setTimeout(go, 500));
-  }
+  const j = await untilOver({ ...g, patience: Infinity }, first, (wait2) => g.client.job(first.id, wait2));
   if (j.state !== "done") throw new Problem("broken", `It didn’t finish on ${brand.name}: ${j.error ?? j.state}`, "Try again.");
   return j;
 }
@@ -16495,7 +16570,7 @@ async function line2({ run: run9 = "", before, folder: folder2, send: send2 }, g
     kind: "line",
     says: run9,
     name: `“${run9.trim().length > 60 ? run9.trim().slice(0, 59) + "…" : run9.trim()}”`,
-    ...a && { packing: a.took },
+    ...a && { packing: a.took, stayed: a.packed.left, may: a.packed.named.may },
     ...first && { first },
     async cloud() {
       const there3 = a ? await sent(g.client, a) : { run: run9, ...before && { before } }, { says: _, first: __, ...input2 } = there3, job2 = await wait(g, await g.client.command(input2)), r = job2.result;
@@ -16524,13 +16599,7 @@ async function browser({ bug: bug2, url: url3, on: on3, times = 5 }, g) {
     cloud = async (tunnel) => {
       const copy = await g.client.newCase({ title: c.title, url: c.url, steps: c.steps, checks: c.checks, on: c.device });
       try {
-        let p = await g.client.reproduce(copy.id, { times, tunnel });
-        while (!over(p.state)) {
-          g.signal?.throwIfAborted();
-          const at2 = Date.now();
-          p = await g.client.proof(p.id, 25);
-          if (!over(p.state) && Date.now() - at2 < 500) await new Promise((go) => setTimeout(go, 500));
-        }
+        const begun = await g.client.reproduce(copy.id, { times, tunnel }), p = await untilOver({ ...g, patience: Infinity }, begun, (wait2) => g.client.proof(begun.id, wait2));
         if (p.state !== "done") throw new Problem("broken", `It didn’t finish on ${brand.name}: ${p.error ?? p.state}`, "Try again.");
         return { seconds: span(await Promise.all((p.before?.jobs ?? []).map((id) => g.client.job(id)))) };
       } finally {
@@ -16629,9 +16698,13 @@ function inWords2(m) {
     ...m.left ? [m.left] : []
   ].join("\n");
 }
-function differs(what, ended3) {
+function missed(stayed, why = "", may2 = []) {
+  const names3 = stayed.filter((f) => new RegExp(`(^|[^\\w.-])${f.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![\\w-]|\\.\\w)`, "m").test(why)).slice(0, 3);
+  return names3.length ? ` It asked for ${names3.join(", ")}, which stayed on your computer: nothing that can hold a key leaves it.${names3.some((f) => may2.includes(f)) ? ` If ${names3.filter((f) => may2.includes(f)).join(", ")} is only a sample for tests, name it in ${keepFile}.` : ""}` : "";
+}
+function differs(what, ended3, missing = "") {
   if (!ended3 || ended3.here === ended3.cloud) return;
-  return !ended3.cloud ? `${what} passed on ${brand.name} and failed on your computer, with exit code ${ended3.here}. That’s not the same work, so the times mean nothing.` : !ended3.here ? `${what} passed on your computer and failed on ${brand.name}, with exit code ${ended3.cloud}. That’s not the same work, so the times mean nothing.` : `${what} failed on both, but not in the same way: exit code ${ended3.here} on your computer and ${ended3.cloud} on ${brand.name}. So the times mean nothing.`;
+  return !ended3.cloud ? `${what} passed on ${brand.name} and failed on your computer, with exit code ${ended3.here}. That’s not the same work, so the times mean nothing.` : !ended3.here ? `${what} passed on your computer and failed on ${brand.name}, with exit code ${ended3.cloud}.${missing} That’s not the same work, so the times mean nothing.` : `${what} failed on both, but not in the same way: exit code ${ended3.here} on your computer and ${ended3.cloud} on ${brand.name}. So the times mean nothing.`;
 }
 async function receipt(m, job2, g) {
   const { ready: ready2, seconds: seconds2, busy, memory, cores: cores2, load: load2, computer } = m.here;
@@ -16730,16 +16803,16 @@ async function openTunnel(client, key, address2) {
   const running = /* @__PURE__ */ new Map(), up2 = (say3) => {
     if (line4.readyState === 1) line4.send(JSON.stringify(say3));
   };
-  let over2 = false;
+  let over3 = false;
   const tunnel = {
     id: "",
     origin,
     /** Closed by us, Node hears of the line's own end seconds later. */
     get closed() {
-      return over2 || line4.readyState > 1;
+      return over3 || line4.readyState > 1;
     },
     close: () => {
-      over2 = true;
+      over3 = true;
       for (const r of running.values()) r.destroy();
       line4.close();
     }
@@ -16821,7 +16894,7 @@ async function openTunnel(client, key, address2) {
       }
     });
     const ended3 = async () => {
-      over2 = true;
+      over3 = true;
       clearTimeout(late);
       if (tunnel.id) return;
       const why = await client.raw("GET", path).then(() => null, (e) => e);
@@ -16948,7 +17021,7 @@ var init_stdio = __esm({
 // packages/cli/src/bring.ts
 var bring_exports = {};
 __export(bring_exports, {
-  bare: () => bare,
+  bare: () => bare2,
   bring: () => bring,
   kitOf: () => kitOf
 });
@@ -16962,8 +17035,8 @@ function git(at2, args, { env: env2, input: input2 } = {}) {
   return r.stdout.trim();
 }
 function now(root) {
-  const head2 = maybe(root, "rev-parse", "-q", "--verify", "HEAD^{commit}");
-  if (!head2) throw new Problem("wrong_input", "This project has no commits yet.", 'git add -A && git commit -m "First commit", then run this again.');
+  const head3 = maybe(root, "rev-parse", "-q", "--verify", "HEAD^{commit}");
+  if (!head3) throw new Problem("wrong_input", "This project has no commits yet.", 'git add -A && git commit -m "First commit", then run this again.');
   const dir = mkdtempSync2(join9(tmpdir4(), "bring-")), index = join9(dir, "index"), env2 = { GIT_INDEX_FILE: index, GIT_AUTHOR_NAME: brand.name, GIT_AUTHOR_EMAIL: `none@${brand.host}`, GIT_COMMITTER_NAME: brand.name, GIT_COMMITTER_EMAIL: `none@${brand.host}` };
   try {
     try {
@@ -16988,14 +17061,14 @@ function now(root) {
     })];
     const goes = fresh.filter((p) => !left2.includes(p));
     if (goes.length) git(top, ["add", "--pathspec-from-file=-", "--pathspec-file-nul"], { env: env2, input: goes.map((p) => `:(literal)${p}`).join("\0") });
-    const tree = git(root, ["write-tree"], { env: env2 }), open2 = git(root, ["diff-tree", "-r", "--name-only", head2, tree]).split("\n").filter(Boolean).length;
+    const tree = git(root, ["write-tree"], { env: env2 }), open2 = git(root, ["diff-tree", "-r", "--name-only", head3, tree]).split("\n").filter(Boolean).length;
     const ignored = git(top, ["ls-files", "-o", "-i", "--exclude-standard", "-z", "--directory", "--no-empty-directory"]).split("\0").filter((p) => p && !p.endsWith("/") && opens(p, () => ""));
-    return { head: head2, all: git(root, ["commit-tree", tree, "-p", head2, "-m", "As it lay there"], { env: env2 }), branch: maybe(root, "symbolic-ref", "-q", "--short", "HEAD") ?? "here", open: open2, left: [.../* @__PURE__ */ new Set([...left2, ...ignored])], along: git(top, ["ls-tree", "-r", "--name-only", "-z", "HEAD"]).split("\0").filter((p) => p && !/example|sample|template|\.dist$/i.test(p) && opens(p, () => "")) };
+    return { head: head3, all: git(root, ["commit-tree", tree, "-p", head3, "-m", "As it lay there"], { env: env2 }), branch: maybe(root, "symbolic-ref", "-q", "--short", "HEAD") ?? "here", open: open2, left: [.../* @__PURE__ */ new Set([...left2, ...ignored])], along: git(top, ["ls-tree", "-r", "--name-only", "-z", "HEAD"]).split("\0").filter((p) => p && !/example|sample|template|\.dist$/i.test(p) && opens(p, () => "")) };
   } finally {
     rmSync5(dir, { recursive: true, force: true });
   }
 }
-function bare(origin) {
+function bare2(origin) {
   let u;
   try {
     u = new URL(origin);
@@ -17066,7 +17139,7 @@ function kitOf(home2 = homedir4()) {
   return { list: list4, says, left: left2 };
 }
 async function bring(b, way3) {
-  const begun = performance.now(), { root: inside2 } = place(b.folder, "command"), root = realpathSync2(git(inside2, ["rev-parse", "--show-toplevel"]));
+  const begun = performance.now(), { root: inside3 } = place(b.folder, "command"), root = realpathSync2(git(inside3, ["rev-parse", "--show-toplevel"]));
   const name2 = (b.as ?? basename(root)).replace(/[^\w.-]+/g, "-").replace(/^[-.]+/, "") || "project", at2 = `work/${name2}`, from = `${hostname4()}:${root.split(sep2).join("/")}`;
   const here = b.project === false ? void 0 : now(root);
   let r = await reach(b.to, way3), is = there(r, look, [at2, from]);
@@ -17087,7 +17160,7 @@ async function bring(b, way3) {
     const up2 = maybe(root, "rev-parse", "-q", "--verify", "--symbolic-full-name", "@{upstream}"), main2 = maybe(root, "symbolic-ref", "-q", "refs/remotes/origin/HEAD"), seen = [.../* @__PURE__ */ new Set([up2, main2])].filter((x) => !!x?.startsWith("refs/remotes/origin/"));
     const push = spawnSync("git", ["push", "--no-verify", process.stderr.isTTY && !way3.quiet ? "--progress" : "-q", `${r.host}:${at2}`, `+${here.head}:${MARK}/next-head`, `+${here.all}:${MARK}/next`, ...seen.map((x) => `+${x}:${x}`)], { cwd: root, env: { ...r.env, GIT_SSH_COMMAND: `ssh -F ${q2(r.args[1])}` }, stdio: ["ignore", "ignore", process.stderr.isTTY && !way3.quiet ? "inherit" : "pipe"], encoding: "utf8" });
     if (push.status !== 0) throw new Problem("broken", `It didn’t get there: ${(push.stderr ?? "").trim().split("\n").at(-1) || "Git stopped"}`, `Check that this works: ${ssh}`);
-    const origin = maybe(root, "remote", "get-url", "origin"), put_ = there(r, put2, [at2, here.branch, keep, maybe(root, "config", "user.name") ?? "", maybe(root, "config", "user.email") ?? "", origin ? bare(origin) : "", known4 ? "yes" : ""]);
+    const origin = maybe(root, "remote", "get-url", "origin"), put_ = there(r, put2, [at2, here.branch, keep, maybe(root, "config", "user.name") ?? "", maybe(root, "config", "user.email") ?? "", origin ? bare2(origin) : "", known4 ? "yes" : ""]);
     if (put_.code) throw new Problem("broken", `It’s on the Mac, but couldn’t be checked out: ${put_.err.trim().split("\n").at(-1)}`);
     if (all2 && !maybe(root, "remote", "get-url", r.host)) git(root, ["remote", "add", r.host, `${r.host}:${at2}`]);
     text4.push(`${name2} is on ${r.name}, just as it is here: branch ${here.branch}${here.open ? `, with ${many2(here.open, "uncommitted file")}` : ""}. ${put_.out.trim()} files, ${((performance.now() - begun) / 1e3).toFixed(1)} s.`);
@@ -17181,8 +17254,8 @@ function gh(method, path, body) {
     });
     child.stdin.end(body ? JSON.stringify(body) : "");
     child.on("close", (code) => {
-      const status = Number(/^HTTP\/[\d.]+ (\d{3})/.exec(out2)?.[1]), [head2, ...rest] = out2.split(/\r?\n\r?\n/);
-      if (status) return yes2({ status, body: parsed(rest.join("\n\n")), scopes: /^x-oauth-scopes: *(.*)$/im.exec(head2)?.[1] });
+      const status = Number(/^HTTP\/[\d.]+ (\d{3})/.exec(out2)?.[1]), [head3, ...rest] = out2.split(/\r?\n\r?\n/);
+      if (status) return yes2({ status, body: parsed(rest.join("\n\n")), scopes: /^x-oauth-scopes: *(.*)$/im.exec(head3)?.[1] });
       if (code === 4 || /auth login/.test(err)) return yes2(void 0);
       no(new Problem("not_reachable", `GitHub didn’t answer: ${err.trim().split("\n").at(-1)?.slice(0, 200) ?? `gh exited with ${code}`}`, "Make sure this computer is online, then run this again."));
     });
@@ -17488,7 +17561,7 @@ var init_workflows = __esm({
     macs = () => files().flatMap(({ path, text: text4 }) => text4.split("\n").flatMap((says, i) => /^\s*#/.test(says) || both.test(says) || !/\bmacos-[\w.-]+/.test(says.replace(/#.*$/, "")) ? [] : [{ file: relative5(process.cwd(), path), line: i + 1, says: says.trim(), plain: mac3.test(says) }]));
     ours = (word2) => files().flatMap(({ path, text: text4 }) => text4.split("\n").flatMap((says, i) => new RegExp(`^\\s*(-\\s+)?runs-on:.*\\b${word2}\\b`).test(says) ? [{ file: relative5(process.cwd(), path), line: i + 1, says: says.trim(), plain: false }] : []));
     asksBoth = () => files().some((f) => f.text.split("\n").some((l) => both.test(l)));
-    toBoth = (open2) => change2((l) => l.replace(mac3, (_, head2, _q, was) => head2 + line3(was, open2)).replace(both, (is, head2, asks, was) => open2 && !asks ? head2 + line3(was, open2) : is));
+    toBoth = (open2) => change2((l) => l.replace(mac3, (_, head3, _q, was) => head3 + line3(was, open2)).replace(both, (is, head3, asks, was) => open2 && !asks ? head3 + line3(was, open2) : is));
     toTheirs = () => change2((l) => l.replace(both, "$1$3"));
   }
 });
@@ -17659,7 +17732,7 @@ async function stop(target, args, way3) {
     if (args.has("mac") || !(error2 instanceof Problem)) throw error2;
     why = error2;
   }
-  const over2 = !!why && (why.code === "not_found" || !mine.length);
+  const over3 = !!why && (why.code === "not_found" || !mine.length);
   const names3 = reached ? [`${brand.short}-${short(reached.rental)}`] : mine.map((r) => r.name);
   if (signedIn) {
     const all2 = await list3(ask2, which), go = all2.filter((r) => names3.length ? names3.some((n2) => isOf(r, n2)) : r.name.startsWith(`${brand.short}-`) && r.status === "offline" && r.labels.some((l) => l.name === word));
@@ -17679,12 +17752,12 @@ async function stop(target, args, way3) {
     const path = `${which.path}/actions/variables/${VARIABLE}`;
     if ((await ask2("GET", path)).body?.value === word && (await ask2("DELETE", path)).status === 204) lines2.push(`Its variable ${VARIABLE} is gone too, so every build that used it goes back to GitHub’s Macs.`);
   }
-  if (over2 && mine.length) lines2.push("That Mac isn’t yours anymore. Everything on it gets wiped.");
+  if (over3 && mine.length) lines2.push("That Mac isn’t yours anymore. Everything on it gets wiped.");
   else if (!reached && mine.length) lines2.push(`That Mac didn’t answer, so its files are still there: ${why.message} Run this again when it does.`);
-  if (reached || over2) change((h) => {
+  if (reached || over3) change((h) => {
     h.runners = h.runners?.filter((r) => r.at.toLowerCase() !== which.name.toLowerCase() || reached && r.rental !== reached.rental);
   });
-  const inside2 = targetOf(originHere())?.name.toLowerCase().startsWith(which.name.toLowerCase()), still = inside2 ? ours(word) : [];
+  const inside3 = targetOf(originHere())?.name.toLowerCase().startsWith(which.name.toLowerCase()), still = inside3 ? ours(word) : [];
   if (args.has("change")) {
     const n2 = toTheirs();
     lines2.push(`Changed ${many3(n2)} in .github/workflows back to GitHub’s word alone.`);
@@ -18189,7 +18262,7 @@ async function answers2(url3, signal) {
 async function run6(context, url3, script2, options) {
   const page = context.pages()[0] ?? await context.newPage();
   let state = null, taken = null, finish2 = null;
-  const over2 = new Promise((done) => {
+  const over3 = new Promise((done) => {
     finish2 = done;
   });
   await context.exposeBinding(theBridge, async ({ page: from, frame }, what) => {
@@ -18227,7 +18300,7 @@ async function run6(context, url3, script2, options) {
     if (!page.isClosed()) throw new Problem("not_reachable", `Couldn’t open ${url3.origin}.`, "Open it in your own browser to see what it says, then run this again.", String(error2).split("\n")[0]);
   }
   options.say?.("Show the bug once in the window that opened, then press Here and point to it.");
-  await over2;
+  await over3;
   options.signal?.throwIfAborted();
   return taken;
 }
@@ -18341,8 +18414,8 @@ function claudeCode() {
   return { id: "claude", name: "Claude Code", path, has, by: ["claude", ...by2], shows: `"mcpServers": { "${brand.short}": ${JSON.stringify(server())} }`, add: () => claude(...by2), remove: () => claude("mcp", "remove", "--scope", "user", brand.short) };
 }
 function codex() {
-  const path = join13(process.env.CODEX_HOME ?? home(".codex"), "config.toml"), { command, args } = server(), head2 = `[mcp_servers.${brand.short}]`;
-  const block = `${head2}
+  const path = join13(process.env.CODEX_HOME ?? home(".codex"), "config.toml"), { command, args } = server(), head3 = `[mcp_servers.${brand.short}]`;
+  const block = `${head3}
 command = ${JSON.stringify(command)}
 args = ${JSON.stringify(args)}
 startup_timeout_sec = 60
@@ -18352,14 +18425,14 @@ startup_timeout_sec = 60
     id: "codex",
     name: "Codex",
     path,
-    has: text4().includes(head2),
+    has: text4().includes(head3),
     shows: block.trimEnd(),
     add: () => {
       const was = text4();
-      if (!was.includes(head2)) write2(path, was + (was && !was.endsWith("\n") ? "\n" : "") + (was ? "\n" : "") + block);
+      if (!was.includes(head3)) write2(path, was + (was && !was.endsWith("\n") ? "\n" : "") + (was ? "\n" : "") + block);
     },
     remove: () => {
-      const lines2 = text4().split("\n"), from = lines2.findIndex((l) => l.trim() === head2);
+      const lines2 = text4().split("\n"), from = lines2.findIndex((l) => l.trim() === head3);
       if (from < 0) return;
       let to = from + 1;
       while (to < lines2.length && !lines2[to].trimStart().startsWith("[")) to++;
@@ -18741,7 +18814,7 @@ init_home();
 init_keep();
 init_people();
 init_words2();
-var version3 = false ? "0.0.0" : "1.0.3";
+var version3 = false ? "0.0.0" : "1.0.4";
 var run8 = `npx -y ${brand.cli}`;
 var same = {
   ...Object.fromEntries(Object.entries(commandOf).flatMap(([tool3, command]) => [[tool3, command], [tool3.replace("_", "-"), command]])),
@@ -18840,7 +18913,7 @@ async function save({ client }, pictures, out2) {
   return got.flat();
 }
 var entered;
-async function inside(args, does2, job2) {
+async function inside2(args, does2, job2) {
   const { tunnels: tunnels2 } = await Promise.resolve().then(() => (init_tunnel(), tunnel_exports));
   const stop2 = new AbortController(), end = () => stop2.abort(new Problem("broken", "Stopped."));
   process.once("SIGINT", end);
@@ -18856,7 +18929,7 @@ async function inside(args, does2, job2) {
   }
 }
 var noteFor = (args) => args.has("quiet") ? void 0 : say2;
-var tool2 = (name2, input2, args, ready2) => inside(args, ({ client }, signal, tunnel) => {
+var tool2 = (name2, input2, args, ready2) => inside2(args, ({ client }, signal, tunnel) => {
   const note = noteFor(args);
   return call(name2, Object.fromEntries(Object.entries(input2).filter(([, v]) => v !== void 0)), {
     client,

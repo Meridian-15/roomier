@@ -20683,7 +20683,7 @@ var init_checks3 = __esm({
 });
 
 // packages/contract/src/compare.ts
-var Used;
+var Used, long;
 var init_compare = __esm({
   "packages/contract/src/compare.ts"() {
     "use strict";
@@ -20697,6 +20697,7 @@ var init_compare = __esm({
       cores: external_exports.number().int().min(1),
       load: external_exports.number().min(0).optional().describe("How many programs were waiting for each core before it started. Over 1: that computer was already full.")
     }).strict();
+    long = (s2) => s2 < 0.05 ? "less than 0.1 s" : s2 < 9.95 ? `${s2.toFixed(1)} s` : s2 < 90 ? `${Math.round(s2)} s` : `${Math.floor(Math.round(s2) / 60)} min ${Math.round(s2) % 60} s`;
   }
 });
 
@@ -20769,7 +20770,8 @@ var init_results = __esm({
       why: external_exports.string().max(500).optional().describe("Why there is no picture."),
       errors: external_exports.array(external_exports.string().max(500)).max(20),
       failed: external_exports.array(Failed).max(20),
-      wide: external_exports.number().int().min(0).describe("How many pixels wider than the window the page is.")
+      wide: external_exports.number().int().min(0).describe("How many pixels wider than the window the page is."),
+      moving: external_exports.boolean().optional().describe("It never stood still, so the picture shows one moment, and that can be a loading screen.")
     }).strict();
     LookResult = external_exports.object({ pages: external_exports.array(LookPage).max(100) }).strict();
     CommandInput = external_exports.object({
@@ -20835,8 +20837,8 @@ var init_signup = __esm({
 
 // packages/contract/src/checkup.ts
 function addressIn(text4) {
-  const whole = text4.match(/https?:\/\/[^\s<>"'“”]+/gi) ?? [], bare4 = /\s/.test(text4) ? text4.match(/(?<![\w@./-])(?:[a-z0-9-]+\.)+[a-z]{2,}(?::\d+)?(?:[/?][^\s<>"'“”]*)?(?!@)/gi) ?? [] : [];
-  const one = whole.length === 1 ? whole[0] : !whole.length && bare4.length === 1 && text4.split(/\s+/).length > 2 ? bare4[0] : text4;
+  const whole = text4.match(/https?:\/\/[^\s<>"'“”]+/gi) ?? [], bare5 = /\s/.test(text4) ? text4.match(/(?<![\w@./-])(?:[a-z0-9-]+\.)+[a-z]{2,}(?::\d+)?(?:[/?][^\s<>"'“”]*)?(?!@)/gi) ?? [] : [];
+  const one = whole.length === 1 ? whole[0] : !whole.length && bare5.length === 1 && text4.split(/\s+/).length > 2 ? bare5[0] : text4;
   return one.replace(/^[<("'“]+|[>)"'”.,;!]+$/g, "").replace(/^h?t{1,2}p(s?)[:;]?\/{1,3}(?=[^/])/i, (_, s2) => `http${s2}://`);
 }
 var phone, desk, views, viewNames, secretKinds, s, own2, n, low, also2, threw, secret, seconds, size, kinds, findingKinds, Finding, CheckAddress, NewCheck, CheckupInput, Looked, CheckupResult;
@@ -21255,12 +21257,13 @@ var init_checkup = __esm({
 });
 
 // packages/contract/src/opens.ts
-var byFolder;
+var byFolder, keepFile;
 var init_opens = __esm({
   "packages/contract/src/opens.ts"() {
     "use strict";
     init_brand();
     byFolder = new RegExp(`(^|/)(\\.(ssh|aws|gnupg|kube|docker|azure|auth|${brand.folder.slice(1)})|\\.config/(gh|gcloud))/`);
+    keepFile = `${brand.folder}keep`;
   }
 });
 
@@ -21436,11 +21439,16 @@ var init_machines = __esm({
 });
 
 // packages/contract/src/plans.ts
-var PlanId, Limits;
+var plans, PlanId, Limits;
 var init_plans = __esm({
   "packages/contract/src/plans.ts"() {
     "use strict";
     init_zod();
+    plans = {
+      free: { name: "Free", month: 0, year: 0, proofs: 20, machines: 1, kept: 3, atOnce: 1, sites: 3, people: 1, days: 30, runs: 20, commands: 40 },
+      pro: { name: "Pro", month: 29, year: 290, proofs: 150, machines: 3, kept: 50, atOnce: 5, sites: 25, people: 3, days: 90, runs: null, commands: 600 },
+      team: { name: "Team", month: 99, year: 990, proofs: 600, machines: 10, kept: 500, atOnce: 7, sites: 1e3, people: 25, days: 90, runs: null, commands: 3e3 }
+    };
     PlanId = external_exports.enum(["free", "pro", "team"]);
     Limits = external_exports.object({
       looks: external_exports.boolean().default(true).describe("Open pages and check for bugs."),
@@ -21492,6 +21500,13 @@ var init_later = __esm({
   }
 });
 
+// packages/contract/src/inside.ts
+var init_inside = __esm({
+  "packages/contract/src/inside.ts"() {
+    "use strict";
+  }
+});
+
 // packages/contract/src/macs.ts
 var MacModel, macTimes, MacTime, macSpans, macRules, macAnew, macInside, macMinutes, minutesWord, soonWords, macSoon, free, none, macPromise, heats, LOW_DISK, NewRental, HOUR, DAY, behind, diskWords, macSize, macGoesOn, macPurpose;
 var init_macs = __esm({
@@ -21499,6 +21514,7 @@ var init_macs = __esm({
     "use strict";
     init_zod();
     init_billing();
+    init_inside();
     MacModel = external_exports.enum(["small", "big"]);
     macTimes = ["day", "week", "month"];
     MacTime = external_exports.enum(macTimes);
@@ -21520,7 +21536,7 @@ var init_macs = __esm({
       withoutHours: 48
     };
     macAnew = "under two minutes";
-    macInside = macAnew && "You get a fresh copy of macOS made just for you, and nobody else is on that Mac. It runs in a virtual machine on one of ours, which keeps the rest of the memory and disk. So anything that needs its own virtual machine won’t run in it, like Docker Desktop or an Android emulator, and you can’t sign in to the App Store there.";
+    macInside = macAnew && "You get a fresh copy of macOS made just for you, and nobody else is on that Mac. It runs in a virtual machine on one of ours. So anything that needs its own virtual machine won’t run in it, like Docker Desktop or an Android emulator, and you can’t sign in to the App Store there.";
     macMinutes = 1;
     minutesWord = (minutes) => minutes === 1 ? "a minute" : `${minutes} minutes`;
     soonWords = (minutes) => minutes ? { yours: `it’s usually yours in about ${minutesWord(minutes)}, within 24 hours at the latest`, sign: `usually yours in about ${minutesWord(minutes)}`, when: `usually in about ${minutesWord(minutes)}, within 24 hours at the latest` } : { yours: "it’s yours within a day", sign: "yours within a day", when: "within a day" };
@@ -21535,7 +21551,7 @@ var init_macs = __esm({
     DAY = 24 * HOUR;
     behind = 6 * HOUR;
     diskWords = (gb) => gb >= 1e3 ? `${gb / 1e3} TB` : `${gb} GB`;
-    macSize = (m) => `${m.memory} GB of memory, ${diskWords(m.disk)} of disk`;
+    macSize = (m) => `${m.memory} GB of memory${m.disk ? `, ${diskWords(m.disk)} of disk` : ""}`;
     macGoesOn = (every) => every === "month";
     macPurpose = "I’ll use it to develop software: to write it, build it and test it. I accept Apple’s licenses for macOS and Xcode. I want it as soon as it’s ready, and if I withdraw within 14 days, I pay for the days I had it.";
   }
@@ -21573,7 +21589,7 @@ var init_unit = __esm({
       }),
       /** Somebody stands before one of its doors: call back with this number, and bring them there. `steady`: to SSH too, by a way that outlives its line (steady.ts). */
       external_exports.object({ say: external_exports.literal("bring"), way: external_exports.string(), to: external_exports.enum(wayTos) }),
-      /** Its customer wants it to start anew. `at`: when they pressed. Each is done once, however often it is heard. */
+      /** Its customer wants it to start anew, or an owner does while nobody has it. `at`: when they pressed. Each is done once, however often it is heard. */
       external_exports.object({ say: external_exports.literal("anew"), at: external_exports.number().int() }),
       /** It belongs to another site of ours from now on, which gave these letters for it. Only heard while nobody has it (packages/mac/src/moves.ts). */
       external_exports.object({ say: external_exports.literal("moves"), site: external_exports.string().max(200).regex(/^https?:\/\/[\w.:-]+$/), word: external_exports.string().regex(/^[0-9a-z]{8}$/) })
@@ -21806,7 +21822,7 @@ var init_ready = __esm({
 
 // packages/contract/src/telling.ts
 function plain2(out) {
-  const lines = out.replace(colours, "").split("\n").map((l) => l.slice(l.lastIndexOf("\r", l.length - 2) + 1).trimEnd()), kept = [];
+  const lines = bare(out).split("\n").map((l) => l.slice(l.lastIndexOf("\r", l.length - 2) + 1).trimEnd()), kept = [];
   for (let i = 0; i < lines.length; i++) {
     const own4 = lines[i].replace(/^npm (error|ERR!) ?/, "");
     if (help.test(own4)) {
@@ -21839,11 +21855,12 @@ function telling(out, failed2, most2 = failed2 ? 4e3 : 3e3) {
   if (takes.size <= LAST) return { text: whole.slice(-most2 / 2).replace(/^[^\n]*\n/, ""), all: false };
   return { text: [...takes].sort((a, b) => a - b).flatMap((at, i, all) => i && at > all[i - 1] + 1 ? ["…", lines[at]] : [lines[at]]).join("\n"), all: false };
 }
-var colours, talk, bad, fine, help, LAST;
+var colours, bare, talk, bad, fine, help, LAST;
 var init_telling = __esm({
   "packages/contract/src/telling.ts"() {
     "use strict";
     colours = /\x1b\[[0-9;?]*[A-Za-z]|\x1b\][^\x07]*\x07/g;
+    bare = (text4) => text4.replace(colours, "");
     talk = /^npm (notice|warn (deprecated|old lockfile))\b|^npm (error|ERR!)( A complete log of this run.*| errno .*)?\s*$|^\s+at (async )?.*(\(node:|node:internal|\/node_modules\/)|^\s*$/;
     bad = /\b(errors?|fail(s|ed|ing|ures?)?|exception|panic(ked)?|fatal|traceback|expected|received|actual|cannot|can't|could not|unable|not found|no such|missing|refused|denied|timed out|timeout|stays closed|killed)\b|\w(Error|Exception)\b|^\s*[✗✕✖✘●×]|^\s*not ok\b|^E\s/i;
     fine = /^\s*(✓|✔|√|ok \d|PASS\b)|\b(0|no) (errors?|fail(ed|ures|ing)?)\b|\bfail(ed|ures)?:? 0\b/i;
@@ -21895,23 +21912,33 @@ function pictureOf(r, says, fallback) {
   const p = run3 && (run3.pictures.find((x) => x.of === "fault") ?? run3.pictures.find((x) => x.of === "end") ?? run3.pictures.at(-1)), job2 = run3?.job ?? fallback;
   return p && job2 ? [{ job: job2, name: p.file, says }] : [];
 }
-async function until(g, first, again) {
+function soFar(it) {
+  const { state, seconds: seconds2, note, waits: waits2 } = it, last = state === "running" && note ? bare(note).trim() : "";
+  return state === "waiting" && waits2 ? `. ${waits2}` : `${seconds2 ? ` after ${long(seconds2)}` : ""}.${last ? ` Latest: ${theirs(last, 160)}` : ""}`;
+}
+async function untilOver(g, first, again, beat = BEAT) {
   const end = Date.now() + g.patience * 1e3;
-  let it = first, said = "";
+  let it = first, said = "", next2 = Date.now() + beat;
   while (!over(it.state)) {
     const left = (end - Date.now()) / 1e3;
     if (left < 1) break;
     const began = Date.now();
-    it = await again(Math.min(20, left));
+    it = await again(Math.min(20, left, Math.max(1, (next2 - began) / 1e3)));
     const waits2 = it.waits;
-    if (waits2 && waits2 !== said) g.note?.(said = waits2);
+    if (waits2 && waits2 !== said) {
+      g.note?.(said = waits2);
+      next2 = Date.now() + beat;
+    } else if (!over(it.state) && Date.now() >= next2) {
+      g.note?.(`Still ${it.state === "waiting" ? "waiting" : "running"}${soFar(it)}`);
+      next2 = Date.now() + beat;
+    }
     if (!over(it.state) && Date.now() - began < 1e3) await new Promise((go) => setTimeout(go, 1e3));
     g.signal?.throwIfAborted();
   }
   return it;
 }
 async function proofAnswer(g, first) {
-  const p = await until(g, first, (wait) => g.client.proof(first.id, wait)), bug2 = p.case.number;
+  const p = await untilOver(g, first, (wait) => g.client.proof(first.id, wait)), bug2 = p.case.number;
   if (!over(p.state)) return stillRunning(g, p.id, p, [p.before, p.after].flatMap((s2) => s2?.devices ?? []).reduce((n2, d) => n2 + d.runs.length, 0));
   if (p.state !== "done") return { text: list([`Bug ${bug2}: this run ${p.state === "cancelled" ? "was canceled" : "didn’t finish"}, so it says nothing about the page. ${p.error ?? ""}`.trim(), `Next: run it again. The failed run cost nothing.`]), code: 3, data: p, pictures: [] };
   const [c, status] = await Promise.all([g.client.case(p.case.id).catch(() => void 0), howItStands(g)]);
@@ -21958,11 +21985,12 @@ function whatItSaw(p) {
   if (p.wide) lines.push(`- The page is ${p.wide} pixels too wide, so it scrolls sideways.`);
   if (p.errors.length) lines.push(`- ${many(p.errors.length, "error")} on the page: ${p.errors.slice(0, 3).map((e) => theirs(e, 200)).join(" | ")}`);
   if (p.failed.length) lines.push(`- ${many(p.failed.length, "request")} failed: ${p.failed.slice(0, 3).map((f) => `${flat(f.url, 120)} (${flat(f.why, 120)})`).join(", ")}`);
+  if (p.moving) lines.push("- It never stood still, so the picture shows one moment of it. That can be a loading screen or half an animation. Look at it before you say how the page looks.");
   if (lines.length === 1 && !p.why) lines.push("- No errors, no failed requests, nothing runs off the side. Look at the picture to see if it looks right.");
   return lines.join("\n");
 }
 async function lookAnswer(g, first) {
-  const job2 = await until(g, first, (wait) => g.client.job(first.id, wait));
+  const job2 = await untilOver(g, first, (wait) => g.client.job(first.id, wait));
   if (!over(job2.state)) return stillRunning(g, job2.id, job2);
   if (!job2.result) return failed(job2);
   const pages = job2.result.pages, bad2 = pages.filter((p) => !p.picture || (p.status ?? 200) >= 400);
@@ -22005,7 +22033,7 @@ Next: ${step(g, "wait_for", { id: c.id })}`, code: 2, data: c, pictures: [] };
   };
 }
 async function commandAnswer(g, first, run3, sent) {
-  const job2 = await until(g, first, (wait) => g.client.job(first.id, wait));
+  const job2 = await untilOver(g, first, (wait) => g.client.job(first.id, wait));
   if (!over(job2.state)) {
     const more = stillRunning(g, job2.id, job2);
     return sent ? { ...more, text: `${sent.says}
@@ -22019,6 +22047,7 @@ ${more.text}` } : more;
     text: list([
       before ? `${line2} never started: the setup command exited with ${r.code}.` : `${line2} ${bad2 ? "failed: it" : ""} exited with ${r.code} on ${job2.machine?.name ?? "one of our computers"} after ${many(Math.round(job2.seconds), "second")}.${whole ? bad2 ? " The part that says why:" : " The end of the output:" : ""}`.replace("  ", " "),
       printed(text4),
+      bad2 && job2.shut?.length ? `It asked for ${job2.shut.map((h) => flat(h, 100)).join(", ")}, and couldn’t reach ${job2.shut.length === 1 ? "it" : "them"}. In a trial and on ${plans.free.name}, a command only reaches the places packages come from. If yours needs more, use a paid plan (${brand.site}/pricing) or your own machine.` : "",
       sent?.says ?? "",
       job2.files.length ? `Files: ${job2.files.map((f) => f.name).join(", ")}` : "",
       next2 && `Next: ${next2}`
@@ -22036,7 +22065,7 @@ function failed(job2) {
 Next: ${refused2 ? "run a command that’s allowed there, or have its owner allow this one" : `run it again${late ? ", with less to do" : ""}`}.`, code: 3, data: job2, pictures: [] };
 }
 async function releaseAnswer(g, first) {
-  const r = await until(g, first, (wait) => g.client.release(first.id, wait));
+  const r = await untilOver(g, first, (wait) => g.client.release(first.id, wait));
   if (!over(r.state)) return stillRunning(g, r.id, r);
   if (r.state !== "done") return { text: `The check didn’t finish, so it says nothing about the page.
 Next: run it again.`, code: 3, data: r, pictures: [] };
@@ -22089,7 +22118,7 @@ function statusAnswer(s2) {
     pictures: []
   };
 }
-var commandOf, onlyInformation, macInstructions, ordered, inTurn, list, many, cut, flat, theirs, printed, names2, day, newAddress, person, howItStands, marked, only, stillRunning, stateNames, caseLine, inWords, oldVersion, oneLine, say, local, tidy, bug, ons, url2, label, commit, headers, version2, versionOf, reads, writes, tool, example, machine, macFolder, send, Compare, tools, whenPaid, called, noneNow, macList, rentalLine, healthLine, runsLeft, named2;
+var commandOf, onlyInformation, macInstructions, ordered, inTurn, list, many, cut, flat, theirs, printed, names2, day, newAddress, person, howItStands, marked, only, BEAT, stillRunning, stateNames, caseLine, inWords, oldVersion, oneLine, say, local, tidy, bug, ons, url2, label, commit, headers, version2, versionOf, reads, writes, tool, example, machine, macFolder, send, Compare, tools, whenPaid, called, noneNow, macList, rentalLine, healthLine, runsLeft, named2;
 var init_tools = __esm({
   "packages/contract/src/tools.ts"() {
     "use strict";
@@ -22109,6 +22138,7 @@ var init_tools = __esm({
     init_ready();
     init_results();
     init_steps();
+    init_compare();
     init_telling();
     commandOf = {
       open_page: "look",
@@ -22151,7 +22181,8 @@ ${text4.replace(/<(?=\/?output\b)/gi, "‹")}
     howItStands = (g) => g.client.status().catch(() => null);
     marked = (lines, said = "") => lines.length ? [...lines.filter((l) => !said.includes(l)), notOurs] : lines;
     only = (s2, d) => s2?.devices.find((r) => deviceKey(r.device) === deviceKey(d));
-    stillRunning = (g, id, data, runs = 0) => ({ text: `Still running${runs ? `, ${many(runs, "run")} so far` : ""}.
+    BEAT = 3e4;
+    stillRunning = (g, id, data, runs = 0) => ({ text: `Still ${data.state === "waiting" ? "waiting" : "running"}${runs ? `, ${many(runs, "run")} so far.` : soFar(data)}
 Next: ${step(g, "wait_for", { id })}`, code: 2, data, pictures: [] });
     stateNames = { new: "new, never seen failing", reproduced: "open, seen failing", fixed: "fixed", still_broken: "still broken", not_reproduced: "didn’t show up", back: "BACK, it was fixed before" };
     caseLine = (c) => `${c.number}. ${flat(c.title)} [${stateNames[c.state]}${c.kept ? ", kept" : ""}] ${c.url} on ${deviceName(c.device)}`;
@@ -22441,11 +22472,11 @@ Anyone with this link can see the ${proof.startsWith("rcp_") ? "receipt" : "proo
         run: async (_, g) => statusAnswer(await g.client.status())
       })
     ];
-    whenPaid = (pays, comes) => pays === "now" ? `One is available now: ${macPromise.free}.` : `They’re all taken right now: ${macPromise.none}, which is ${day(comes)}.`;
+    whenPaid = (pays, comes) => pays === "now" ? `One is available now: ${macPromise.free}.` : `They’re all taken right now: ${macPromise.none}${comes ? `, which is ${day(comes)}` : ""}.`;
     called = (m) => `${m.name} ${m.chip}`;
     noneNow = "You can’t order a Mac right now.";
     macList = (g, { macs, open: open3, says }) => !macs.length ? says ?? noneNow : list([
-      ...macs.map((m) => `${m.model}: ${called(m)}, ${m.holds ?? macSize(m)}. ${(m.open ?? open3).map((t2) => `${dollars(m[t2])} a ${t2}`).join(", ")}. ${whenPaid(m.pays, m.comes)}`),
+      ...macs.map((m) => `${m.model}: ${called(m)}, ${m.holds ?? macSize(m)}. ${m.access ? `${m.access}. ` : ""}${(m.open ?? open3).map((t2) => `${dollars(m[t2])} a ${t2}`).join(", ")}. ${whenPaid(m.pays, m.comes)}`),
       `You can rent ${macSpans(open3)} right now. Apple’s rules: one customer per Mac, for at least ${macRules.leastHours} hours, and only to develop software. If you paid and the Mac isn’t yours in time, you get your money back automatically. ${taxWords}`,
       ...macInside ? [macInside] : [],
       ...macs.flatMap((m) => m.leave ? [`${macs.length > 1 ? `${m.model}: ` : ""}${m.leave}`] : []),
@@ -22547,11 +22578,11 @@ function kit() {
     if (n2.parentNode) return n2.parentNode instanceof ShadowRoot || n2.parentNode.nodeType === 11 && "host" in n2.parentNode ? n2.parentNode.host : n2.parentNode;
     return n2.nodeType === 9 ? n2.defaultView?.frameElement ?? null : null;
   };
-  const holds = (a, b) => {
+  const holds2 = (a, b) => {
     for (let n2 = b; n2; n2 = parentOf(n2)) if (n2 === a) return true;
     return false;
   };
-  const inside2 = (f) => {
+  const inside3 = (f) => {
     try {
       return f.contentDocument;
     } catch {
@@ -22564,7 +22595,7 @@ function kit() {
       yield e;
       if (e.shadowRoot) yield* deep(e.shadowRoot);
       if (isFrame(e)) {
-        const d = inside2(e);
+        const d = inside3(e);
         if (d) yield* deep(d);
       }
     }
@@ -22574,7 +22605,7 @@ function kit() {
     for (const e of from.querySelectorAll("*")) {
       if (e.shadowRoot) yield* scopes(e.shadowRoot);
       if (isFrame(e)) {
-        const d = inside2(e);
+        const d = inside3(e);
         if (d) yield* scopes(d);
       }
     }
@@ -22588,8 +22619,8 @@ function kit() {
       const size4 = parseFloat(styleOf(at).fontSize) || 0;
       return width2 < 1 || size4 < 1 ? void 0 : height >= 1 ? { left, top: top2, width: width2, height } : { left, top: top2 - size4 * 0.8, width: width2, height: size4 };
     };
-    const walk = e.ownerDocument.createTreeWalker(e, 4), range = e.ownerDocument.createRange();
-    for (let n2 = walk.nextNode(), i = 0; n2 && i < 60; n2 = walk.nextNode(), i++) {
+    const walk2 = e.ownerDocument.createTreeWalker(e, 4), range = e.ownerDocument.createRange();
+    for (let n2 = walk2.nextNode(), i = 0; n2 && i < 60; n2 = walk2.nextNode(), i++) {
       const p = n2.parentElement;
       if (!p || !n2.nodeValue?.trim() || p !== e && hidden(p)) continue;
       range.selectNodeContents(n2);
@@ -22661,11 +22692,11 @@ function kit() {
     return { x, y, w: Math.max(0, right - x), h: Math.max(0, bottom - y) };
   }
   const skip = /^(SCRIPT|STYLE|NOSCRIPT|TEMPLATE|HEAD|TITLE)$/;
-  const kidsOf = (e) => e.tagName === "SLOT" && e.assignedNodes().length ? e.assignedNodes() : e.shadowRoot ? e.shadowRoot.childNodes : isFrame(e) && inside2(e)?.body ? [inside2(e).body] : e.childNodes;
+  const kidsOf = (e) => e.tagName === "SLOT" && e.assignedNodes().length ? e.assignedNodes() : e.shadowRoot ? e.shadowRoot.childNodes : isFrame(e) && inside3(e)?.body ? [inside3(e).body] : e.childNodes;
   const block = /^(ADDRESS|ARTICLE|ASIDE|BLOCKQUOTE|BR|DD|DIV|DL|DT|FIELDSET|FIGURE|FOOTER|FORM|H[1-6]|HEADER|HR|LI|MAIN|NAV|OL|P|PRE|SECTION|TABLE|TD|TH|TR|UL|OPTION|BUTTON)$/;
   function textOf(e) {
     let out = "";
-    const walk = (n2) => {
+    const walk2 = (n2) => {
       if (n2.nodeType === 3) out += n2.nodeValue;
       else if (n2.nodeType === 1) {
         const c = n2;
@@ -22673,11 +22704,11 @@ function kit() {
         if (c.tagName === "INPUT" && /^(submit|button|reset)$/.test(c.type)) out += c.value || (c.type === "submit" ? "Submit" : "");
         const apart = block.test(c.tagName);
         if (apart) out += " ";
-        for (const k of kidsOf(c)) walk(k);
+        for (const k of kidsOf(c)) walk2(k);
         if (apart) out += " ";
       }
     };
-    walk(e);
+    walk2(e);
     return clean(out);
   }
   const type = (e) => (e.getAttribute("type") ?? "").toLowerCase();
@@ -22778,7 +22809,7 @@ function kit() {
   const fromInside = /^(button|link|heading|option|tab|menuitem|menuitemcheckbox|menuitemradio|cell|columnheader|rowheader|row|checkbox|radio|switch|treeitem|tooltip|paragraph|listitem|status|alert)$/;
   function spoken(e) {
     let out = "";
-    const walk = (n2) => {
+    const walk2 = (n2) => {
       if (n2.nodeType === 3) {
         out += n2.nodeValue;
         return;
@@ -22797,10 +22828,10 @@ function kit() {
       }
       const apart = block.test(c.tagName);
       if (apart) out += " ";
-      for (const k of kidsOf(c)) walk(k);
+      for (const k of kidsOf(c)) walk2(k);
       if (apart) out += " ";
     };
-    for (const k of kidsOf(e)) walk(k);
+    for (const k of kidsOf(e)) walk2(k);
     return clean(out);
   }
   function nameOf(e, role = roleOf(e)) {
@@ -22860,7 +22891,7 @@ function kit() {
     if (t2.text && (t2.css || t2.testId || t2.role || t2.label)) list2 = list2.filter((e) => fits(textOf(e), t2.text, t2.exact));
     if (t2.within) {
       const around2 = byCss(t2.within);
-      list2 = list2.filter((e) => around2.some((a) => a !== e && holds(a, e)));
+      list2 = list2.filter((e) => around2.some((a) => a !== e && holds2(a, e)));
     }
     return list2;
   }
@@ -22898,7 +22929,7 @@ function kit() {
   function instead(t2) {
     const role = t2.role ?? (t2.label ? "textbox" : "");
     if (!document.body || !textOf(document.body) && !document.body.querySelector("img,canvas,svg,video,input")) return " The page is empty.";
-    const foreign2 = [...document.querySelectorAll("iframe")].filter((f) => !inside2(f) && shows(f)).map((f) => {
+    const foreign2 = [...document.querySelectorAll("iframe")].filter((f) => !inside3(f) && shows(f)).map((f) => {
       try {
         return new URL(f.src).host;
       } catch {
@@ -22920,7 +22951,7 @@ function kit() {
         scope = e.shadowRoot;
         continue;
       }
-      const d = isFrame(e) ? inside2(e) : null;
+      const d = isFrame(e) ? inside3(e) : null;
       if (!d) return e;
       const r = e.getBoundingClientRect();
       x -= r.left + e.clientLeft;
@@ -22931,7 +22962,7 @@ function kit() {
   }
   function call(e, not) {
     let whole = e;
-    if (not) for (let n2 = parentOf(e); n2 && n2.nodeType === 1 && !holds(n2, not); n2 = parentOf(n2)) whole = n2;
+    if (not) for (let n2 = parentOf(e); n2 && n2.nodeType === 1 && !holds2(n2, not); n2 = parentOf(n2)) whole = n2;
     const named3 = { navigation: "menu", menu: "menu", menubar: "menu", dialog: "dialog", alertdialog: "dialog", banner: "header", contentinfo: "footer", complementary: "side box", alert: "message", status: "message", tooltip: "tooltip", listbox: "list of choices", button: "button", link: "link", img: "picture", tablist: "tabs", search: "search", form: "form", textbox: "field", searchbox: "search field", combobox: "choice", video: "video" };
     for (let n2 = e; n2; n2 = parentOf(n2)) {
       if (n2.nodeType === 1) {
@@ -22962,7 +22993,7 @@ function kit() {
     const label2 = whole.id ? "#" + whole.id : typeof whole.className === "string" && whole.className.trim() ? "." + whole.className.trim().split(/\s+/)[0] : whole.tagName.toLowerCase();
     return `An empty box (${label2})`;
   }
-  const same = (e, hit) => !!hit && (holds(e, hit) || [...e.labels ?? []].some((l) => holds(l, hit)) || !!hit.closest("label")?.control && hit.closest("label").control === e || holds(hit, e) && hit.tagName !== "BODY" && hit.tagName !== "HTML" && inlineOnly(e, hit));
+  const same = (e, hit) => !!hit && (holds2(e, hit) || [...e.labels ?? []].some((l) => holds2(l, hit)) || !!hit.closest("label")?.control && hit.closest("label").control === e || holds2(hit, e) && hit.tagName !== "BODY" && hit.tagName !== "HTML" && inlineOnly(e, hit));
   const inlineOnly = (e, hit) => {
     for (let n2 = e; n2 && n2 !== hit; n2 = parentOf(n2)) if (n2.nodeType === 1 && styleOf(n2).pointerEvents !== "none" && !/^(inline|contents)/.test(styleOf(n2).display)) return false;
     return true;
@@ -23012,7 +23043,7 @@ function kit() {
     }
     const hit = top(x, y);
     if (same(e, hit)) return "";
-    if (looks && hit && holds(hit, e) && e.getBoundingClientRect().height < 1) return "";
+    if (looks && hit && holds2(hit, e) && e.getBoundingClientRect().height < 1) return "";
     return hit ? `${call(hit, e)} is covering it.` : "It’s outside the window.";
   }
   const off = (e) => e.disabled === true || !!e.closest("fieldset:disabled") && /^(BUTTON|INPUT|SELECT|TEXTAREA)$/.test(e.tagName) || e.getAttribute("aria-disabled") === "true";
@@ -23032,7 +23063,7 @@ function kit() {
     const cover = over2(e, m.x, m.y);
     if (cover) return { why: cover };
     const hit = how2 === "point" ? null : top(m.x, m.y), press = e.closest("a[href],button,summary,label,input,select,textarea,[onclick],[role=button],[role=link],[role=menuitem],[role=tab],[role=checkbox],[role=radio],[role=switch],[role=option]");
-    if (hit && press && hit !== press && holds(hit, press) && hit.closest("label")?.control !== e) return { why: "It’s visible, but it takes up no space on the page, so a click lands next to it." };
+    if (hit && press && hit !== press && holds2(hit, press) && hit.closest("label")?.control !== e) return { why: "It’s visible, but it takes up no space on the page, so a click lands next to it." };
     return { x: m.x, y: m.y, box: boxOf(m.r), tag: e.tagName, type: e.type ?? "", value: e.value ?? "" };
   }
   const said = (e) => /^(INPUT|TEXTAREA)$/.test(e.tagName) && !/^(submit|button|reset)$/.test(type(e)) ? e.value : e.tagName === "SELECT" ? clean(e.selectedOptions[0]?.text) : clean(e.innerText ?? e.textContent);
@@ -23088,7 +23119,7 @@ function kit() {
         if (c.is !== void 0 && shown2 !== clean(c.is) && !(raw2 === clean(c.is) && (e.tagName === "SELECT" || shown2.toLowerCase() === raw2.toLowerCase()))) return { ok: false, got: clean(text4) ? `${it} says ${q2(text4, 140)}.` : `${it} says nothing.`, box: box3 };
         if (c.has !== void 0 && !has(c.has)) return { ok: false, got: near(c.has), box: box3 };
         if (c.not !== void 0 && has(c.not)) {
-          const at = byText(c.not).find((x) => shows(x) && (!p?.e || holds(e, x)));
+          const at = byText(c.not).find((x) => shows(x) && (!p?.e || holds2(e, x)));
           return { ok: false, got: `${it} says ${q2(c.not, 140)}.`, box: at ? boxOf(rectOf(at)) : box3 };
         }
         return { ok: true, got: p?.e ? clean(text4) ? `It says ${q2(text4, 140)}.` : "It says nothing." : c.has ?? c.is ? "The page says it." : "The page doesn’t say it.", box: box3 };
@@ -23334,7 +23365,7 @@ function kit() {
         if (by <= 3 || drifts(e)) continue;
         const l = Math.max(0, Math.min(b.x, r.x)), u = Math.max(0, Math.min(b.y, r.y)), rr = Math.min(s2.w, Math.max(b.x + b.w, r.x + r.w)), d = Math.min(s2.h, Math.max(b.y + b.h, r.y + r.h));
         area = area ? [Math.min(area[0], l), Math.min(area[1], u), Math.max(area[2], rr), Math.max(area[3], d)] : [l, u, rr, d];
-        if (by > far || by === far && who && holds(who, e)) {
+        if (by > far || by === far && who && holds2(who, e)) {
           far = by;
           who = e;
         }
@@ -23359,11 +23390,11 @@ function kit() {
   let turns = 0, holders = [], texts = [], glass, under = /* @__PURE__ */ new Map();
   const isField = (n2) => n2.nodeType === 1;
   function read3(had) {
-    const fields = [...document.querySelectorAll("input,textarea")], walk = document.createTreeWalker(document, 4), now2 = [...fields];
+    const fields = [...document.querySelectorAll("input,textarea")], walk2 = document.createTreeWalker(document, 4), now2 = [...fields];
     if (texts.length < fields.length || fields.some((f, i) => holders[i] !== f || texts[i] !== f.value)) turns++;
     const is = `${performance.timeOrigin} ${turns}`, at = location.href;
     if (is === had) return { is, at };
-    for (let n2 = walk.nextNode(); n2; n2 = walk.nextNode()) now2.push(n2);
+    for (let n2 = walk2.nextNode(); n2; n2 = walk2.nextNode()) now2.push(n2);
     holders = now2;
     texts = now2.map((n2) => isField(n2) ? n2.value : n2.data);
     return { is, at, all: texts };
@@ -23422,7 +23453,7 @@ function kit() {
     place: place2,
     rest: rest2,
     /** For another script of ours that looks at the same page (checkup/facts.ts), so that both see alike. */
-    parts: { clean, hidden, textOf, nameOf, roleOf, rectOf, clipped, deep, styleOf, top, call, call2, holds, bring: bring2, middle, wide, width: () => width, own: own4, kept: [] },
+    parts: { clean, hidden, textOf, nameOf, roleOf, rectOf, clipped, deep, styleOf, top, call, call2, holds: holds2, bring: bring2, middle, wide, width: () => width, own: own4, kept: [] },
     read: read3,
     conceal,
     /** Dots before the first letter is typed. */
@@ -23621,7 +23652,7 @@ function isPublic(ip) {
   return open6.check(ip.split("%")[0], "ipv6") && !closed.check(ip.split("%")[0], "ipv6");
 }
 async function where(host, port, names4 = ask2, allow = [], behindWall = false) {
-  const h = bare(host);
+  const h = bare2(host);
   if (!h) throw new Unknown(`“${host}” isn’t a domain or an address.`);
   if (allow.includes(h) || allow.includes(`${h}:${port}`)) return isIP2(h) ? [h] : names4(h);
   if (port < 1024 && port !== 80 && port !== 443 || [2525, 1025, 1587, 10025].includes(port)) throw new Closed(`Port ${port} is blocked: only websites can be opened from here.`);
@@ -23781,7 +23812,7 @@ async function door({ allow = [], tunnel, headers: headers2, names: names4 = ask
         return void res.writeHead(400).end();
       }
       if (u.protocol !== "http:") return void res.writeHead(400).end();
-      g = { protocol: "http:", host: bare(u.hostname), port: +(u.port || 80) };
+      g = { protocol: "http:", host: bare2(u.hostname), port: +(u.port || 80) };
       path = u.pathname + u.search;
     }
     const lines = pairs(req.rawHeaders).filter(([k]) => !hop.test(k));
@@ -23825,7 +23856,7 @@ async function door({ allow = [], tunnel, headers: headers2, names: names4 = ask
     if (!g) {
       try {
         const u = new URL(path);
-        g = { protocol: "http:", host: bare(u.hostname), port: +(u.port || 80) };
+        g = { protocol: "http:", host: bare2(u.hostname), port: +(u.port || 80) };
         path = u.pathname + u.search;
       } catch {
         return void socket.destroy();
@@ -23873,7 +23904,7 @@ ${lines.map(([k, v]) => `${k}: ${v}`).join("\r\n")}\r
   server.headersTimeout = 0;
   server.requestTimeout = 0;
   server.keepAliveTimeout = 6e4;
-  const inside2 = (socket, g) => {
+  const inside3 = (socket, g) => {
     const s2 = new TLSSocket(socket, { isServer: true, ALPNProtocols: ["http/1.1"], SNICallback: (name, done) => {
       try {
         done(null, createSecureContext(certificate(name)));
@@ -23896,7 +23927,7 @@ ${lines.map(([k, v]) => `${k}: ${v}`).join("\r\n")}\r
     void (async () => {
       const at = /^(.*):(\d+)$/.exec(req.url ?? "");
       if (!at) return void socket.end("HTTP/1.1 400 Bad Request\r\n\r\n");
-      const g = { protocol: "http:", host: bare(at[1]), port: +at[2] };
+      const g = { protocol: "http:", host: bare2(at[1]), port: +at[2] };
       try {
         if (looksIn || mine(g) || mine({ ...g, protocol: "https:" })) {
           if (!mine(g) && !mine({ ...g, protocol: "https:" })) await where(g.host, g.port, names4, allow, behindWall);
@@ -23907,7 +23938,7 @@ ${lines.map(([k, v]) => `${k}: ${v}`).join("\r\n")}\r
           });
           if (!first.length) return;
           const again = pipeWith(first, socket);
-          if (first[0] === 22) return inside2(again, g);
+          if (first[0] === 22) return inside3(again, g);
           goals.set(again, g);
           return void server.emit("connection", again);
         }
@@ -23935,7 +23966,7 @@ content-length: 0\r
     await new Promise((done) => server.close(() => done()));
   } };
 }
-var closed, own3, open6, isOwn, bare, isLocal, inner, ask2, Closed, Unknown, pipeWith, hop, pairs, originOf;
+var closed, own3, open6, isOwn, bare2, isLocal, inner, ask2, Closed, Unknown, pipeWith, hop, pairs, originOf;
 var init_net = __esm({
   "packages/runner/src/net.ts"() {
     "use strict";
@@ -23952,14 +23983,14 @@ var init_net = __esm({
       const at = ip.split("%")[0], v4 = isIP2(at) === 6 ? wrapped(at) : at;
       return v4 ? own3.check(v4, "ipv4") : own3.check(at, "ipv6");
     };
-    bare = (host) => {
+    bare2 = (host) => {
       const h = host.replace(/^\[|\]$/g, "").toLowerCase();
       if (isIP2(h)) return h;
       const plain6 = /[/?#@:\\]/.test(h) ? "" : (URL.parse(`http://${h.replace(/\.+$/, "")}`)?.hostname ?? "").replace(/\.+$/, "");
       return !isIP2(plain6) && /(^|\.)(\d+|0x[\da-f]*)$/.test(plain6) ? "" : plain6;
     };
     isLocal = (host) => {
-      const h = bare(host);
+      const h = bare2(host);
       return h === "localhost" || h.endsWith(".localhost") || h === "::1" || isIP2(h) === 4 && h.startsWith("127.") || h === "0.0.0.0";
     };
     inner = /(^|\.)(internal|local|localdomain|lan|intranet|home\.arpa|corp|home)$/;
@@ -24421,8 +24452,8 @@ function veil() {
         if (marks) root2.adoptedStyleSheets = [...root2.adoptedStyleSheets, sheet];
         watch2.observe(root2, { subtree: true, childList: true, characterData: true, attributes: true });
       }
-      const walk = document.createTreeWalker(root2, NodeFilter.SHOW_TEXT);
-      for (let n2 = walk.nextNode(); n2; n2 = walk.nextNode()) {
+      const walk2 = document.createTreeWalker(root2, NodeFilter.SHOW_TEXT);
+      for (let n2 = walk2.nextNode(); n2; n2 = walk2.nextNode()) {
         const is = n2.nodeValue, text4 = is.toLowerCase().length === is.length ? is.toLowerCase() : is;
         for (const s2 of text4 === is ? [...secrets, ...small2] : small2) for (let i = text4.indexOf(s2); i >= 0; i = text4.indexOf(s2, i + s2.length)) {
           if (had.get(n2)?.has(i)) continue;
@@ -24558,14 +24589,14 @@ var init_veil = __esm({
       }
       async #put(part, origin, values) {
         const ask4 = (what) => Promise.race([part.locator(`veil=${what}`).count().catch(() => 0), pause(1e3).then(() => 0)]), code2 = Buffer.from(JSON.stringify({ origin, values })).toString("hex");
-        const inner2 = !!part.parentFrame(), until2 = Date.now() + (inner2 ? 3e3 : 8e3);
+        const inner2 = !!part.parentFrame(), until = Date.now() + (inner2 ? 3e3 : 8e3);
         let got = 0;
         while ((got = await ask4(code2)) % 4 === 0) {
           if (part.isDetached() || siteOf(part)?.origin !== origin) {
             this.#turn++;
             return;
           }
-          if (Date.now() > until2) {
+          if (Date.now() > until) {
             if (inner2) this.#dead.add(part);
             else {
               this.#turn++;
@@ -24656,7 +24687,7 @@ ${no.join("\n")}` : "";
 (deny process-info* (target others))(deny mach-lookup (global-name "com.apple.SecurityServer")(global-name "com.apple.securityd.xpc")(global-name "com.apple.windowserver.active"))(deny appleevent-send)(deny signal (target others))`;
     return { env: env(home, way3.port, home), said, wrap: (line2) => ({ program: "/usr/bin/sandbox-exec", args: ["-p", profile, "/bin/sh", "-c", line2] }), close: way3.close };
   }
-  const socket = join3(dirname2(work), "door.sock"), inside2 = await carry(socket, way3.port);
+  const socket = join3(dirname2(work), "door.sock"), inside3 = await carry(socket, way3.port);
   const vars = env("/home/agent", 3128, "/tmp");
   return {
     env: { PATH: process.env.PATH },
@@ -24711,7 +24742,7 @@ ${no.join("\n")}` : "";
       ]
     }),
     close: async () => {
-      inside2();
+      inside3();
       await way3.close();
     }
   };
@@ -24769,14 +24800,14 @@ async function startDriver(spot = {}) {
   child.once("exit", () => {
     gone2 = true;
   });
-  const url3 = `http://127.0.0.1:${port}`, until2 = Date.now() + 2e4;
+  const url3 = `http://127.0.0.1:${port}`, until = Date.now() + 2e4;
   for (; ; ) {
     if (gone2) throw new Cannot(`Apple’s driver for Safari didn’t start. ${said.trim().split("\n").at(-1) ?? ""}`.trim(), true);
     try {
       if ((await fetch(url3 + "/status", { signal: AbortSignal.timeout(2e3) })).ok) break;
     } catch {
     }
-    if (Date.now() > until2) {
+    if (Date.now() > until) {
       child.kill("SIGKILL");
       throw new Cannot("Apple’s driver for Safari didn’t answer.", true);
     }
@@ -25087,8 +25118,8 @@ async function step2(page2, s2, { url: url3, signal, keys, patience = PATIENCE }
       const why = await page2.ask("scroll", { to: s2.to, by: s2.by, on: s2.on, over: s2.over });
       if (why) throw new Stuck(why);
       if (s2.over) {
-        const until2 = Date.now() + s2.over * 5 + 5e3;
-        while (await page2.ask("gliding") && Date.now() < until2) {
+        const until = Date.now() + s2.over * 5 + 5e3;
+        while (await page2.ask("gliding") && Date.now() < until) {
           signal.throwIfAborted();
           await pause4(60);
         }
@@ -25103,10 +25134,10 @@ async function step2(page2, s2, { url: url3, signal, keys, patience = PATIENCE }
     case "wait": {
       if (s2.for) await present(page2, s2.for, signal, Math.max(patience, s2.ms ?? 0), true);
       if (s2.path !== void 0) {
-        const until2 = Date.now() + Math.max(patience, s2.ms ?? 0);
+        const until = Date.now() + Math.max(patience, s2.ms ?? 0);
         while (!(await page2.address()).includes(s2.path)) {
           signal.throwIfAborted();
-          if (Date.now() > until2) throw new Stuck(`The URL never contained ${s2.path}. It’s ${tidy2(await page2.address())}.`);
+          if (Date.now() > until) throw new Stuck(`The URL never contained ${s2.path}. It’s ${tidy2(await page2.address())}.`);
           await pause4(60);
         }
       }
@@ -25127,12 +25158,12 @@ async function step2(page2, s2, { url: url3, signal, keys, patience = PATIENCE }
   }
 }
 async function present(page2, on, signal, most2, any2 = false) {
-  const until2 = Date.now() + most2;
+  const until = Date.now() + most2;
   for (; ; ) {
     signal.throwIfAborted();
     const got = await page2.ask("find", on, any2);
     if ("box" in got) return;
-    if (Date.now() > until2) throw new Stuck(about2(on, got.why));
+    if (Date.now() > until) throw new Stuck(about2(on, got.why));
     await pause4(60);
   }
 }
@@ -25919,7 +25950,7 @@ import { tmpdir } from "node:os";
 import { join as join7 } from "node:path";
 import { Readable } from "node:stream";
 import { pipeline as pipeline2 } from "node:stream/promises";
-import { setTimeout as pause7 } from "node:timers/promises";
+import { setTimeout as pause8 } from "node:timers/promises";
 
 // packages/runner/src/checkup/checkup.ts
 init_src();
@@ -26082,6 +26113,11 @@ function page(first, touch, end, phone2) {
     const [left, top, scale] = await tab.evaluate("(v => v ? [v.offsetLeft, v.offsetTop, v.scale] : [0, 0, 1])(window.visualViewport)").catch(() => [0, 0, 1]), k = tap && phone2 === "webkit" ? scale : 1;
     return [(x - left) * k, (y - top) * k];
   };
+  const LONGEST2 = 32767;
+  const tooLong = async () => {
+    const [width, height, dots] = await tab.evaluate("(e => [innerWidth, Math.max(e.scrollHeight, document.body?.scrollHeight ?? 0), devicePixelRatio])(document.documentElement)");
+    return height * dots <= LONGEST2 ? {} : { scale: "css", ...height > LONGEST2 && { clip: { x: 0, y: 0, width, height: LONGEST2 } } };
+  };
   const begin3 = [], led = [], errors2 = [], failed2 = [], under = /* @__PURE__ */ new Map(), veil2 = new Veil(() => first.context().pages());
   const watch2 = (t2) => {
     t2.setDefaultTimeout(2e4);
@@ -26101,7 +26137,7 @@ function page(first, touch, end, phone2) {
       }
       const why = r.failure()?.errorText ?? "";
       if (/ERR_ABORTED|cancel|NS_BINDING_ABORTED|aborted/i.test(why)) return;
-      if (failed2.length < 50) failed2.push({ url: r.url(), why: "It didn’t load." });
+      if (failed2.length < 50) failed2.push({ url: r.url(), why: /(^|_)csp$/i.test(why) ? "The page’s own Content-Security-Policy blocks it." : "It didn’t load." });
     });
     t2.on("response", (r) => {
       if (r.status() >= 400 && failed2.length < 50) failed2.push({ url: r.url(), why: `It returned ${r.status()}.` });
@@ -26184,7 +26220,10 @@ function page(first, touch, end, phone2) {
     },
     press: (key) => tab.keyboard.press(key),
     size: (width, height) => tab.setViewportSize({ width, height }),
-    picture: ({ whole, small: small2 } = {}) => patient(async () => ({ type: small2 ? "jpg" : "png", data: await veil2.safe(tab, (masks) => tab.screenshot({ ...masks, type: small2 ? "jpeg" : "png", ...small2 && { quality: 82 }, fullPage: !!whole, timeout: 2e4, caret: "initial", scale: "device" })) })),
+    picture: ({ whole, small: small2 } = {}) => patient(async () => {
+      const long2 = whole ? await tooLong() : {};
+      return { type: small2 ? "jpg" : "png", data: await veil2.safe(tab, (masks) => tab.screenshot({ ...masks, type: small2 ? "jpeg" : "png", ...small2 && { quality: 82 }, fullPage: !!whole, timeout: 2e4, caret: "initial", scale: "device", ...long2 })) };
+    }),
     async film(on) {
       const size3 = tab.viewportSize(), k = Math.min(2, 1920 / Math.max(size3.width, size3.height)), one = tab, { add: add2, end: end2 } = veil2.film(on);
       await one.screencast.start({ size: { width: Math.round(size3.width * k), height: Math.round(size3.height * k) }, quality: 92, onFrame: (f) => {
@@ -26317,12 +26356,12 @@ async function now(page2, c, told) {
   }
 }
 async function look(page2, c, told, signal) {
-  const until2 = Date.now() + GRACE;
+  const until = Date.now() + GRACE;
   for (; ; ) {
     signal.throwIfAborted();
     const found = await now(page2, c, told);
     const last = once.has(c.check) || c.check === "text" && c.not !== void 0 && c.has === void 0 && c.is === void 0;
-    if (found.ok || last || Date.now() > until2) return { ...found, got: found.got.slice(0, 500) };
+    if (found.ok || last || Date.now() > until) return { ...found, got: found.got.slice(0, 500) };
     await pause6(120);
   }
 }
@@ -26336,7 +26375,7 @@ var forms = (secret2) => {
   return [secret2, url3, url3.replace(/%20/g, "+"), secret2.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;"), JSON.stringify(secret2).slice(1, -1), b64, b64.replace(/=+$/, ""), Buffer.from(secret2).toString("base64url"), Buffer.from(secret2).toString("hex")];
 };
 function hider(secrets) {
-  const all = [...new Set(secrets.filter((s2) => s2.length > 2).flatMap(forms))].filter((s2) => s2.length > 2).sort((a, b) => b.length - a.length);
+  const all = [...new Set(secrets.filter((s2) => s2.length > 2).flatMap((s2) => [s2, ...s2.split(/\r?\n/).filter((l) => l !== s2 && l.length >= 16)]).flatMap(forms))].filter((s2) => s2.length > 2).sort((a, b) => b.length - a.length);
   const text4 = (s2) => {
     for (const f of all) if (s2.includes(f)) s2 = s2.split(f).join("•••");
     return s2;
@@ -26563,7 +26602,7 @@ init_tools2();
 
 // packages/runner/src/checkup/cut.ts
 async function cut2(k, all) {
-  const { clean, hidden, textOf, nameOf, rectOf, deep, styleOf, top, holds, bring: bring2 } = k, root2 = document.documentElement, body = document.body, w = k.width() || innerWidth;
+  const { clean, hidden, textOf, nameOf, rectOf, deep, styleOf, top, holds: holds2, bring: bring2 } = k, root2 = document.documentElement, body = document.body, w = k.width() || innerWidth;
   const up2 = (n2) => n2.assignedSlot ?? n2.parentElement ?? n2.getRootNode().host ?? null;
   const hides = (s2) => /hidden|clip/.test(s2.overflowX);
   const shut = [root2, body].some((e) => e && hides(styleOf(e)));
@@ -26660,7 +26699,7 @@ async function cut2(k, all) {
       const c = getComputedStyle(o.box, which);
       if (/gradient/.test(c.backgroundImage) && c.position === "absolute" && parseFloat(c.width) < half) return true;
     }
-    return [...o.box.querySelectorAll("*")].some((e) => !holds(e, o.e) && /absolute|sticky|fixed/.test(styleOf(e).position) && /gradient/.test(styleOf(e).backgroundImage) && over2(e.getBoundingClientRect()));
+    return [...o.box.querySelectorAll("*")].some((e) => !holds2(e, o.e) && /absolute|sticky|fixed/.test(styleOf(e).position) && /gradient/.test(styleOf(e).backgroundImage) && over2(e.getBoundingClientRect()));
   }
   function reach2(e) {
     const was = [];
@@ -26686,7 +26725,7 @@ async function cut2(k, all) {
       reach2(o.e);
       const r = rectOf(o.e), room = o.box === body ? { left: 0, right: w } : { left: o.box.getBoundingClientRect().left + o.box.clientLeft, right: o.box.getBoundingClientRect().left + o.box.clientLeft + o.box.clientWidth };
       const x = (Math.max(r.x, room.left, 0) + Math.min(r.x + r.w, room.right, w)) / 2, hit = top(x, r.y + Math.min(r.h, px * 1.4) / 2);
-      if (!hit || !holds(o.e, hit) && !holds(hit, o.e)) not = "something lies over it";
+      if (!hit || !holds2(o.e, hit) && !holds2(hit, o.e)) not = "something lies over it";
       if (not && !all) continue;
     }
     took.add(text4);
@@ -26700,14 +26739,14 @@ async function cut2(k, all) {
     if (out.length > (all ? 60 : 24)) break;
   }
   scrollTo({ left: x0, top: y0, behavior: "instant" });
-  const kept = k.kept, part = (a, b) => a !== b && !a.not && !b.not && holds(kept[b.n], kept[a.n]);
+  const kept = k.kept, part = (a, b) => a !== b && !a.not && !b.not && holds2(kept[b.n], kept[a.n]);
   return out.filter((a) => !out.some((b) => part(a, b))).sort((a, b) => a.rank - b.rank || b.by - a.by).map(({ rank: _, ...one }) => one);
 }
 var askCut = (all = false) => `(${cut2.toString()})(window[Symbol.for('m15.kit')].parts, ${all})`;
 
 // packages/runner/src/checkup/facts.ts
 function facts(k, ear, phone2) {
-  const { clean, hidden, textOf, nameOf, roleOf, rectOf, clipped, deep, styleOf, top, call, call2, holds, bring: bring2, middle, wide } = k, kept = k.kept;
+  const { clean, hidden, textOf, nameOf, roleOf, rectOf, clipped, deep, styleOf, top, call, call2, holds: holds2, bring: bring2, middle, wide } = k, kept = k.kept;
   const keep = (e, text4) => {
     kept.push(e);
     return { n: kept.length - 1, text: text4.slice(0, 160) };
@@ -26748,9 +26787,9 @@ function facts(k, ear, phone2) {
   }
   const inCode = (e) => !!e.closest("code,pre,kbd,samp,textarea,[contenteditable=true],svg,[aria-hidden=true]");
   const samples = [], values = [], seen = /* @__PURE__ */ new Set(), isLogo = (e) => !!e.closest('a[href="/"],[class*=logo i],[id*=logo i]');
-  const walk = document.createTreeWalker(body ?? document.documentElement, NodeFilter.SHOW_TEXT);
+  const walk2 = document.createTreeWalker(body ?? document.documentElement, NodeFilter.SHOW_TEXT);
   const lorem = /\blorem ipsum dolor\b/i, about3 = /lorem|placeholder|dummy text|blindtext|filler|template|prompt/i.test(`${document.title} ${meta3("description")}`);
-  for (let t2 = walk.nextNode(), i = 0; t2 && i < 2e4; t2 = walk.nextNode(), i++) {
+  for (let t2 = walk2.nextNode(), i = 0; t2 && i < 2e4; t2 = walk2.nextNode(), i++) {
     const e = t2.parentElement, text4 = clean(t2.nodeValue);
     if (!e || !text4 || /^(SCRIPT|STYLE|NOSCRIPT|TEMPLATE|TITLE)$/.test(e.tagName) || inCode(e)) continue;
     const sample2 = !about3 && lorem.exec(text4) ? "Lorem ipsum dolor…" : e.closest("label,form,button,option") ? void 0 : /^your (logo|text|content|title|headline|image) (goes )?here$/i.test(text4) || /^Your (Company|Brand|Logo|App|Business|Startup|Store|Project)( Name)?$/.test(text4) && isLogo(e) ? text4 : /©.*\b(your company|company name|your brand|your app|acme inc|acme corp)\b/i.exec(text4) ? text4 : (about3 ? void 0 : /\[(your|insert) [^\]]{2,40}\]/i.exec(text4)?.[0]) ?? (e.closest("h1,h2,h3,h4") ? /^(feature|service|testimonial|project) (one|two|three|title|1|2|3)$/i.exec(text4)?.[0] : void 0) ?? /^(add (your|a) (text|heading|title|description)( here)?|click to edit|description goes here|(your )?(text|content|title) (goes )?here|this is a (sample|placeholder)( text)?)\.?$/i.exec(text4)?.[0];
@@ -26775,8 +26814,8 @@ function facts(k, ear, phone2) {
       const id = raw2.startsWith("#") && raw2.length > 1 && !/^#(\/|!|:~:|top$)/i.test(raw2) ? decodeURIComponent(raw2.slice(1)) : "";
       const bar = e.closest("header,[role=banner]") ?? e.closest("nav,[class*=navbar i]");
       const home = bar?.querySelector("a[href]") === e || links.length === 0 && !!e.closest("header,nav,[class*=header i],[class*=nav i]") || /(^|[\s_-])(logo|brand)([\s_-]|$)/i.test(e.getAttribute("class") ?? "") || /(^|[\s_-])logo([\s_-]|$)/i.test(e.parentElement?.getAttribute("class") ?? "");
-      const bare4 = raw2 === "#" || raw2 === "" || /^javascript:\s*(void\s*\(?0?\)?|;)?;?$/i.test(raw2), lost = !!id && !byHash && !document.getElementById(id) && !document.getElementsByName(id).length;
-      const state = (bare4 || lost) && !home && !/^(logo|home|top|back to top|menu|skip)/i.test(text4) && !/skip/i.test(text4) && !e.closest("[aria-hidden=true]") && heard(e) === false ? "nowhere" : "fine";
+      const bare5 = raw2 === "#" || raw2 === "" || /^javascript:\s*(void\s*\(?0?\)?|;)?;?$/i.test(raw2), lost = !!id && !byHash && !document.getElementById(id) && !document.getElementsByName(id).length;
+      const state = (bare5 || lost) && !home && !/^(logo|home|top|back to top|menu|skip)/i.test(text4) && !/skip/i.test(text4) && !e.closest("[aria-hidden=true]") && heard(e) === false ? "nowhere" : "fine";
       const key = `${raw2} ${text4}`;
       if (took.has(key)) continue;
       took.add(key);
@@ -26823,15 +26862,15 @@ function facts(k, ear, phone2) {
   for (const e of pressed) {
     if (stays(e)) continue;
     bring2(e);
-    const m = middle(e), hit = m.x >= 0 && m.x < w && m.y >= 0 && m.y < h ? top(m.x, m.y) : null, bar = hit && !holds(e, hit) && !holds(hit, e) ? stays(hit) : null;
-    if (!bar || holds(bar, e)) continue;
+    const m = middle(e), hit = m.x >= 0 && m.x < w && m.y >= 0 && m.y < h ? top(m.x, m.y) : null, bar = hit && !holds2(e, hit) && !holds2(hit, e) ? stays(hit) : null;
+    if (!bar || holds2(bar, e)) continue;
     const b = rectOf(bar), r = clipped(e, m.r), share = Math.max(0, Math.min(b.x + b.w, w) - Math.max(b.x, 0)) * Math.max(0, Math.min(b.y + b.h, h) - Math.max(b.y, 0)) / (w * h);
     if (share > 0.5 || share < 4e-3 || /dialog|cookie|consent|einwillig|galleta/i.test(`${roleOf(bar)} ${bar.id} ${String(bar.className)} ${textOf(bar).slice(0, 600)}`) || bar.querySelector("[role=dialog],[aria-label*=close i],[aria-label*=dismiss i]") || /toast|snack|sonner|notif/i.test(`${bar.id} ${String(bar.className)}`) || hit.closest("[role=status],[role=alert],[aria-live]:not([aria-live=off]),[data-sonner-toast],[class*=toast i],[class*=snack i]")) continue;
-    const next2 = document.elementsFromPoint(m.x, m.y).find((x) => !holds(bar, x) && (x === e || !holds(x, e)));
-    if (!next2 || !holds(e, next2)) continue;
+    const next2 = document.elementsFromPoint(m.x, m.y).find((x) => !holds2(bar, x) && (x === e || !holds2(x, e)));
+    if (!next2 || !holds2(e, next2)) continue;
     const free2 = [[0.12, 0.5], [0.88, 0.5], [0.5, 0.15], [0.5, 0.85]].some(([fx, fy]) => {
       const at = top(r.x + r.w * fx, r.y + r.h * fy);
-      return !!at && (holds(e, at) || holds(at, e));
+      return !!at && (holds2(e, at) || holds2(at, e));
     });
     if (free2) continue;
     covered2.push({ ...keep(e, clean(label2(e))), by: call(hit, e) });
@@ -26978,17 +27017,17 @@ init_judge2();
 
 // packages/runner/src/checkup/way.ts
 function way2(k) {
-  const { clean, hidden, textOf, nameOf, roleOf, rectOf, deep, styleOf, holds } = k, kept = k.kept;
+  const { clean, hidden, textOf, nameOf, roleOf, rectOf, deep, styleOf, holds: holds2 } = k, kept = k.kept;
   const keep = (e) => kept.push(e) - 1, everything = [...deep(document)].filter((e) => e.ownerDocument === document), all = everything.filter((e) => !hidden(e)), forms2 = [...document.forms];
   const cookies = all.filter((e) => /^(DIV|SECTION|ASIDE|DIALOG|FORM)$/.test(e.tagName) && /^(fixed|sticky|absolute)$/.test(styleOf(e).position) && /cookie|consent|einwilligung|galletas/i.test(textOf(e).slice(0, 900)) && !e.querySelector("input[type=email],input[type=password]"));
-  const over2 = all.filter((e) => e.matches("dialog[open],[role=dialog],[role=alertdialog],[aria-modal=true]") && !cookies.some((c) => holds(c, e) || holds(e, c)) && e.querySelector("input,button,a")).at(-1);
-  const near = over2 ? all.filter((e) => holds(over2, e)) : all, formOf2 = (e) => {
+  const over2 = all.filter((e) => e.matches("dialog[open],[role=dialog],[role=alertdialog],[aria-modal=true]") && !cookies.some((c) => holds2(c, e) || holds2(e, c)) && e.querySelector("input,button,a")).at(-1);
+  const near = over2 ? all.filter((e) => holds2(over2, e)) : all, formOf2 = (e) => {
     const f = e.form ?? e.closest("form");
     return f ? forms2.indexOf(f) : -1;
   };
   const labelOf = (e) => clean([...e.labels ?? []].map(textOf).join(" ")) || clean(e.closest("label")?.textContent);
   const fields = [];
-  for (const e of near === all ? everything : everything.filter((e2) => holds(over2, e2))) {
+  for (const e of near === all ? everything : everything.filter((e2) => holds2(over2, e2))) {
     const i = e, tick = /^(checkbox|radio)$/.test(i.type) && e.tagName === "INPUT" || /^(checkbox|radio)$/.test(e.getAttribute("role") ?? "");
     if (!tick && !/^(INPUT|TEXTAREA|SELECT)$/.test(e.tagName) || /^(hidden|submit|button|reset|image|file|search|range|color)$/.test(i.type) && !tick || i.disabled || i.readOnly || roleOf(e) === "searchbox") continue;
     const shows = !hidden(e) ? e : tick ? [...i.labels ?? []].find((l) => !hidden(l)) : void 0;
@@ -27015,7 +27054,7 @@ function way2(k) {
     const name = clean(nameOf(e) || textOf(e) || e.getAttribute("title")).slice(0, 120), a = tag === "A" ? e : void 0, id = `${name} ${a?.href ?? ""} ${formOf2(e)}`, box3 = rectOf(e);
     if (!name && !e.hasAttribute("aria-expanded") || names4.has(id) || a && !a.href && !role && styleOf(e).cursor !== "pointer") continue;
     names4.add(id);
-    presses.push({ n: keep(e), name: name || "Menu", ...a?.href && /^https?:/.test(a.href) && { to: a.href }, tab: a?.target === "_blank", form: formOf2(e), off: e.disabled === true || e.getAttribute("aria-disabled") === "true", top: box3.y + scrollY < 120, cookie: cookies.some((c) => holds(c, e)) });
+    presses.push({ n: keep(e), name: name || "Menu", ...a?.href && /^https?:/.test(a.href) && { to: a.href }, tab: a?.target === "_blank", form: formOf2(e), off: e.disabled === true || e.getAttribute("aria-disabled") === "true", top: box3.y + scrollY < 120, cookie: cookies.some((c) => holds2(c, e)) });
     if (presses.length > 250) break;
   }
   const alerts = [], tell2 = (s2) => {
@@ -27023,7 +27062,7 @@ function way2(k) {
     if (t2.length > 2 && !alerts.some((a) => a.includes(t2) || t2.includes(a))) alerts.push(t2);
   };
   for (const e of near) {
-    if (e.matches("[role=alert],[role=status],[aria-live=assertive],[aria-live=polite],[data-sonner-toast],[class*=toast i],[class*=error i]:not(input),[class*=alert i],[id*=error i],[class*=invalid i]:not(input)") && !cookies.some((c2) => holds(c2, e)) && textOf(e).length < 400 && !e.querySelector("input,form")) {
+    if (e.matches("[role=alert],[role=status],[aria-live=assertive],[aria-live=polite],[data-sonner-toast],[class*=toast i],[class*=error i]:not(input),[class*=alert i],[id*=error i],[class*=invalid i]:not(input)") && !cookies.some((c2) => holds2(c2, e)) && textOf(e).length < 400 && !e.querySelector("input,form")) {
       tell2(textOf(e));
       continue;
     }
@@ -27133,8 +27172,8 @@ var TRY = 11e4;
 var ANSWER = 14e3;
 var DRAWN = "new Promise(done => { setTimeout(done, 300); requestAnimationFrame(() => requestAnimationFrame(done)) })";
 var signIns = /(^|\.)(accounts\.dev|auth0\.com|kinde\.com|workos\.com|authkit\.app|clerk\.(accounts\.dev|com)|firebaseapp\.com|supabase\.co|stytch\.com|descope\.com|frontegg\.com|amazoncognito\.com|b2clogin\.com|ciamlogin\.com)$/;
-var bare2 = (host) => host.replace(/^www\./, "");
-var isTheirs = (host, proven) => bare2(host) === bare2(proven) || host.endsWith(`.${bare2(proven)}`) || signIns.test(host);
+var bare3 = (host) => host.replace(/^www\./, "");
+var isTheirs = (host, proven) => bare3(host) === bare3(proven) || host.endsWith(`.${bare3(proven)}`) || signIns.test(host);
 var freshAddress = (email3, tag = randomBytes2(3).toString("hex")) => {
   const at = email3.lastIndexOf("@");
   return `${email3.slice(0, at).split("+")[0]}+${tag}${email3.slice(at)}`;
@@ -27363,7 +27402,7 @@ async function tryIt(view, email3, site, input2, tools2, beat, pictures, mark = 
       }
       return await end(sent ? "unsure" : "lost");
       async function answer(before, form) {
-        const until2 = Date.now() + ANSWER, was = form && shape(form);
+        const until = Date.now() + ANSWER, was = form && shape(form);
         for (; ; ) {
           signal.throwIfAborted();
           await calm(3e3);
@@ -27374,7 +27413,7 @@ async function tryIt(view, email3, site, input2, tools2, beat, pictures, mark = 
             await calm(3e3);
             return see();
           }
-          if (Date.now() > until2 || !form && Date.now() > until2 - ANSWER + 4e3) return now2;
+          if (Date.now() > until || !form && Date.now() > until - ANSWER + 4e3) return now2;
           await new Promise((done) => setTimeout(done, 300));
         }
       }
@@ -27408,10 +27447,10 @@ var reading = `(() => { let at = 0; const look = () => {
     if (n >= 48) { at = performance.now(); clearInterval(every); return }
   }
 }; const every = setInterval(look, 150); Object.defineProperty(window, Symbol.for('m15.reads'), { value: () => at }) })()`;
-function waits(files, until2) {
+function waits(files, until) {
   let all = 0, at = 0;
   for (const f of files.toSorted((a, b) => a.begin - b.begin)) {
-    const from = Math.max(at, f.begin), to = Math.min(until2, f.end);
+    const from = Math.max(at, f.begin), to = Math.min(until, f.end);
     if (to > from) {
       all += to - from;
       at = to;
@@ -27489,18 +27528,18 @@ var never2 = /\/(log-?out|sign-?out|abmelden|delete|remove|unsubscribe|cancel)\b
 var notTheirs = /^\/cdn-cgi\//i;
 var file2 = /\.(pdf|zip|dmg|exe|png|jpe?g|webp|avif|gif|svg|mp[34]|mov|webm|csv|xlsx?|docx?|pptx?|xml|json|txt|md|ics|apk)$/i;
 var wanted = [/\/(sign-?up|register|join|get-?started|start|onboarding|registrieren|create-account)\b/i, /\/(log-?in|sign-?in|auth|account)\b/i, /\/(pricing|plans|preise|prices)\b/i, /\/(contact|support|help|faq)\b/i, /\/(privacy|terms|legal|imprint|impressum|datenschutz)\b/i];
-var bare3 = (host) => host.replace(/^www\./, "");
-var isJoin = (f) => f.joins || f.links.some((l) => l.state === "fine" && /^https?:/.test(l.to) && bare3(new URL(l.to).host) === bare3(new URL(f.address).host) && /\/(sign-?up|register|registrieren|create-account)\b/i.test(new URL(l.to).pathname));
+var bare4 = (host) => host.replace(/^www\./, "");
+var isJoin = (f) => f.joins || f.links.some((l) => l.state === "fine" && /^https?:/.test(l.to) && bare4(new URL(l.to).host) === bare4(new URL(f.address).host) && /\/(sign-?up|register|registrieren|create-account)\b/i.test(new URL(l.to).pathname));
 var pageOf = (url3) => {
   const u = new URL(url3);
-  return bare3(u.host) + (u.pathname.replace(/\/+$/, "") || "/") + (/^#!?\//.test(u.hash) ? u.hash : "");
+  return bare4(u.host) + (u.pathname.replace(/\/+$/, "") || "/") + (/^#!?\//.test(u.hash) ? u.hash : "");
 };
 function next(f, known3, alike) {
   const here = new URL(f.address), out = [];
   for (const l of f.links) {
     if (l.state !== "fine" || !/^https?:/.test(l.to)) continue;
     const u = new URL(l.to);
-    if (bare3(u.host) !== bare3(here.host) || isLocal(u.hostname) !== isLocal(here.hostname) || never2.test(u.pathname) || notTheirs.test(u.pathname) || file2.test(u.pathname)) continue;
+    if (bare4(u.host) !== bare4(here.host) || isLocal(u.hostname) !== isLocal(here.hostname) || never2.test(u.pathname) || notTheirs.test(u.pathname) || file2.test(u.pathname)) continue;
     const name = pageOf(u.href), folder = name.replace(/[^/]*$/, "");
     if (known3.has(name)) continue;
     known3.add(name);
@@ -27544,9 +27583,9 @@ async function visitor(tab, f, loads, input2, asked = /* @__PURE__ */ new Set(),
       for (const l of loads.filter((l2) => l2.type === "script" && l2.text && sameOwner(new URL(l2.url).hostname, page2.hostname)).slice(0, 12)) {
         const named3 = /\/\/[#@]\s*sourceMappingURL=(\S+)\s*(?:\*\/)?\s*$/.exec(l.text.slice(-4e6))?.[1] ?? l.map;
         if (!named3) continue;
-        const inside2 = /^data:[^,]*base64,(.*)$/.exec(named3)?.[1];
+        const inside3 = /^data:[^,]*base64,(.*)$/.exec(named3)?.[1];
         let text4, name = fileName(l.url, f.address);
-        if (inside2) text4 = Buffer.from(inside2, "base64").toString("utf8");
+        if (inside3) text4 = Buffer.from(inside3, "base64").toString("utf8");
         else if (!named3.startsWith("data:")) {
           const to = new URL(named3, l.url).href, got = await get(to);
           name = fileName(to, f.address);
@@ -27641,9 +27680,9 @@ var BETWEEN = 1500;
 var LONGEST = 2e4;
 var AWAY = "away";
 async function drawn(page2, { width, height, scale }, signal) {
-  for (const until2 = Date.now() + 6e3; ; ) {
+  for (const until = Date.now() + 6e3; ; ) {
     const shot = await shoot(page2);
-    if (shot.length > 0.02 * width * height * scale ** 2 || Date.now() > until2) return shot;
+    if (shot.length > 0.02 * width * height * scale ** 2 || Date.now() > until) return shot;
     signal.throwIfAborted();
     await new Promise((done) => setTimeout(done, 700));
   }
@@ -27705,13 +27744,13 @@ async function checkup(input2, tools2, { on = viewNames, weigh = true } = {}) {
   const addresses = [input2.url];
   const ends = /* @__PURE__ */ new Map();
   let gently = false, atOnce = 0, turn = Promise.resolve(), refused2 = 0, over2 = false;
-  async function alone2(pause8, work) {
+  async function alone2(pause9, work) {
     const mine = turn.then(async () => {
       while (atOnce) {
         signal.throwIfAborted();
         await new Promise((done) => setTimeout(done, 200));
       }
-      await new Promise((done) => setTimeout(done, pause8));
+      await new Promise((done) => setTimeout(done, pause9));
       signal.throwIfAborted();
       return work();
     });
@@ -27823,8 +27862,8 @@ async function checkup(input2, tools2, { on = viewNames, weigh = true } = {}) {
       };
       const down = (got.status ?? 0) >= 500;
       let shot = down ? await shoot(page3) : await drawn(page3, device, signal), f = await facts2(), waited = false;
-      const bare4 = () => f.letters < 12 && !f.pictures;
-      while (!down && bare4() && Date.now() - start2 < PATIENCE2) {
+      const bare5 = () => f.letters < 12 && !f.pictures;
+      while (!down && bare5() && Date.now() - start2 < PATIENCE2) {
         signal.throwIfAborted();
         waited = true;
         await page3.run("new Promise(done => setTimeout(done, 400))");
@@ -27868,7 +27907,7 @@ async function checkup(input2, tools2, { on = viewNames, weigh = true } = {}) {
         return false;
       }
       const wrong2 = errors(heard, f.address), threw2 = wrong2[0]?.kind === "error" && { error: String(wrong2[0].got.says) };
-      if (bare4()) {
+      if (bare5()) {
         if (!f.drawn && !heard.threw.some((t2) => /webgl|gpu/i.test(t2.says))) pin(say2({ kind: "empty", about: "the page", got: { ms: one.ms, ...threw2 } }), one.picture ??= await picture(`fault-${++files}`));
         return true;
       }
@@ -28084,14 +28123,14 @@ function begin2(line2, { folder, ...options } = {}) {
       return looks.memory;
     },
     async end() {
-      const [seen] = await Promise.all([looks.end(), over2]), inside2 = [...told.matchAll(/^busy ([\d.]+)$/gm)].at(-1), exact = inside2 ? +inside2[1] : ended(told);
+      const [seen] = await Promise.all([looks.end(), over2]), inside3 = [...told.matchAll(/^busy ([\d.]+)$/gm)].at(-1), exact = inside3 ? +inside3[1] : ended(told);
       const strays = seen.strays, largest = Math.max(0, ...[...told.matchAll(/^\s*(\d+)\s+maximum resident set size/gm)].map((m) => +m[1] / 2 ** 20)), alone2 = !seen.memory && largest > 0;
-      const heard = (exact ?? 0) + (inside2 ? 0 : strays), more = exact !== void 0 && !inside2 && seen.busy > heard + 0.1;
+      const heard = (exact ?? 0) + (inside3 ? 0 : strays), more = exact !== void 0 && !inside3 && seen.busy > heard + 0.1;
       lacks = [
-        exact === void 0 ? "It was cut short, so its processor time only counts what we saw until then." : more ? "Part of it ran in a separate process group that doesn’t report what it used, so we sampled its processor time. It’s at least this much." : strays && !inside2 ? "Some of its processes detached, so we sampled part of its processor time. It’s at least this much." : "",
+        exact === void 0 ? "It was cut short, so its processor time only counts what we saw until then." : more ? "Part of it ran in a separate process group that doesn’t report what it used, so we sampled its processor time. It’s at least this much." : strays && !inside3 ? "Some of its processes detached, so we sampled part of its processor time. It’s at least this much." : "",
         alone2 ? `${seen.shut ? SHUT : "It finished before we could look at all of its processes together."} Its memory is that of its largest process alone, so it used at least this much.` : seen.memory ? "" : seen.shut ? `${SHUT} We don’t know how much memory it used.` : "It finished before we could measure its memory."
       ].filter(Boolean).join(" ");
-      return { busy: exact === void 0 ? seen.busy : inside2 ? heard : Math.max(heard, seen.busy), memory: Math.max(seen.memory, largest), cores: cores() };
+      return { busy: exact === void 0 ? seen.busy : inside3 ? heard : Math.max(heard, seen.busy), memory: Math.max(seen.memory, largest), cores: cores() };
     }
   };
 }
@@ -28599,8 +28638,8 @@ async function run2(line2, { cwd, env, tools: tools2, hide: hide2, count }) {
       out = out.slice(-MOST5 * 1.5);
       cut3 = true;
     }
-    const last = out.trimEnd().split(/[\r\n]/).at(-1)?.trim();
-    if (last) tools2.note(last.slice(0, 300));
+    const last = out.slice(0, Math.max(out.lastIndexOf("\n"), out.lastIndexOf("\r")) + 1).trimEnd().split(/[\r\n]/).at(-1)?.trim();
+    if (last) tools2.note(hide2(last).slice(0, 300));
   };
   child.stdout.on("data", (d) => add2(text4.out.decode(d, { stream: true })));
   child.stderr.on("data", (d) => add2(text4.err.decode(d, { stream: true })));
@@ -28643,7 +28682,7 @@ var looksInto = (folder) => (name) => {
   const at = join6(folder, name), s2 = lstatSync2(at, { throwIfNoEntry: false });
   return s2?.isFile() && s2.size < 3e7 ? readFileSync2(at, "utf8") : void 0;
 };
-async function inside(folder, path) {
+async function inside2(folder, path) {
   if (isAbsolute(path) || path.includes("\0")) throw new Refused(`${path} is outside the job’s folder.`);
   const root2 = await realpath2(folder), full3 = resolve(root2, path), out = (p) => p !== root2 && !p.startsWith(root2 + sep);
   if (out(full3) || relative(root2, full3).split(sep).includes(".git")) throw new Refused(`${path} is outside the job’s folder.`);
@@ -28655,7 +28694,7 @@ async function inside(folder, path) {
 }
 async function lay(folder, files) {
   for (const f of files) {
-    const at = await inside(folder, f.path);
+    const at = await inside2(folder, f.path);
     if ((await lstat(at).catch(() => void 0))?.isSymbolicLink()) throw new Refused(`${f.path} is a link, and we don’t write through links.`);
     await mkdir3(dirname3(at), { recursive: true });
     await writeFile2(at, f.text);
@@ -28831,6 +28870,30 @@ init_page();
 init_steps2();
 init_tools2();
 init_veil();
+var pause7 = (ms2) => new Promise((done) => setTimeout(done, ms2));
+async function holds(page2, signal, most2 = 6e3) {
+  const end = Date.now() + most2;
+  let was = (await page2.picture({ small: true })).data, same = 0;
+  while (same < 2) {
+    if (Date.now() > end) return false;
+    signal.throwIfAborted();
+    await pause7(200);
+    const now2 = (await page2.picture({ small: true })).data;
+    same = now2.equals(was) ? same + 1 : 0;
+    was = now2;
+  }
+  return true;
+}
+async function walk(page2, signal) {
+  const { x, y, h, page: tall } = await page2.ask("where");
+  for (let to = h, n2 = 0; to < tall && n2 < 60; to += h * 0.8, n2++) {
+    signal.throwIfAborted();
+    await page2.ask("to", 0, to);
+    await pause7(80);
+  }
+  await page2.ask("to", x, y);
+  await rest(page2, signal, { most: 3e3 });
+}
 async function look2(input2, tools2) {
   const { urls, on, whole } = input2, { signal } = tools2;
   const hide2 = hider([...Object.values(tools2.keys), ...Object.values(tools2.headers)]), films = new Films(), beat = pulse(), pages = [];
@@ -28862,6 +28925,12 @@ async function look2(input2, tools2) {
             }
             await rest(page2, signal, { ear });
             one.ms = Date.now() - start2;
+            let calm = await holds(page2, signal);
+            if (whole) {
+              await walk(page2, signal);
+              calm = await holds(page2, signal);
+            }
+            if (!calm) one.moving = true;
             await refused(up2, turned, page2);
             one.title = (await page2.title()).slice(0, 300);
             one.wide = await page2.ask("wide");
@@ -29179,7 +29248,7 @@ function machine2(options) {
         if (error62 instanceof Cannot) throw error62;
         why = String(error62.message);
       }
-      await pause7(Math.min(15e3, 300 * 2 ** i), void 0, { signal }).catch(() => signal.throwIfAborted());
+      await pause8(Math.min(15e3, 300 * 2 ** i), void 0, { signal }).catch(() => signal.throwIfAborted());
     }
   }
   async function bringFolder(id, to, signal) {
@@ -29200,7 +29269,7 @@ function machine2(options) {
         if (error62 instanceof Cannot || error62 instanceof Refused) throw error62;
       }
       if (i > 5) throw new Cannot("Couldn’t fetch the folder, seven times in a row.", true);
-      await pause7(Math.min(15e3, 300 * 2 ** i), void 0, { signal }).catch(() => signal.throwIfAborted());
+      await pause8(Math.min(15e3, 300 * 2 ** i), void 0, { signal }).catch(() => signal.throwIfAborted());
     }
   }
   const clean = () => gone(root2);

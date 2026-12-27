@@ -1,28 +1,34 @@
 {
   "name": "roomier",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "type": "module",
   "description": "Computers for AI agents: rent a real Mac, run tests and builds in the cloud instead of on your laptop, see pages in WebKit, Chromium and Firefox, and prove that a bug is really fixed. CLI and MCP server.",
   "keywords": [
-    "remote-execution",
-    "cloud-sandbox",
-    "test-runner",
-    "flaky-tests",
-    "bug-reproduction",
-    "regression-testing",
-    "coding-agents",
-    "mcp-server",
-    "webkit",
-    "safari",
+    "mac-rental",
+    "cloud-mac",
+    "mac-cloud",
+    "dedicated-mac",
+    "mac-mini",
+    "apple-silicon",
+    "macos",
+    "macos-runner",
+    "xcode",
+    "ios-build",
     "ios-safari",
+    "safari",
+    "webkit",
+    "github-actions",
     "claude-code",
     "codex",
+    "coding-agents",
+    "mcp-server",
+    "cloud-sandbox",
+    "flaky-tests",
+    "remote-execution",
+    "test-runner",
+    "bug-reproduction",
+    "regression-testing",
     "visual-testing",
-    "github-actions",
-    "mac-mini",
-    "macos",
-    "mac-rental",
-    "xcode",
     "mcp",
     "reproduce",
     "verify",
@@ -33,9 +39,7 @@
     "ci",
     "offload",
     "ai-agents",
-    "rent-a-mac",
-    "mac-cloud",
-    "ios-build"
+    "rent-a-mac"
   ],
   "homepage": "https://roomier.dev",
   "bugs": {
@@ -64,5 +68,5 @@
   "engines": {
     "node": ">=22"
   },
-  "gitHead": "da5401fa91512b5680f3b3c08926633cf87ee9a7"
+  "gitHead": "137bcaa20249a858c9719a2070ed7fd5881e33d3"
 }
