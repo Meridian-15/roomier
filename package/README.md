@@ -9,9 +9,12 @@ For Xcode, real Safari and anything else that takes a Mac: a Mac mini M6 with 12
 ```sh
 npx -y roomier mac                    # which ones you can rent, what they cost, and when you'd get one
 npx -y roomier mac small --for day    # order one for a day
+npx -y roomier up                     # your app, built and running on it
 ```
 
 These commands charge nothing. You get a link where a person sees the price and the delivery day and adds a card. No account yet? The same link creates one, with a code by email.
+
+Run `up` in the folder of an Expo, React Native, Flutter, Capacitor, Tauri, Electron or Xcode project. It copies the project to the Mac, installs what it needs, builds the app and starts it, and saves a picture of an iPhone app here. For an iPhone app a person signs in to Apple once, because Apple gives Xcode only to someone who's signed in. [How it works](https://roomier.dev/docs/macs#run-your-app-on-it).
 
 It's yours alone, with its desktop in the browser, a shell (`npx -y roomier ssh`) and administrator rights, and your agents use it like any machine you own. Cancel anytime: you only pay for the days you had it, and the rest goes back to your card. [More about the Macs](https://roomier.dev/docs/macs).
 

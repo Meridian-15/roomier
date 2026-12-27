@@ -11,7 +11,7 @@
     {
       "name": "roomier",
       "description": "Computers for AI agents: rent a real Mac, run tests and builds in the cloud instead of on your laptop, see pages in WebKit, Chromium and Firefox, and prove that a bug is really fixed. CLI and MCP server.",
-      "version": "1.0.6",
+      "version": "1.0.7",
       "source": "./",
       "category": "testing"
     }

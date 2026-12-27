@@ -36,10 +36,13 @@ var PONG = 7;
 var BESIDE = 8;
 var ID = 16;
 var PIECE = 256 * 1024;
+var CRUMB = 16 * 1024;
 var CONFIRM = 64 * 1024;
 var SOON = 20;
-var LEAST = 256 * 1024;
-var MOST = 24 * 1024 * 1024;
+var LEAST = 48 * 1024;
+var START = 512 * 1024;
+var MOST = 16 * 1024 * 1024;
+var TRY = [1.25, 0.9, 1.1, 1.1, 1.1, 1.1, 1.1, 1.1];
 var newWay = () => crypto.getRandomValues(new Uint8Array(ID));
 var wayName = (id) => Array.from(id, (b) => b.toString(16).padStart(2, "0")).join("");
 var numbered = (kind, n) => {
@@ -66,8 +69,9 @@ var overPiece = () => Uint8Array.of(OVER);
 function steady({ id, out, ended, over, room, beside, now = () => performance.now() }) {
   let line, ready = false, was = false;
   let waits = [], base = 0, sent = 0, all = 0, theyGot = 0, finished = false, full = false;
-  let window = LEAST * 2, quick = true, least = Infinity, leastAt = 0, turned = 0;
   const marks = [];
+  let window = START, hadAt = 0, tight = false, first2 = true, round = 0, roundEnds = 0, turn = 2, topped = 0, grew = 0, speeds = [];
+  let least = Infinity, leastAt = 0, usual = 0, apart = 0, lowUntil = 0, lowest = Infinity, quickest = Infinity, quicker = Infinity, less = 1;
   let got = 0, told = 0, stuck = false, soon, theirEnd = false;
   let heardAt = now(), askedAt;
   const say = (piece) => {
@@ -78,8 +82,12 @@ function steady({ id, out, ended, over, room, beside, now = () => performance.no
   };
   function pump() {
     const own = line?.room, may_ = () => own ? Math.min(own(), MOST - (sent - theyGot)) : window - (sent - theyGot);
-    for (let may = may_(); ready && sent < all && may > 0; may = may_()) {
-      const size = Math.min(all - sent, PIECE, may), piece = new Uint8Array(1 + size);
+    for (let may = may_(); ready && sent < all; may = may_()) {
+      if (may <= 0 || !own && may < Math.min(all - sent, CRUMB)) {
+        tight = true;
+        break;
+      }
+      const size = Math.min(all - sent, PIECE, may, own || !speeds.length ? PIECE : Math.max(CRUMB, Math.floor(speed() * 10))), piece = new Uint8Array(1 + size);
       piece[0] = DATA;
       let skip = sent - base, done = 0;
       for (const part of waits) {
@@ -93,42 +101,111 @@ function steady({ id, out, ended, over, room, beside, now = () => performance.no
         skip = 0;
         if (done === size) break;
       }
+      const t = now();
+      if (sent === theyGot) hadAt = t;
       sent += size;
-      marks.push({ at: sent, t: now() });
+      marks.push({ at: sent, t, had: theyGot, hadAt });
       say(piece);
       asks();
     }
     if (ready && finished && sent === all) say(Uint8Array.of(END));
-    if (full && all - sent < PIECE / 2) {
+    if (full && all - sent < enough() / 2) {
       full = false;
       room?.();
     }
   }
+  const speed = () => {
+    let most = 0;
+    for (const [, v] of speeds) most = Math.max(most, v);
+    return most;
+  };
+  const enough = () => line?.room || !speeds.length ? PIECE : Math.min(PIECE, Math.max(2 * CRUMB, speed() * 40));
   function confirmed(n, measure) {
     if (!(n > theyGot) || n > all) return;
-    const more = n - theyGot, t = now();
+    const t = now();
+    let last;
     theyGot = n;
+    hadAt = t;
     if (sent < n) sent = n;
     while (waits.length && base + waits[0].length <= n) {
       base += waits[0].length;
       waits.shift();
     }
-    let took;
-    while (marks.length && marks[0].at <= n) took = t - marks.shift().t;
-    if (!measure || took === void 0 || line?.room) return;
-    if (took < least || t - leastAt > 3e4) {
+    while (marks.length && marks[0].at <= n) last = marks.shift();
+    for (let i = marks.length - 1; i >= 0 && t - marks[i].t < Math.min(5, least / 20); i--) {
+      marks[i].had = n;
+      marks[i].hadAt = t;
+    }
+    if (measure && last && !line?.room) learn(last, t);
+  }
+  function learn(piece, t) {
+    const took = t - piece.t, v = (theyGot - piece.had) / Math.max(1, t - piece.hadAt), before = speed();
+    if (!usual) usual = took;
+    else {
+      apart += (Math.abs(took - usual) - apart) / 4;
+      usual += (took - usual) / 8;
+    }
+    quickest = Math.min(quickest, took);
+    if (took <= least) {
       least = took;
       leastAt = t;
-    }
-    const late = took - least, fine = Math.max(25, least * 0.2);
-    if (late < fine) window = Math.min(MOST, window + (quick ? more : more >> 3));
-    else {
-      quick = false;
-      if (late > fine * 2 && t - turned > least) {
-        turned = t;
-        window = Math.max(LEAST, Math.floor(window * 0.85));
+    } else if (lowUntil) {
+      lowest = Math.min(lowest, took);
+      if (t > lowUntil) {
+        least = lowest;
+        leastAt = t;
+        lowUntil = 0;
+      }
+    } else if (t - leastAt > 2e4) {
+      if (tight) {
+        lowUntil = t + 2 * usual;
+        lowest = Infinity;
+      } else {
+        least = took;
+        leastAt = t;
       }
     }
+    if (tight || v > before) {
+      const last = speeds.at(-1);
+      if (last?.[0] === round) last[1] = Math.max(last[1], v);
+      else speeds.push([round, v]);
+    }
+    if (piece.had >= roundEnds) {
+      roundEnds = theyGot;
+      if (tight) {
+        round++;
+        turn = (turn + 1) % TRY.length;
+        speeds = speeds.filter(([n]) => n > round - 10);
+        const is = speed();
+        const stands = Math.min(quickest, quicker), fine = least * 1.1 + 25 + 2 * apart;
+        if (stands > fine) {
+          less = Math.max(0.5, less * Math.max(0.7, fine / stands));
+          if (stands > fine * 1.2) first2 = false;
+        } else less = Math.min(1, less * 1.1);
+        if (is > topped * 1.2) {
+          topped = is;
+          grew = round;
+          first2 = true;
+        } else if (round - grew > 2) {
+          first2 = false;
+          topped = is;
+        }
+      }
+      tight = false;
+      quicker = quickest;
+      quickest = Infinity;
+    }
+    const more = lowUntil ? 0.5 : first2 ? 2 : TRY[turn], shakes = lowUntil ? 0 : Math.max(0, Math.min(usual - least, 2 * apart, 250)) + 10;
+    window = Math.min(MOST, Math.max(LEAST, Math.floor(speed() * less * (least * more + shakes)))) || window;
+  }
+  function anew() {
+    first2 = true;
+    tight = false;
+    speeds = [];
+    round = roundEnds = topped = grew = usual = apart = lowUntil = 0;
+    least = quickest = quicker = Infinity;
+    less = 1;
+    turn = 2;
   }
   function confirm() {
     clearTimeout(soon);
@@ -168,7 +245,7 @@ function steady({ id, out, ended, over, room, beside, now = () => performance.no
       waits.push(piece.slice());
       all += piece.length;
       pump();
-      if (all - sent >= PIECE) full = true;
+      if (all - sent >= enough()) full = true;
       return !full;
     },
     /** We have nothing more to say. What we said before still arrives. */
@@ -239,8 +316,8 @@ function steady({ id, out, ended, over, room, beside, now = () => performance.no
         confirmed(h.got, false);
         sent = h.got;
         ready = was = true;
-        quick = true;
-        window = Math.max(LEAST * 2, window >> 1);
+        window = Math.max(START, window >> 1);
+        anew();
         told = -1;
         confirm();
         pump();
@@ -303,10 +380,10 @@ var BYE = 8;
 var RANGES = 24;
 var SILENT = 4e3;
 var ALIVE = 5e3;
-var START = 64 * 1024;
+var START2 = 64 * 1024;
 var SMALL = 16 * 1024;
 var BIG = 32 * 1024 * 1024;
-var TRY = [1.25, 0.75, 1, 1, 1, 1, 1, 1];
+var TRY2 = [1.25, 0.75, 1, 1, 1, 1, 1, 1];
 function flow({ key, side, out, piece, dead, more: roomy, now = () => performance.now() }) {
   const alg = "aes-256-gcm", iv = (who, n) => {
     const b = Buffer.alloc(12);
@@ -384,11 +461,11 @@ function flow({ key, side, out, piece, dead, more: roomy, now = () => performanc
   };
   const room = () => {
     const v = speed();
-    return !v ? START : Math.min(BIG, Math.max(SMALL, lowUntil > now() ? v * least / 2 : v * least * (first2 ? 2 : 1.2) + v * 8));
+    return !v ? START2 : Math.min(BIG, Math.max(SMALL, lowUntil > now() ? v * least / 2 : v * least * (first2 ? 2 : 1.2) + v * 8));
   };
   function pump() {
     if (over) return;
-    const t = now(), v = speed(), pace = !v ? START / Math.max(10, srtt || 50) : v * (first2 ? 2.8 : emptying ? 0.4 : TRY[turn]), most = room();
+    const t = now(), v = speed(), pace = !v ? START2 / Math.max(10, srtt || 50) : v * (first2 ? 2.8 : emptying ? 0.4 : TRY2[turn]), most = room();
     credit = Math.min(Math.max(12e3, pace * 4), credit + (t - creditAt) * pace);
     creditAt = t;
     idle = false;
@@ -506,7 +583,7 @@ function flow({ key, side, out, piece, dead, more: roomy, now = () => performanc
       turnAt = t;
     }
     if (!first2 && !emptying && t - turnAt > least) {
-      turn = (turn + 1) % TRY.length;
+      turn = (turn + 1) % TRY2.length;
       turnAt = t;
     }
     if (t - leastAt > 1e4) {
