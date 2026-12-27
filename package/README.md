@@ -18,6 +18,12 @@ Run `up` in the folder of an Expo, React Native, Flutter, Capacitor, Tauri, Elec
 
 It's yours alone, with its desktop in the browser, a shell (`npx -y roomier ssh`) and administrator rights, and your agents use it like any machine you own. Cancel anytime: you only pay for the days you had it, and the rest goes back to your card. [More about the Macs](https://roomier.dev/docs/macs).
 
+Any agent can ask which Mac is available now and what it costs, without a key or an account. Give it this MCP server. It has one tool, which returns the prices and the link a person orders with. It can't order or charge anything itself.
+
+```sh
+claude mcp add --transport http mac-available https://available.roomier.dev/mcp   # in Claude Code. Anywhere else, add the address as an HTTP server
+```
+
 On the site: [is one available now](https://roomier.dev/mac), [order one](https://roomier.dev/mac/order), [all prices](https://roomier.dev/pricing), [what you get, and what others charge](https://roomier.dev/mac/dedicated-mac-mini), [the terms](https://roomier.dev/terms/macs), [your own Mac as a GitHub runner](https://roomier.dev/docs/runner).
 
 The code: https://github.com/Meridian-15/roomier

@@ -655,8 +655,8 @@ function cleanEnum(obj) {
     return Number.isNaN(Number.parseInt(k, 10));
   }).map((el) => el[1]);
 }
-function base64ToUint8Array(base643) {
-  const binaryString = atob(base643);
+function base64ToUint8Array(base644) {
+  const binaryString = atob(base644);
   const bytes = new Uint8Array(binaryString.length);
   for (let i = 0; i < binaryString.length; i++) {
     bytes[i] = binaryString.charCodeAt(i);
@@ -671,15 +671,15 @@ function uint8ArrayToBase64(bytes) {
   return btoa(binaryString);
 }
 function base64urlToUint8Array(base64url3) {
-  const base643 = base64url3.replace(/-/g, "+").replace(/_/g, "/");
-  const padding = "=".repeat((4 - base643.length % 4) % 4);
-  return base64ToUint8Array(base643 + padding);
+  const base644 = base64url3.replace(/-/g, "+").replace(/_/g, "/");
+  const padding = "=".repeat((4 - base644.length % 4) % 4);
+  return base64ToUint8Array(base644 + padding);
 }
 function uint8ArrayToBase64url(bytes) {
   return uint8ArrayToBase64(bytes).replace(/\+/g, "-").replace(/\//g, "_").replace(/=/g, "");
 }
-function hexToUint8Array(hex3) {
-  const cleanHex = hex3.replace(/^0x/, "");
+function hexToUint8Array(hex4) {
+  const cleanHex = hex4.replace(/^0x/, "");
   if (cleanHex.length % 2 !== 0) {
     throw new Error("Invalid hex string length");
   }
@@ -2225,8 +2225,8 @@ function isValidBase64(data) {
 function isValidBase64URL(data) {
   if (!base64urlCharset.test(data))
     return false;
-  const base643 = data.replace(/[-_]/g, (c) => c === "-" ? "+" : "/");
-  const padded = base643.padEnd(Math.ceil(base643.length / 4) * 4, "=");
+  const base644 = data.replace(/[-_]/g, (c) => c === "-" ? "+" : "/");
+  const padded = base644.padEnd(Math.ceil(base644.length / 4) * 4, "=");
   return isValidBase64(padded);
 }
 function isLuhnAlgo(digits) {
@@ -21214,6 +21214,140 @@ var init_typed = __esm({
   }
 });
 
+// packages/contract/src/hide.ts
+function lists(secrets) {
+  const all = [...new Set(secrets.map((s2) => s2.trim()).filter((s2) => s2.length > 2).flatMap((s2) => [s2, ...s2.split(/\r?\n/).map((l) => l.trim()).filter((l) => l.length >= 16)]))], long2 = all.filter(rare);
+  const same = [...new Set(long2.flatMap((s2) => [meant(s2).text, utf8(s2).map(hex3).join("")]))].filter((s2) => s2.length > 5);
+  const in64 = [...new Set(long2.flatMap((s2) => {
+    const b = utf8(s2);
+    return [0, 1, 2].map((n2) => base643([...Array(n2).fill(0), ...b]).slice(Math.ceil(n2 * 4 / 3), Math.floor((n2 + b.length) * 4 / 3)));
+  }))].filter((s2) => s2.length > 6);
+  return { all, long: long2, same, in64 };
+}
+function grown(secrets) {
+  const { same, in64 } = lists(secrets);
+  if (!same.length && !in64.length) return (text4) => text4;
+  const from = (read3, what) => Math.min(...what.map((w) => {
+    const t2 = read3.text, begins2 = w.slice(0, 4);
+    for (let i = t2.indexOf(begins2, Math.max(0, t2.length - w.length + 1)); i >= 0; i = t2.indexOf(begins2, i + 1)) if (w.startsWith(t2.slice(i))) return read3.at(i, false);
+    return Infinity;
+  }));
+  return (text4) => {
+    const at = Math.min(from(meant(text4), same), from(coded(text4), in64));
+    return at < Infinity ? text4.slice(0, at) : text4;
+  };
+}
+function hider(secrets, { everyday = true } = {}) {
+  const { all, long: long2, same, in64 } = lists(secrets), plain7 = long2.map(small2);
+  const words3 = everyday ? all.filter((s2) => !rare(s2)).sort((a, b) => b.length - a.length).map(alone) : [];
+  const places2 = (s2) => {
+    const out = [], find2 = (text5, what, place3) => {
+      for (const w of what) for (let i = text5.indexOf(w); i >= 0; i = text5.indexOf(w, i + w.length)) out.push(place3(i, i + w.length));
+    };
+    find2(small2(s2), plain7, (a, b) => [a, b]);
+    const read3 = meant(s2), code2 = coded(s2);
+    find2(read3.text, same, (a, b) => [read3.at(a, false), read3.at(b - 1, true)]);
+    find2(code2.text, in64, (a, b) => {
+      const to = code2.at(b - 1, true);
+      return [code2.at(a, false), to + /^[\w+/-]{0,2}={0,2}/.exec(s2.slice(to, to + 4))[0].length];
+    });
+    return out;
+  };
+  const text4 = (s2) => {
+    if (s2.length < 3) return s2;
+    const found = [];
+    if (long2.length) for (let at = 0; at < s2.length; at += PIECE) {
+      const from = Math.max(0, at - BESIDE);
+      for (const [a, b] of places2(from || s2.length > PIECE ? s2.slice(from, at + PIECE + BESIDE) : s2)) found.push([a + from, b + from]);
+    }
+    let out = "", to = 0;
+    for (const [a, b] of found.sort((x, y) => x[0] - y[0])) {
+      if (a >= to) out += s2.slice(to, a) + "•••";
+      to = Math.max(to, b);
+    }
+    out = to ? out + s2.slice(to) : s2;
+    for (const w of words3) out = out.replace(w, "•••");
+    return out;
+  };
+  const into2 = (v) => typeof v === "string" ? text4(v) : Array.isArray(v) ? v.map(into2) : v && typeof v === "object" && !ArrayBuffer.isView(v) ? Object.fromEntries(Object.entries(v).map(([k, x]) => [text4(k), into2(x)])) : v;
+  return (value) => all.length ? into2(value) : value;
+}
+var utf8, hex3, base643, named2, small2, Read, decode3, meant, coded, rare, alone, PIECE, BESIDE;
+var init_hide = __esm({
+  "packages/contract/src/hide.ts"() {
+    utf8 = (s2) => [...new TextEncoder().encode(s2)];
+    hex3 = (n2) => n2.toString(16).padStart(2, "0");
+    base643 = (b) => {
+      let s2 = "";
+      for (const n2 of b) s2 += String.fromCharCode(n2);
+      return btoa(s2);
+    };
+    named2 = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " ", commat: "@", percnt: "%", num: "#", dollar: "$", excl: "!", plus: "+", equals: "=", sol: "/", colon: ":", quest: "?" };
+    small2 = (s2) => {
+      const t2 = s2.toLowerCase();
+      return t2.length === s2.length ? t2 : s2.replace(/[^]/g, (c) => c.toLowerCase().length === 1 ? c.toLowerCase() : c);
+    };
+    Read = class {
+      text;
+      #ways = [];
+      constructor(text4) {
+        this.text = text4;
+      }
+      turn(find2, to) {
+        const way2 = [];
+        let less = 0;
+        const text4 = this.text.replace(find2, (...a) => {
+          const piece = a[0], at = a.find((x) => typeof x === "number"), is = to(piece);
+          way2.push(at - less, at - less + is.length, at, at + piece.length);
+          less += piece.length - is.length;
+          return is;
+        });
+        if (way2.length) {
+          this.#ways.push(Int32Array.from(way2));
+          this.text = text4;
+        }
+        return this;
+      }
+      /** Where the letter at `i` began, or ended. */
+      at(i, end) {
+        for (const way2 of this.#ways.toReversed()) {
+          let low2 = 0, high = way2.length / 4;
+          while (low2 < high) {
+            const mid = low2 + high >> 1;
+            if (way2[mid * 4] <= i) low2 = mid + 1;
+            else high = mid;
+          }
+          if (!low2) continue;
+          const [, until, from, to] = way2.subarray(low2 * 4 - 4, low2 * 4);
+          i = i >= until ? to + i - until : end ? to - 1 : from;
+        }
+        return end ? i + 1 : i;
+      }
+    };
+    decode3 = (s2) => new TextDecoder().decode(Uint8Array.from(s2.match(/%(?:25)*[0-9a-f]{2}/gi), (x) => parseInt(x.slice(-2), 16)));
+    meant = (s2) => {
+      const read3 = new Read(s2).turn(/(?:%(?:25)*[0-9a-f]{2})+/gi, decode3).turn(/(?:\\{1,8}u[0-9a-f]{4})+/gi, (x) => x.match(/[0-9a-f]{4}/gi).map((c) => String.fromCharCode(parseInt(c, 16))).join("")).turn(/&(?:amp;)*(?:#\d{1,7}|#x[0-9a-f]{1,6}|[a-z]{2,8});/gi, (x) => {
+        const [, n2, h, name] = /(?:#(\d+)|#x([0-9a-f]+)|([a-z]+));$/i.exec(x), code2 = n2 ? +n2 : h ? parseInt(h, 16) : 0;
+        return name ? named2[name.toLowerCase()] ?? x : code2 <= 1114111 ? String.fromCodePoint(code2) : x;
+      }).turn(/(?:[\s\u00ad\u200b+]|<br ?\/?>|\\+[nrt]?)+/gi, () => "");
+      read3.text = small2(read3.text).replace(/["“”‘’]/g, "'");
+      return read3;
+    };
+    coded = (s2) => {
+      const read3 = new Read(s2).turn(/(?:\s|\\{1,8}[nr])+/g, () => "");
+      read3.text = read3.text.replace(/-/g, "+").replace(/_/g, "/");
+      return read3;
+    };
+    rare = (s2) => {
+      const all = s2.replace(/\s/g, "");
+      return all.length >= 12 || all.length >= 6 && [new RegExp("\\p{L}", "u"), new RegExp("\\p{N}", "u"), /[^\p{L}\p{N}]/u].filter((r) => r.test(all)).length > 1;
+    };
+    alone = (s2) => new RegExp(String.raw`(?:(?<![\p{L}\p{N}_.\/\\-])|(?<=%[0-9a-f]{2}|\\[nrt]))(?:${[.../* @__PURE__ */ new Set([s2, encodeURIComponent(s2), s2.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;"), JSON.stringify(s2).slice(1, -1)])].map((f) => f.replace(/[\\^$.*+?()[\]{}|/]/g, "\\$&").replace(/\s+/g, "(?:\\s|%20|\\+){1,9}")).join("|")})(?![\p{L}\p{N}_\/-]|\.[\p{L}\p{N}])`, "giu");
+    PIECE = 1 << 20;
+    BESIDE = 1 << 16;
+  }
+});
+
 // packages/contract/src/opens.ts
 var byFolder, keepFile;
 var init_opens = __esm({
@@ -21694,10 +21828,10 @@ var init_seal = __esm({
 });
 
 // packages/contract/src/steady.ts
-var PIECE, CRUMB, CONFIRM, LEAST, START, MOST2;
+var PIECE2, CRUMB, CONFIRM, LEAST, START, MOST2;
 var init_steady = __esm({
   "packages/contract/src/steady.ts"() {
-    PIECE = 256 * 1024;
+    PIECE2 = 256 * 1024;
     CRUMB = 16 * 1024;
     CONFIRM = 64 * 1024;
     LEAST = 48 * 1024;
@@ -21755,7 +21889,7 @@ var init_open = __esm({
 
 // packages/contract/src/ready.ts
 function node2(read3, run3) {
-  const text4 = read3("package.json"), named2 = /"packageManager"\s*:\s*"(\w+)@(\d[\w.-]*)/.exec(text4 ?? ""), word2 = /^\w+/.exec(run3)?.[0];
+  const text4 = read3("package.json"), named3 = /"packageManager"\s*:\s*"(\w+)@(\d[\w.-]*)/.exec(text4 ?? ""), word2 = /^\w+/.exec(run3)?.[0];
   const ways = {
     npm() {
       const because = locks.slice(4, 6).find((name) => read3(name) !== void 0);
@@ -21763,19 +21897,19 @@ function node2(read3, run3) {
     },
     pnpm() {
       const lock = read3("pnpm-lock.yaml"), wrote = Number(/^lockfileVersion:\s*['"]?(\d+)/m.exec(lock ?? "")?.[1] ?? 9);
-      return lock === void 0 ? void 0 : { line: `npm i -g pnpm@${named2?.[1] === "pnpm" ? named2[2] : wrote >= 9 ? 10 : wrote >= 6 ? 8 : 7} && pnpm install --frozen-lockfile`, because: "pnpm-lock.yaml" };
+      return lock === void 0 ? void 0 : { line: `npm i -g pnpm@${named3?.[1] === "pnpm" ? named3[2] : wrote >= 9 ? 10 : wrote >= 6 ? 8 : 7} && pnpm install --frozen-lockfile`, because: "pnpm-lock.yaml" };
     },
     yarn() {
-      const lock = read3("yarn.lock"), wrote = Number(/^__metadata:\s+version:\s*(\d+)/m.exec(lock ?? "")?.[1] ?? 0), own4 = named2?.[1] === "yarn" ? named2[2] : /^yarnPath:.*yarn-(\d[\w.-]*?)\.c?js/m.exec(read3(".yarnrc.yml") ?? "")?.[1];
+      const lock = read3("yarn.lock"), wrote = Number(/^__metadata:\s+version:\s*(\d+)/m.exec(lock ?? "")?.[1] ?? 0), own4 = named3?.[1] === "yarn" ? named3[2] : /^yarnPath:.*yarn-(\d[\w.-]*?)\.c?js/m.exec(read3(".yarnrc.yml") ?? "")?.[1];
       if (lock === void 0) return void 0;
       return { line: wrote ? `npm i -g @yarnpkg/cli-dist@${own4 ?? (wrote >= 8 ? 4 : 3)} && yarn install --immutable` : `npm i -g yarn@1 && yarn install --frozen-lockfile`, because: "yarn.lock" };
     },
     bun() {
       const because = locks.slice(2, 4).find((name) => read3(name) !== void 0);
-      return because ? { line: `npm i -g bun${named2?.[1] === "bun" ? `@${named2[2]}` : ""} && bun install --frozen-lockfile`, because } : void 0;
+      return because ? { line: `npm i -g bun${named3?.[1] === "bun" ? `@${named3[2]}` : ""} && bun install --frozen-lockfile`, because } : void 0;
     }
   };
-  for (const name of [named2?.[1], word2, "pnpm", "yarn", "bun", "npm"]) {
+  for (const name of [named3?.[1], word2, "pnpm", "yarn", "bun", "npm"]) {
     const got = name && Object.hasOwn(ways, name) ? ways[name]() : void 0;
     if (got) return got;
   }
@@ -21785,8 +21919,8 @@ function python(read3) {
   if (read3("uv.lock") !== void 0) return { line: "pip install uv && uv sync --frozen", because: "uv.lock" };
   if (read3("poetry.lock") !== void 0) return { line: "pip install poetry && poetry install", because: "poetry.lock" };
   if (read3("Pipfile.lock") !== void 0) return { line: "pip install pipenv && pipenv sync --dev", because: "Pipfile.lock" };
-  const lists = ["requirements.txt", "requirements-dev.txt", "requirements-test.txt", "dev-requirements.txt", "test-requirements.txt"].filter((name) => read3(name) !== void 0);
-  return lists.length ? { line: `pip install ${lists.map((l) => `-r ${l}`).join(" ")}`, because: lists.join(" and ") } : void 0;
+  const lists2 = ["requirements.txt", "requirements-dev.txt", "requirements-test.txt", "dev-requirements.txt", "test-requirements.txt"].filter((name) => read3(name) !== void 0);
+  return lists2.length ? { line: `pip install ${lists2.map((l) => `-r ${l}`).join(" ")}`, because: lists2.join(" and ") } : void 0;
 }
 function getsReady(read3, run3) {
   if (/\b(npm (ci|i|install)|(pnpm|bun) (i|install)|yarn install|pip3? install|uv (sync|pip)|poetry install|pipenv (install|sync))\b|^\s*yarn\s*(&&|;|$)/.test(run3)) return void 0;
@@ -21851,6 +21985,7 @@ var init_src = __esm({
     init_checkup();
     init_foreign();
     init_typed();
+    init_hide();
     init_opens();
     init_watch();
     init_signup();
@@ -21933,7 +22068,19 @@ function kit() {
   if (root2[key]) return;
   const real = { setTimeout: window.setTimeout, clearTimeout: window.clearTimeout, raf: window.requestAnimationFrame, now: () => performance.now() };
   const clean = (s2) => (s2 ?? "").replace(/[\s\u00a0]+/g, " ").trim();
-  const cut2 = (s2, n2 = 60) => s2.length > n2 ? s2.slice(0, n2 - 1) + "…" : s2;
+  let outside2 = true;
+  const cut2 = (s2, n2 = 60) => {
+    s2 = s2.replace(/[\ufdd0\ufdd1]/g, "");
+    return s2.length <= n2 ? s2 : outside2 ? `﷐${n2}﷐${s2.slice(0, n2 + 12e3)}﷑` : s2.slice(0, n2 - 1) + "…";
+  };
+  const forUs = (what) => (...a) => {
+    outside2 = false;
+    try {
+      return what(...a);
+    } finally {
+      outside2 = true;
+    }
+  };
   const q = (s2, n2 = 60) => `“${cut2(clean(s2).replace(/[“”]/g, '"'), n2)}”`;
   const plural2 = (n2, one, many) => n2 === 1 ? `1 ${one}` : `${n2} ${many}`;
   const parentOf = (n2) => {
@@ -22327,13 +22474,13 @@ function kit() {
   function call(e, not) {
     let whole = e;
     if (not) for (let n2 = parentOf(e); n2 && n2.nodeType === 1 && !holds2(n2, not); n2 = parentOf(n2)) whole = n2;
-    const named2 = { navigation: "menu", menu: "menu", menubar: "menu", dialog: "dialog", alertdialog: "dialog", banner: "header", contentinfo: "footer", complementary: "side box", alert: "message", status: "message", tooltip: "tooltip", listbox: "list of choices", button: "button", link: "link", img: "picture", tablist: "tabs", search: "search", form: "form", textbox: "field", searchbox: "search field", combobox: "choice", video: "video" };
+    const named3 = { navigation: "menu", menu: "menu", menubar: "menu", dialog: "dialog", alertdialog: "dialog", banner: "header", contentinfo: "footer", complementary: "side box", alert: "message", status: "message", tooltip: "tooltip", listbox: "list of choices", button: "button", link: "link", img: "picture", tablist: "tabs", search: "search", form: "form", textbox: "field", searchbox: "search field", combobox: "choice", video: "video" };
     for (let n2 = e; n2; n2 = parentOf(n2)) {
       if (n2.nodeType === 1) {
         const role2 = roleOf(n2);
         if (/^(navigation|menu|menubar|dialog|alertdialog|banner|contentinfo|complementary|alert|tooltip|listbox|tablist|search|status)$/.test(role2)) {
           const name2 = labelOf(n2);
-          return `The ${named2[role2]}${name2 && name2.toLowerCase() !== named2[role2] ? " " + q(name2, 40) : ""}`;
+          return `The ${named3[role2]}${name2 && name2.toLowerCase() !== named3[role2] ? " " + q(name2, 40) : ""}`;
         }
       }
       if (n2 === whole) break;
@@ -22341,8 +22488,8 @@ function kit() {
     if (whole !== document.body && /cookie|consent/i.test(`${whole.id} ${whole.className} ${labelOf(whole)} ${textOf(whole).slice(0, 400)}`) && textOf(whole).length < 2500) return "The cookie bar";
     const inner2 = whole.querySelector("nav,[role=menu],[role=navigation],dialog,[role=dialog]");
     if (inner2) return call(inner2);
-    const role = roleOf(e), name = named2[role] ? nameOf(e, role) : "";
-    if (named2[role]) return `The ${named2[role]}${name ? " " + q(name, 40) : ""}`;
+    const role = roleOf(e), name = named3[role] ? nameOf(e, role) : "";
+    if (named3[role]) return `The ${named3[role]}${name ? " " + q(name, 40) : ""}`;
     if (e.tagName === "VIDEO" || e.tagName === "CANVAS" || e.tagName === "svg") return e.tagName === "VIDEO" ? "A video" : "A drawing";
     if (isFrame(e)) {
       let host = "";
@@ -22430,7 +22577,14 @@ function kit() {
     if (hit && press && hit !== press && holds2(hit, press) && hit.closest("label")?.control !== e) return { why: "It’s visible, but it takes up no space on the page, so a click lands next to it." };
     return { x: m.x, y: m.y, box: boxOf(m.r), tag: e.tagName, type: e.type ?? "", value: e.value ?? "" };
   }
-  const said2 = (e) => /^(INPUT|TEXTAREA)$/.test(e.tagName) && !/^(submit|button|reset)$/.test(type(e)) ? e.value : e.tagName === "SELECT" ? clean(e.selectedOptions[0]?.text) : clean(e.innerText ?? e.textContent);
+  const quietly = [];
+  let kept = [];
+  const field = (e) => !!e && /^(INPUT|TEXTAREA)$/.test(e.tagName);
+  const isKept = (e) => !!quietly.length && field(e) && (quietly.includes(e) || !!e.value && kept.includes(e.value) && (dots(e), !!quietly.push(e)));
+  const heard = () => {
+    kept = quietly.map((e) => e.value).filter((v) => v.length > 2);
+  };
+  const said2 = (e) => isKept(e) ? e.value && "•••" : /^(INPUT|TEXTAREA)$/.test(e.tagName) && !/^(submit|button|reset)$/.test(type(e)) ? e.value : e.tagName === "SELECT" ? clean(e.selectedOptions[0]?.text) : clean(e.innerText ?? e.textContent);
   const cap2 = (s2) => s2 ? s2[0].toUpperCase() + s2.slice(1) : s2;
   const none3 = (p) => ({ ok: false, got: p.why, lost: p.many });
   function look3(c) {
@@ -22536,8 +22690,8 @@ function kit() {
   function wide() {
     const s2 = document.scrollingElement ?? document.documentElement, w = width || document.documentElement.clientWidth || innerWidth;
     const by = Math.round(Math.max(s2.scrollWidth, document.documentElement.scrollWidth) - w);
-    const kept = [document.documentElement, document.body].some((e) => e && /hidden|clip/.test(styleOf(e).overflowX));
-    if (by <= 1 || kept) return { ok: true, got: "Nothing runs off the side of the window." };
+    const kept2 = [document.documentElement, document.body].some((e) => e && /hidden|clip/.test(styleOf(e).overflowX));
+    if (by <= 1 || kept2) return { ok: true, got: "Nothing runs off the side of the window." };
     let worst, far = 0;
     for (const e of deep(document)) {
       if (e === document.body || e === document.documentElement || viewOf(e) !== window || !shows(e)) continue;
@@ -22813,14 +22967,41 @@ function kit() {
       still--;
     }
   };
+  const focused = () => {
+    let a = document.activeElement;
+    for (; ; ) {
+      const next2 = a?.shadowRoot?.activeElement ?? (a && isFrame(a) ? inside2(a)?.activeElement : void 0);
+      if (!next2) return a;
+      a = next2;
+    }
+  };
   Object.defineProperty(globalThis, key, { enumerable: false, configurable: false, writable: false, value: {
     look: look3,
     place: place3,
     rest: rest2,
     /** For another script of ours that looks at the same page (checkup/facts.ts), so that both see alike. */
-    parts: { clean, hidden, textOf, nameOf, roleOf, rectOf, clipped, deep, styleOf, top, call, call2, holds: holds2, bring: bring2, middle, wide, width: () => width, own: own4, kept: [] },
+    parts: { clean, hidden: forUs(hidden), textOf, nameOf, roleOf, rectOf, clipped, deep, styleOf, top, call: forUs(call), call2: forUs(call2), holds: holds2, bring: bring2, middle, wide, width: () => width, own: own4, kept: [] },
     read: read3,
     conceal,
+    /** From now on this field says nothing of what is in it. */
+    keep: (t2) => {
+      const e = pick2(t2).e;
+      if (field(e) && !quietly.includes(e)) {
+        quietly.push(e);
+        for (const what of ["input", "change"]) viewOf(e).addEventListener(what, heard, true);
+      }
+    },
+    /** The words of the page or of one element, as they show and as they are written. '' when nobody sees them. */
+    words: (t2) => {
+      const e = t2 ? pick2(t2).e : document.body;
+      return e && !(t2 && e.tagName !== "OPTION" && hidden(e)) ? [clean(said2(e)), isKept(e) ? "" : textOf(e)] : ["", ""];
+    },
+    /** Is this field one of those, or without a name: the one with the cursor? */
+    isKept: (t2) => {
+      if (!quietly.length) return false;
+      for (const e of deep(document)) isKept(e);
+      return isKept(t2 ? pick2(t2).e : focused());
+    },
     /** Dots before the first letter is typed. */
     dots: (t2) => {
       const e = pick2(t2).e;
@@ -22852,12 +23033,7 @@ function kit() {
     },
     /** The site of the document whose field has the focus. '' when no field has it, or one in a frame of another site. */
     typing: () => {
-      let a = document.activeElement;
-      for (; ; ) {
-        const next2 = a?.shadowRoot?.activeElement ?? (a && isFrame(a) ? inside2(a)?.activeElement : void 0);
-        if (!next2) break;
-        a = next2;
-      }
+      const a = focused();
       return a && (/^(INPUT|TEXTAREA)$/.test(a.tagName) || a.isContentEditable) ? viewOf(a).origin : "";
     },
     /** Empties a field the way a person does: everything marked, so the next letter replaces it. */
@@ -22993,7 +23169,7 @@ var init_cert = __esm({
       return Buffer.concat([Buffer.from(n2 < 128 ? [tag, n2] : n2 < 256 ? [tag, 129, n2] : [tag, 130, n2 >> 8, n2 & 255]), body]);
     };
     seq = (...parts3) => der(48, ...parts3);
-    oid = (hex3) => der(6, Buffer.from(hex3, "hex"));
+    oid = (hex4) => der(6, Buffer.from(hex4, "hex"));
     time3 = (date5) => der(23, Buffer.from(date5.toISOString().replace(/[-:T]/g, "").slice(2, 14) + "Z"));
     ecdsa = seq(oid("2a8648ce3d040302"));
   }
@@ -23363,8 +23539,8 @@ var init_net = __esm({
     bare = (host) => {
       const h = host.replace(/^\[|\]$/g, "").toLowerCase();
       if (isIP2(h)) return h;
-      const plain6 = /[/?#@:\\]/.test(h) ? "" : (URL.parse(`http://${h.replace(/\.+$/, "")}`)?.hostname ?? "").replace(/\.+$/, "");
-      return !isIP2(plain6) && /(^|\.)(\d+|0x[\da-f]*)$/.test(plain6) ? "" : plain6;
+      const plain7 = /[/?#@:\\]/.test(h) ? "" : (URL.parse(`http://${h.replace(/\.+$/, "")}`)?.hostname ?? "").replace(/\.+$/, "");
+      return !isIP2(plain7) && /(^|\.)(\d+|0x[\da-f]*)$/.test(plain7) ? "" : plain7;
     };
     isLocal = (host) => {
       const h = bare(host);
@@ -23431,6 +23607,21 @@ var init_page = __esm({
   }
 });
 
+// packages/runner/src/hide.ts
+function settle2(value, hide2) {
+  const into2 = (v) => typeof v === "string" ? v.includes("﷐") ? v.replace(/\ufdd0(\d+)\ufdd0([^\ufdd0\ufdd1]*)\ufdd1/g, (_, n2, text4) => {
+    const t2 = hide2(text4);
+    return t2.length > +n2 ? t2.slice(0, +n2 - 1) + "…" : t2;
+  }) : v : Array.isArray(v) ? typeof v[0] === "number" ? v : v.map(into2) : v && typeof v === "object" ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, into2(x)])) : v;
+  return into2(value);
+}
+var init_hide2 = __esm({
+  "packages/runner/src/hide.ts"() {
+    "use strict";
+    init_src();
+  }
+});
+
 // packages/runner/src/given.ts
 var names2, tell;
 var init_given = __esm({
@@ -23487,15 +23678,15 @@ async function put(tools, name, data, type) {
   tools.files.push({ name, type, size: typeof data === "string" ? Buffer.byteLength(data) : data.length });
   return name;
 }
-function clearAddress(raw2) {
+function clearAddress(raw2, hide2 = (v) => v) {
   try {
     const u = new URL(raw2);
     u.username = "";
     u.password = "";
     for (const name of [...u.searchParams.keys()]) if (opensSomething(name)) u.searchParams.set(name, "hidden");
-    return u.href.slice(0, 2e3);
+    return hide2(u.href).slice(0, 2e3);
   } catch {
-    return raw2.slice(0, 2e3);
+    return hide2(raw2).slice(0, 2e3);
   }
 }
 var init_tools2 = __esm({
@@ -23529,12 +23720,12 @@ function leaksIn(text4, all = false) {
     const says2 = read(m[1]);
     if (says2?.role === "service_role" && says2.iss !== "supabase-demo") add2("supabase", m[0], m.index);
   }
-  for (const m of text4.matchAll(alone("AKIA[A-Z0-9]{16}"))) {
+  for (const m of text4.matchAll(alone2("AKIA[A-Z0-9]{16}"))) {
     const near = text4.slice(Math.max(0, m.index - 300), m.index + 320);
     const secret2 = /secret_?access_?key["'`]?\s*[:=,]\s*["'`]([A-Za-z0-9/+]{40})["'`]/i.exec(near)?.[1];
     if (secret2 && !sample(secret2) && !known.test(m[0])) add2("aws", secret2, m.index);
   }
-  if (/generativelanguage\.googleapis\.com/.test(text4)) for (const m of text4.matchAll(alone("AIza[A-Za-z0-9_-]{35}"))) {
+  if (/generativelanguage\.googleapis\.com/.test(text4)) for (const m of text4.matchAll(alone2("AIza[A-Za-z0-9_-]{35}"))) {
     const near = text4.slice(Math.max(0, m.index - 260), m.index + 300);
     if (/authDomain|firebaseapp|messagingSenderId|maps\.googleapis|recaptcha/i.test(near) || sample(m[0])) continue;
     if (/generativelanguage\.googleapis\.com|GoogleGenAI|GoogleGenerativeAI|gemini/i.test(text4.slice(Math.max(0, m.index - 1500), m.index + 1500))) add2("gemini", m[0], m.index);
@@ -23552,41 +23743,41 @@ function leaksIn(text4, all = false) {
   }
   return [...out.values()].filter((l) => all || !isShown(text4, l.at)).sort((a, b) => a.at - b.at);
 }
-var alone, shapes, known, read, isShown;
+var alone2, shapes, known, read, isShown;
 var init_leaks = __esm({
   "packages/runner/src/checkup/leaks.ts"() {
     "use strict";
-    alone = (body) => new RegExp(`(?<![A-Za-z0-9_-])(?:${body})(?![A-Za-z0-9_-])`, "g");
+    alone2 = (body) => new RegExp(`(?<![A-Za-z0-9_-])(?:${body})(?![A-Za-z0-9_-])`, "g");
     shapes = [
       // OpenAI writes its own name into the middle of every key.
-      ["openai", alone("sk-(?:proj-|svcacct-|admin-|None-)?[A-Za-z0-9_-]{16,}T3BlbkFJ[A-Za-z0-9_-]{16,}")],
-      ["anthropic", alone("sk-ant-(?:api|admin|oat|sid)\\d{2}-[A-Za-z0-9_-]{60,}")],
-      ["openrouter", alone("sk-or-v1-[0-9a-f]{64}")],
-      ["groq", alone("gsk_[A-Za-z0-9]{48,56}")],
-      ["xai", alone("xai-[A-Za-z0-9]{70,90}")],
-      ["perplexity", alone("pplx-[A-Za-z0-9]{40,64}")],
-      ["replicate", alone("r8_[A-Za-z0-9]{37,40}")],
-      ["huggingface", alone("hf_[A-Za-z]{34}")],
-      ["elevenlabs", alone("sk_[0-9a-f]{48}")],
-      ["stripe", alone("[sr]k_(?:live|test)_51[A-Za-z0-9]{60,}")],
-      ["live", alone("sk_(?:live|test)_[A-Za-z0-9]{24,58}")],
-      ["supabase", alone("sb_secret_[A-Za-z0-9_-]{24,}")],
-      ["supabase_account", alone("sbp_[0-9a-f]{40}")],
-      ["github", alone("gh[pousr]_[A-Za-z0-9]{36}|github_pat_[A-Za-z0-9]{22}_[A-Za-z0-9]{59}")],
-      ["gitlab", alone("glpat-[A-Za-z0-9_-]{20,}")],
-      ["npm", alone("npm_[A-Za-z0-9]{36}")],
-      ["slack", alone("xox[bpare]-\\d{8,}-[A-Za-z0-9-]{20,}")],
+      ["openai", alone2("sk-(?:proj-|svcacct-|admin-|None-)?[A-Za-z0-9_-]{16,}T3BlbkFJ[A-Za-z0-9_-]{16,}")],
+      ["anthropic", alone2("sk-ant-(?:api|admin|oat|sid)\\d{2}-[A-Za-z0-9_-]{60,}")],
+      ["openrouter", alone2("sk-or-v1-[0-9a-f]{64}")],
+      ["groq", alone2("gsk_[A-Za-z0-9]{48,56}")],
+      ["xai", alone2("xai-[A-Za-z0-9]{70,90}")],
+      ["perplexity", alone2("pplx-[A-Za-z0-9]{40,64}")],
+      ["replicate", alone2("r8_[A-Za-z0-9]{37,40}")],
+      ["huggingface", alone2("hf_[A-Za-z]{34}")],
+      ["elevenlabs", alone2("sk_[0-9a-f]{48}")],
+      ["stripe", alone2("[sr]k_(?:live|test)_51[A-Za-z0-9]{60,}")],
+      ["live", alone2("sk_(?:live|test)_[A-Za-z0-9]{24,58}")],
+      ["supabase", alone2("sb_secret_[A-Za-z0-9_-]{24,}")],
+      ["supabase_account", alone2("sbp_[0-9a-f]{40}")],
+      ["github", alone2("gh[pousr]_[A-Za-z0-9]{36}|github_pat_[A-Za-z0-9]{22}_[A-Za-z0-9]{59}")],
+      ["gitlab", alone2("glpat-[A-Za-z0-9_-]{20,}")],
+      ["npm", alone2("npm_[A-Za-z0-9]{36}")],
+      ["slack", alone2("xox[bpare]-\\d{8,}-[A-Za-z0-9-]{20,}")],
       ["telegram", /(?<![A-Za-z0-9_-])\d{8,10}:AA[A-Za-z0-9_-]{33}(?![A-Za-z0-9_-])/g],
-      ["sendgrid", alone("SG\\.[A-Za-z0-9_-]{22}\\.[A-Za-z0-9_-]{43}")],
-      ["resend", alone("re_[A-Za-z0-9]{8}_[A-Za-z0-9]{24}")],
-      ["mailgun", alone("key-[0-9a-f]{32}")],
-      ["airtable", alone("pat[A-Za-z0-9]{14}\\.[0-9a-f]{64}")],
-      ["notion", alone("ntn_[A-Za-z0-9]{43,50}")],
-      ["shopify", alone("shp(?:at|ss|ca|pa)_[0-9a-fA-F]{32}")],
-      ["mapbox", alone("sk\\.eyJ[A-Za-z0-9_-]{20,}\\.[A-Za-z0-9_-]{20,}")],
-      ["vercel_blob", alone("vercel_blob_rw_[A-Za-z0-9]{10,20}_[A-Za-z0-9]{28,}")],
-      ["pinecone", alone("pcsk_[A-Za-z0-9]{4,8}_[A-Za-z0-9]{50,}")],
-      ["digitalocean", alone("do[po]_v1_[0-9a-f]{64}")]
+      ["sendgrid", alone2("SG\\.[A-Za-z0-9_-]{22}\\.[A-Za-z0-9_-]{43}")],
+      ["resend", alone2("re_[A-Za-z0-9]{8}_[A-Za-z0-9]{24}")],
+      ["mailgun", alone2("key-[0-9a-f]{32}")],
+      ["airtable", alone2("pat[A-Za-z0-9]{14}\\.[0-9a-f]{64}")],
+      ["notion", alone2("ntn_[A-Za-z0-9]{43,50}")],
+      ["shopify", alone2("shp(?:at|ss|ca|pa)_[0-9a-fA-F]{32}")],
+      ["mapbox", alone2("sk\\.eyJ[A-Za-z0-9_-]{20,}\\.[A-Za-z0-9_-]{20,}")],
+      ["vercel_blob", alone2("vercel_blob_rw_[A-Za-z0-9]{10,20}_[A-Za-z0-9]{28,}")],
+      ["pinecone", alone2("pcsk_[A-Za-z0-9]{4,8}_[A-Za-z0-9]{50,}")],
+      ["digitalocean", alone2("do[po]_v1_[0-9a-f]{64}")]
     ];
     known = /4eC39HqLyjWDarjtT1zdp7dc|BQokikJOvBiI2HlWgH4olfQ2|AKIAIOSFODNN7EXAMPLE|wJalrXUtnFEMI|TYooMQauvdEDq54NiTphI7jx/;
     read = (part) => {
@@ -23626,8 +23817,8 @@ function shown(f, view, page2) {
   if (phone2 && !fits2) out.push(raw("nophone", "the page", {}));
   const [cover, ...covers] = f.covered;
   if (cover) out.push(raw("covered", cover.by, { name: cover.text, by: cover.by, more: covers.length }, cover.n));
-  const [small3] = f.small;
-  if (small3 && view === "phone") out.push(raw("zoom", "fields", { name: small3.text, px: small3.px, more: f.small.length - 1 }, small3.n));
+  const [small4] = f.small;
+  if (small4 && view === "phone") out.push(raw("zoom", "fields", { name: small4.text, px: small4.px, more: f.small.length - 1 }, small4.n));
   const [sample2] = f.samples, [value] = f.values, [button] = f.deaf;
   if (sample2) out.push(raw("words", sample2.text, { text: sample2.text, more: f.samples.length - 1, all: all(f.samples) }, sample2.n));
   if (value) out.push(raw("values", value.text, { text: value.text, near: value.near, more: f.values.length - 1 }, value.n));
@@ -23807,16 +23998,16 @@ function veil() {
   const say = (n2) => Array.from({ length: n2 }, () => document.createElement("i"));
   const paint = () => (sheet ??= new CSSStyleSheet()).replaceSync(`::highlight(m15-veil){color:transparent;background-color:rgb(${tone},${tone},${tone});text-shadow:none}`);
   function cover() {
-    const small3 = secrets.map((s2) => s2.toLowerCase()), roots2 = [document], had = /* @__PURE__ */ new Map();
+    const small4 = secrets.map((s2) => s2.toLowerCase()), roots2 = [document], had = /* @__PURE__ */ new Map();
     let found = false;
     for (const root2 of roots2) for (const e of root2.querySelectorAll("*")) {
       if (e.shadowRoot) roots2.push(e.shadowRoot);
-      if (!/^(INPUT|TEXTAREA)$/.test(e.tagName) || !small3.some((s2) => e.value.toLowerCase().includes(s2))) continue;
+      if (!/^(INPUT|TEXTAREA)$/.test(e.tagName) || !small4.some((s2) => e.value.toLowerCase().includes(s2))) continue;
       found = true;
       if (e.style.getPropertyValue("-webkit-text-security") !== "disc") e.style.setProperty("-webkit-text-security", "disc", "important");
     }
     ranges = ranges.filter((r) => {
-      if (!r.startContainer.isConnected || !small3.includes(r.toString().toLowerCase())) {
+      if (!r.startContainer.isConnected || !small4.includes(r.toString().toLowerCase())) {
         marks?.delete(r);
         return false;
       }
@@ -23832,7 +24023,7 @@ function veil() {
       const walk2 = document.createTreeWalker(root2, NodeFilter.SHOW_TEXT);
       for (let n2 = walk2.nextNode(); n2; n2 = walk2.nextNode()) {
         const is = n2.nodeValue, text4 = is.toLowerCase().length === is.length ? is.toLowerCase() : is;
-        for (const s2 of text4 === is ? [...secrets, ...small3] : small3) for (let i = text4.indexOf(s2); i >= 0; i = text4.indexOf(s2, i + s2.length)) {
+        for (const s2 of text4 === is ? [...secrets, ...small4] : small4) for (let i = text4.indexOf(s2); i >= 0; i = text4.indexOf(s2, i + s2.length)) {
           if (had.get(n2)?.has(i)) continue;
           if (!had.has(n2)) had.set(n2, /* @__PURE__ */ new Set());
           had.get(n2).add(i);
@@ -24032,9 +24223,12 @@ async function reach(page2, on, signal, most2, at, how2 = "press") {
     await pause2("why" in now2 ? 80 : 40);
   }
 }
-async function step(page2, s2, { url: url2, signal, keys, sites, patience = PATIENCE }) {
+async function step(page2, s2, { url: url2, signal, keys, sites, hide: hide2 = (v) => v, patience = PATIENCE }) {
   const target = (on, at, how2) => reach(page2, on, signal, patience, at, how2).catch((error62) => {
     throw error62 instanceof Stuck ? new Stuck(about(on, error62.message)) : error62;
+  });
+  const guarded = Object.keys(keys).length > 0;
+  if (guarded && s2.do !== "goto") await page2.ask("isKept").catch(() => {
   });
   switch (s2.do) {
     case "goto": {
@@ -24055,6 +24249,10 @@ async function step(page2, s2, { url: url2, signal, keys, sites, patience = PATI
       if (s2.secret !== void 0 && secret2 === void 0) throw new Stuck(`The secret ${s2.secret} has no value. Save it in the workspace first.`);
       const text4 = secret2 ?? s2.text ?? "", p = await target(s2.on, void 0, "type");
       if (/^(date|time|month|week|datetime-local|color|range|file)$/.test(p.type)) throw new Stuck(about(s2.on, p.type === "file" ? "It takes files, and a step can’t upload one yet." : `It’s a ${p.type} field. Use press with arrow keys and numbers.`));
+      if (secret2 !== void 0) {
+        if (sites && p.type !== "password" && !await page2.ask("isKept", s2.on)) throw new Stuck(about(s2.on, `It isn’t a password field, so we didn’t type the secret ${s2.secret}. A saved secret only goes into a field that hides what’s typed. Use text for anything that isn’t secret.`));
+        await page2.ask("keep", s2.on);
+      }
       if (secret2 !== void 0) {
         await page2.veil(covered(new URL(await page2.address()), [secret2]));
         await page2.ask("dots", s2.on);
@@ -24083,6 +24281,7 @@ async function step(page2, s2, { url: url2, signal, keys, sites, patience = PATI
         await target(s2.on, void 0, "point");
         await page2.ask("focus", s2.on);
       }
+      if (guarded && !harmless(s2.key) && await page2.ask("isKept")) throw new Stuck(`We didn’t press ${s2.key}: the cursor is in a field with a saved secret, and there we only press Enter, Tab, Escape and arrow keys. To change what’s in it, type into the field again.`);
       return page2.press(s2.key);
     }
     case "choose": {
@@ -24105,6 +24304,7 @@ async function step(page2, s2, { url: url2, signal, keys, sites, patience = PATI
       return;
     }
     case "drag": {
+      if (guarded && await page2.ask("isKept", s2.on)) throw new Stuck(about(s2.on, "It holds a saved secret, and that can’t be dragged out."));
       const a = await target(s2.on), to = s2.onto ? await target(s2.onto, void 0, "point").then((b) => [b.x, b.y]) : [a.x + (s2.by?.[0] ?? 0), a.y + (s2.by?.[1] ?? 0)];
       const from = s2.onto ? await target(s2.on) : a;
       return page2.drag([from.x, from.y], to);
@@ -24113,7 +24313,7 @@ async function step(page2, s2, { url: url2, signal, keys, sites, patience = PATI
       if (s2.for) await present(page2, s2.for, signal, Math.max(patience, s2.ms ?? 0), true);
       if (s2.path !== void 0) {
         const until = Date.now() + Math.max(patience, s2.ms ?? 0);
-        while (!(await page2.address()).includes(s2.path)) {
+        while (!hide2(await page2.address()).includes(hide2(s2.path))) {
           signal.throwIfAborted();
           if (Date.now() > until) throw new Stuck(`The URL never contained ${s2.path}. It’s ${tidy(await page2.address())}.`);
           await pause2(60);
@@ -24145,7 +24345,7 @@ async function present(page2, on, signal, most2, any2 = false) {
     await pause2(60);
   }
 }
-var Stuck, pause2, PATIENCE, gliding, about, cap, within, tidy;
+var Stuck, pause2, PATIENCE, gliding, about, cap, harmless, within, tidy;
 var init_steps2 = __esm({
   "packages/runner/src/steps.ts"() {
     "use strict";
@@ -24162,6 +24362,7 @@ var init_steps2 = __esm({
     gliding = async (page2, quiet) => quiet < 300 && page2.ask("gliding");
     about = (on, why) => /^(There |There’s |\d+ elements )/.test(why) ? why : `${cap(targetWords(on))}: ${why[0].toLowerCase() + why.slice(1)}`;
     cap = (s2) => s2[0].toUpperCase() + s2.slice(1);
+    harmless = (key) => /^((shift\+)?tab|enter|escape|arrow(up|down|left|right))$/i.test(key);
     within = (base2, path) => {
       const u = new URL(path, base2);
       if (u.origin !== new URL(base2).origin) throw new Stuck(`${path} points to another site. A step only opens pages on the site itself.`);
@@ -24823,11 +25024,11 @@ async function add(list) {
       for (const p of film.pairs) {
         const frame = await open3(p.frame), picture = await open3(p.sharp), w2 = image.width, h2 = image.height;
         if (frame.width !== w2 || frame.height !== h2 || picture.width < w2 * 1.2 || Math.abs(picture.height / picture.width - h2 / w2) > 0.01) continue;
-        const dots2 = dotsOf(frame, w2, h2), small3 = dotsOf(picture, w2, h2);
+        const dots2 = dotsOf(frame, w2, h2), small4 = dotsOf(picture, w2, h2);
         let off = 0, tiles = 0;
         for (let y = 0; y < h2; y += TILE) for (let x = 0; x < w2; x += TILE) {
           tiles++;
-          if (apart(dots2, small3, w2, h2, x, y).mean > 30) off++;
+          if (apart(dots2, small4, w2, h2, x, y).mean > 30) off++;
         }
         if (off > tiles * 0.01) continue;
         up3 = Math.max(up3, Math.min(2, picture.width / w2));
@@ -25020,11 +25221,11 @@ var init_film = __esm({
           await page2.evaluate(start, { taps: taps2, pairs: this.#pairs });
           const at = (i) => Math.max(0, Math.round(frames[i].at - zero)), stop = Math.round(last - zero);
           for (let i = 0; i < frames.length; i += 40) await page2.evaluate(add, frames.slice(i, i + 40).map((f, k) => ({ data: f.data.toString("base64"), at: at(i + k), until: i + k + 1 < frames.length ? at(i + k + 1) : stop })));
-          const coded = await page2.evaluate(finish);
-          if (typeof coded === "string") throw new Error(coded);
-          const over = Math.min(stop, Math.max(coded.changed, hold2 - zero) + 1e3);
-          const samples = coded.samples.filter((s2) => s2.at < over).map((s2) => ({ data: Buffer.from(s2.data, "base64"), at: s2.at, key: s2.key }));
-          return mp4({ width: coded.width, height: coded.height, config: Buffer.from(coded.config, "base64"), samples, end: Math.max(over, samples.at(-1).at + 40) });
+          const coded2 = await page2.evaluate(finish);
+          if (typeof coded2 === "string") throw new Error(coded2);
+          const over = Math.min(stop, Math.max(coded2.changed, hold2 - zero) + 1e3);
+          const samples = coded2.samples.filter((s2) => s2.at < over).map((s2) => ({ data: Buffer.from(s2.data, "base64"), at: s2.at, key: s2.key }));
+          return mp4({ width: coded2.width, height: coded2.height, config: Buffer.from(coded2.config, "base64"), samples, end: Math.max(over, samples.at(-1).at + 40) });
         } finally {
           await page2.close().catch(() => {
           });
@@ -25203,7 +25404,7 @@ function safariPage(s2, { phone: phone2, guard, calm, broken: broken2 }) {
     for (let i = 0; ; i++) {
       try {
         const got = await execute(`return ${ask(name, args)}`);
-        if (got && "is" in got) return got.is;
+        if (got && "is" in got) return settle2(got.is, hide2);
         await enter();
       } catch (error62) {
         if (i > 60 || !between2(error62)) throw error62 instanceof DriverError ? new Cannot(`Safari wouldn’t let us look at the page: ${error62.message.slice(0, 300)}`) : error62;
@@ -25212,6 +25413,7 @@ function safariPage(s2, { phone: phone2, guard, calm, broken: broken2 }) {
       if (i > 2) await pause5(40);
     }
   }
+  let hide2 = (v) => v;
   const address = async () => {
     const url2 = await s2.send("GET", "/url");
     await guard(url2);
@@ -25275,7 +25477,7 @@ function safariPage(s2, { phone: phone2, guard, calm, broken: broken2 }) {
         await s2.send("POST", "/url", { url: url2 });
       } catch (error62) {
         if (!(error62 instanceof DriverError)) throw error62;
-        return { ok: false, why: broken2[lost]?.why ?? plain5(error62.message) };
+        return { ok: false, why: broken2[lost]?.why ?? plain5(hide2(error62.message)) };
       }
       for (; ; ) {
         const now2 = await execute(`return { old: !!window[${old}], at: location.href, state: document.readyState, status: (performance.getEntriesByType('navigation')[0] || {}).responseStatus, base: document.baseURI }`).catch((error62) => {
@@ -25308,7 +25510,9 @@ function safariPage(s2, { phone: phone2, guard, calm, broken: broken2 }) {
     async veil(list) {
       secrets.push(...list);
       heard = "";
+      hide2 = hider([...new Set(secrets.map((c) => c.value))]);
     },
+    hide: (v) => hide2(v),
     async run(code2) {
       const got = await s2.send("POST", "/execute/async", { script: `const done = arguments[arguments.length - 1]; try { Promise.resolve(${code2}).then(is => done({ is: is === undefined ? null : is }), e => done({ no: String(e && e.message || e) })) } catch (e) { done({ no: String(e && e.message || e) }) }`, args: [] });
       if (got && typeof got.no === "string") throw new Error(got.no);
@@ -25430,6 +25634,7 @@ var init_safari = __esm({
     init_src();
     init_kit();
     init_net();
+    init_hide2();
     init_page();
     init_only();
     init_ready2();
@@ -25582,6 +25787,7 @@ init_page();
 init_playwright_core();
 init_src();
 init_kit();
+init_hide2();
 init_page();
 init_chrome();
 init_only();
@@ -25707,7 +25913,7 @@ function page(first, touch, end, phone2) {
     t2.setDefaultTimeout(2e4);
     veil2.watch(t2);
     t2.on("pageerror", (e) => {
-      if (errors2.length < 50) errors2.push(String(e?.message ?? e).slice(0, 480));
+      if (errors2.length < 50) errors2.push(String(e?.message ?? e).slice(0, 12480));
     });
     const askedAt = (r) => {
       let one = r;
@@ -25771,6 +25977,8 @@ function page(first, touch, end, phone2) {
     });
   };
   watch2(first);
+  let hide2 = (v) => v;
+  const values = /* @__PURE__ */ new Set();
   async function patient(what) {
     for (let i = 0; ; i++) try {
       return await what();
@@ -25789,7 +25997,7 @@ function page(first, touch, end, phone2) {
       } catch (error62) {
         const text4 = String(error62.message);
         if (closedOff.test(text4)) throw new Cannot("The browser was closed.", true);
-        return { ok: false, why: /Timeout/i.test(text4) ? "The site didn’t answer within 30 seconds." : /interrupted by another navigation/i.test(text4) ? "" : text4.split("\n")[0].replace(/^page\.goto: /, "").slice(0, 200) };
+        return { ok: false, why: /Timeout/i.test(text4) ? "The site didn’t answer within 30 seconds." : /interrupted by another navigation/i.test(text4) ? "" : hide2(text4.split("\n")[0].replace(/^page\.goto: /, "")).slice(0, 200) };
       }
     },
     back: async () => {
@@ -25801,7 +26009,7 @@ function page(first, touch, end, phone2) {
       const code2 = ask(name, args);
       for (let i = 0; i < 40; i++) {
         const got = await unlessLeft(tab.evaluate(code2));
-        if ("is" in got) return got.is;
+        if ("is" in got) return settle2(got.is, hide2);
         await unlessLeft(tab.evaluate(kitSource));
         for (const b of begin3) await unlessLeft(tab.evaluate(b));
       }
@@ -25812,7 +26020,12 @@ function page(first, touch, end, phone2) {
       await first.context().addInitScript(code2);
       await patient(() => tab.evaluate(code2));
     },
-    veil: (list) => veil2.add(list),
+    hide: (v) => hide2(v),
+    veil(list) {
+      for (const c of list) values.add(c.value);
+      hide2 = hider([...values]);
+      return veil2.add(list);
+    },
     run: (code2) => patient(() => tab.evaluate(code2)),
     async click(px, py, { twice, right }) {
       const tap = touch && !twice && !right, [x, y] = await inWindow(px, py, tap);
@@ -25882,9 +26095,9 @@ function page(first, touch, end, phone2) {
     },
     press: (key) => tab.keyboard.press(key),
     size: (width, height) => tab.setViewportSize({ width, height }),
-    picture: ({ whole, small: small3 } = {}) => patient(async () => {
+    picture: ({ whole, small: small4 } = {}) => patient(async () => {
       const long2 = whole ? await tooLong() : {};
-      return { type: small3 ? "jpg" : "png", data: await veil2.safe(tab, (masks) => tab.screenshot({ ...masks, type: small3 ? "jpeg" : "png", ...small3 && { quality: 82 }, fullPage: !!whole, timeout: 2e4, caret: "initial", scale: "device", ...long2 })) };
+      return { type: small4 ? "jpg" : "png", data: await veil2.safe(tab, (masks) => tab.screenshot({ ...masks, type: small4 ? "jpeg" : "png", ...small4 && { quality: 82 }, fullPage: !!whole, timeout: 2e4, caret: "initial", scale: "device", ...long2 })) };
     }),
     async film(on) {
       const size3 = tab.viewportSize(), k = Math.min(2, 1920 / Math.max(size3.width, size3.height)), one = tab, { add: add2, end: end2 } = veil2.film(on);
@@ -25958,6 +26171,7 @@ import { join as join6 } from "node:path";
 import { Script } from "node:vm";
 var pause6 = (ms2) => new Promise((done) => setTimeout(done, ms2));
 var quote = (s2) => `“${s2.length > 200 ? s2.slice(0, 199) + "…" : s2}”`;
+var plain6 = (s2) => s2.replace(/\s+/g, " ").trim();
 var GRACE = 2500;
 var once = /* @__PURE__ */ new Set(["quiet", "loads", "smooth", "steady", "gone"]);
 var short2 = (url2) => {
@@ -25980,20 +26194,20 @@ var expression = (code2) => {
     return as(code2);
   }
 };
-async function now(page2, c, told) {
+async function now(page2, c, told, hide2) {
   switch (c.check) {
     case "address": {
-      const full3 = await page2.address(), u = new URL(full3), path = u.pathname + u.search + u.hash;
-      const is = c.is === void 0 || (c.is.startsWith("/") ? [path, u.pathname + u.search, u.pathname].includes(c.is) : full3 === c.is || full3.replace(/\/$/, "") === c.is.replace(/\/$/, "")), has = c.has === void 0 || full3.includes(c.has);
+      const u = new URL(await page2.address()), full3 = hide2(u.href), path = hide2(u.pathname + u.search + u.hash), want = { is: hide2(c.is), has: hide2(c.has) };
+      const is = want.is === void 0 || (c.is.startsWith("/") ? [path, hide2(u.pathname + u.search), hide2(u.pathname)].includes(want.is) : full3.replace(/\/$/, "") === want.is.replace(/\/$/, "")), has = want.has === void 0 || full3.includes(want.has);
       return { ok: is && has, got: `The URL is ${path}.` };
     }
     case "quiet": {
-      const { errors: errors2, errorWords, late } = await told(), left2 = errors2.filter((e) => !(c.except ?? []).some((x) => e.includes(x)));
+      const { errors: errors2, errorWords, late } = await told(), left2 = errors2.filter((e) => !(c.except ?? []).some((x) => hide2(e).includes(hide2(x))));
       const n2 = new Set(left2.map(errorWords)).size;
       return left2.length ? { ok: false, got: `${n2 === 1 ? "The page threw an error" : `The page threw ${n2} errors, the first one`}: ${quote(errorWords(left2[0]))}` } : { ok: true, got: late ? "It threw no error that we could see. Safari doesn’t report the very first moment of a page." : "It threw no error." };
     }
     case "loads": {
-      const { failed } = await told(), left2 = failed.filter((f) => !(c.except ?? []).some((x) => f.url.includes(x) || f.why.includes(x)));
+      const { failed } = await told(), left2 = failed.filter((f) => !(c.except ?? []).some((x) => hide2(f.url).includes(hide2(x)) || f.why.includes(x)));
       const n2 = new Set(left2.map((f) => f.shown + f.why)).size;
       return left2.length ? { ok: false, got: `${short2(left2[0].shown)}: ${left2[0].why[0].toLowerCase() + left2[0].why.slice(1)}${n2 > 1 ? ` And ${n2 - 1} more.` : ""}` } : { ok: true, got: "Everything loaded." };
     }
@@ -26011,45 +26225,39 @@ async function now(page2, c, told) {
       try {
         const late = /* @__PURE__ */ Symbol(), got = await Promise.race([page2.run(expression(c.code)), pause6(8e3).then(() => late)]);
         if (got === late) return { ok: false, got: "This check’s code didn’t return within 8 seconds. Have it return false when what it waits for never comes.", lost: true };
-        return typeof got === "boolean" ? { ok: got, got: got ? "It returned true." : "It returned false." } : { ok: false, got: `It returned ${quote(JSON.stringify(got) ?? "nothing")}, not true or false.` };
+        return typeof got === "boolean" ? { ok: got, got: got ? "It returned true." : "It returned false." } : { ok: false, got: `It returned ${quote(page2.hide(JSON.stringify(got) ?? "nothing"))}, not true or false.` };
       } catch (error62) {
-        return { ok: false, got: `This check’s code threw an error: ${String(error62.message).replace(/^page\.evaluate: /, "").split("\n")[0].slice(0, 300)}` };
+        return { ok: false, got: `This check’s code threw an error: ${page2.hide(String(error62.message).replace(/^page\.evaluate: /, "")).split("\n")[0].slice(0, 300)}` };
       }
+    }
+    case "text": {
+      if (c.on && await page2.ask("isKept", c.on)) return { ok: false, got: "A saved secret was typed into this field, so we don’t compare what’s in it. Check what the page shows after it’s sent instead, like a text or the URL.", lost: true };
+      const found = await page2.ask("look", c), words3 = await page2.ask("words", c.on), [shown2, raw2] = hide2(words3);
+      if (shown2 === words3[0] && raw2 === words3[1]) return found;
+      const has = (text4) => {
+        const w = plain6(hide2(text4));
+        return shown2.includes(w) || shown2.toLowerCase().includes(w.toLowerCase()) && raw2.includes(w);
+      }, is = c.is === void 0 ? void 0 : plain6(hide2(c.is));
+      return { ...found, ok: (is === void 0 || shown2 === is || raw2 === is && shown2.toLowerCase() === raw2.toLowerCase()) && (c.has === void 0 || has(c.has)) && (c.not === void 0 || !has(c.not)), got: `It says ${quote(shown2)}.` };
     }
     default:
       return page2.ask("look", c);
   }
 }
-async function look(page2, c, told, signal) {
+async function look(page2, c, told, signal, hide2 = (v) => v) {
   const until = Date.now() + GRACE;
   for (; ; ) {
     signal.throwIfAborted();
-    const found = await now(page2, c, told);
+    const found = await now(page2, c, told, hide2);
     const last = once.has(c.check) || c.check === "text" && c.not !== void 0 && c.has === void 0 && c.is === void 0;
-    if (found.ok || last || Date.now() > until) return { ...found, got: found.got.slice(0, 500) };
+    if (found.ok || last || Date.now() > until) return { ...found, got: page2.hide(found.got).slice(0, 500) };
     await pause6(120);
   }
 }
 
 // packages/runner/src/play.ts
 init_film();
-
-// packages/runner/src/hide.ts
-var forms = (secret2) => {
-  const url2 = encodeURIComponent(secret2), b64 = Buffer.from(secret2).toString("base64");
-  return [secret2, url2, url2.replace(/%20/g, "+"), secret2.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;"), JSON.stringify(secret2).slice(1, -1), b64, b64.replace(/=+$/, ""), Buffer.from(secret2).toString("base64url"), Buffer.from(secret2).toString("hex")];
-};
-function hider(secrets) {
-  const all = [...new Set(secrets.filter((s2) => s2.length > 2).flatMap((s2) => [s2, ...s2.split(/\r?\n/).filter((l) => l !== s2 && l.length >= 16)]).flatMap(forms))].filter((s2) => s2.length > 2).sort((a, b) => b.length - a.length);
-  const text4 = (s2) => {
-    for (const f of all) if (s2.includes(f)) s2 = s2.split(f).join("•••");
-    return s2;
-  };
-  const into2 = (v) => typeof v === "string" ? text4(v) : Array.isArray(v) ? v.map(into2) : v && typeof v === "object" && !Buffer.isBuffer(v) ? Object.fromEntries(Object.entries(v).map(([k, x]) => [text4(k), into2(x)])) : v;
-  return (value) => all.length ? into2(value) : value;
-}
-
-// packages/runner/src/play.ts
+init_hide2();
 init_kit();
 init_page();
 
@@ -26098,14 +26306,14 @@ async function play(input2, tools) {
       runs.push(run3);
       const data = await films.make(reel, from, end, by, hold2).catch((error62) => {
         signal.throwIfAborted();
-        tools.note(hide2(`Run ${n2} has no film: ${String(error62.message).slice(0, 200)}`));
+        tools.note(`Run ${n2} has no film: ${hide2(String(error62.message)).slice(0, 200)}`);
         return void 0;
       });
       if (data) {
         run3.film = await put(tools, `run-${n2}.mp4`, data, "video/mp4");
         if (reel.held) run3.held = true;
       }
-      for (const p of run3.pictures) if (p.of !== "step") await small2(films, tools, p.file);
+      for (const p of run3.pictures) if (p.of !== "step") await small3(films, tools, p.file);
     }
     return hide2({ device, engine: up2.browser.engine, os: up2.browser.os, runs });
   } finally {
@@ -26147,7 +26355,7 @@ async function play(input2, tools) {
         await ear.listen(true);
         marks[i] = Date.now();
         try {
-          await step(taps(page2, reel, ear), s2, { url: url2, signal, keys: tools.keys, sites: tools.sites?.keys, patience: run3.state === "failed" ? 1500 : void 0 });
+          await step(taps(page2, reel, ear), s2, { url: url2, signal, keys: tools.keys, sites: tools.sites?.keys, hide: hide2, patience: run3.state === "failed" ? 1500 : void 0 });
         } catch (error62) {
           await refused(up2, turned, page2);
           if (!(error62 instanceof Stuck)) throw error62;
@@ -26163,7 +26371,7 @@ async function play(input2, tools) {
         for (const r of run3.checks) {
           const c = checks[r.i];
           if (!r.ok || (c.after ?? last) !== i - 1 || !/^(seen|apart|inside|fits|count|text)$/.test(c.check)) continue;
-          const found = await look(page2, c, told, signal);
+          const found = await look(page2, c, told, signal, hide2);
           if (!found.ok && !found.lost) {
             r.ok = false;
             r.got = found.got;
@@ -26175,7 +26383,7 @@ async function play(input2, tools) {
       async function look_at(i) {
         for (const [k, c] of checks.entries()) {
           if (Math.min(c.after ?? last, last) !== i) continue;
-          const asked3 = Date.now(), found = await look(page2, c, told, signal);
+          const asked3 = Date.now(), found = await look(page2, c, told, signal, hide2);
           if (found.lost) throw new At(i, `Check ${k + 1} couldn’t run. ${found.got}`);
           const result = { i: k, ok: found.ok, got: found.got, ...found.box && { box: found.box } };
           run3.checks.push(result);
@@ -26196,7 +26404,7 @@ async function play(input2, tools) {
       signal.throwIfAborted();
       if (!(error62 instanceof At)) throw error62;
       if (run3.state !== "failed") run3.state = "stuck";
-      run3.stuck = { step: error62.step, why: error62.message.slice(0, 500) };
+      run3.stuck = { step: error62.step, why: hide2(error62.message).slice(0, 500) };
     }
     try {
       const end = Date.now();
@@ -26204,7 +26412,7 @@ async function play(input2, tools) {
         await picture(page2, run3, reel, `run-${n2}-end`, Math.max(-1, Math.min(marks.length, steps.length) - 1), "end");
         const t2 = await told();
         run3.errors = [...new Set(t2.errors.map(t2.errorWords))].slice(0, 20);
-        run3.failed = t2.failed.filter((f, i, list) => list.findIndex((x) => x.shown === f.shown && x.why === f.why) === i).slice(0, 20).map((f) => ({ url: f.shown.endsWith("/•••") ? f.shown : clearAddress(f.shown), why: f.why.slice(0, 200) }));
+        run3.failed = t2.failed.filter((f, i, list) => list.findIndex((x) => x.shown === f.shown && x.why === f.why) === i).slice(0, 20).map((f) => ({ url: f.shown.endsWith("/•••") ? f.shown : clearAddress(f.shown, hide2), why: hide2(f.why).slice(0, 200) }));
         if (t2.still.count) run3.frames = { count: t2.still.count, worst: t2.still.worst, p95: t2.still.p95 };
         if (checks.some((c) => c.check === "steady")) run3.shift = t2.shift;
       }
@@ -26217,15 +26425,15 @@ async function play(input2, tools) {
       await page2.close();
     }
   }
-  async function picture(page2, run3, reel, name, at, of, small3 = false) {
+  async function picture(page2, run3, reel, name, at, of, small4 = false) {
     await page2.ask("pause", true);
-    const from = Date.now(), { data, type } = await page2.picture({ small: small3 });
+    const from = Date.now(), { data, type } = await page2.picture({ small: small4 });
     reel.pictures.push({ from, to: Date.now(), data });
     await page2.ask("pause", false);
     run3.pictures.push({ file: await put(tools, `${name}.${type}`, data, type === "png" ? "image/png" : "image/jpeg"), step: at, of });
   }
 }
-async function small2(films, tools, file3) {
+async function small3(films, tools, file3) {
   const data = await films.small(await readFile(join6(tools.folder, file3))).catch(() => {
     tools.signal.throwIfAborted();
     return void 0;
@@ -26334,11 +26542,11 @@ async function cut(k, all) {
   }
   const loaded = new Set([...document.fonts].filter((f) => f.status === "loaded").map((f) => f.family.replace(/^["']|["']$/g, "").toLowerCase()));
   const ownLetters = (e) => loaded.has(styleOf(e).fontFamily.split(",")[0].trim().replace(/^["']|["']$/g, "").toLowerCase());
-  const named2 = (e) => `${e.id} ${e.getAttribute("class") ?? ""}`;
-  function meant(o) {
+  const named3 = (e) => `${e.id} ${e.getAttribute("class") ?? ""}`;
+  function meant2(o) {
     const inner2 = o.path, whole = [...inner2, o.box], s2 = styleOf(o.e), px = parseFloat(s2.fontSize);
     if (o.e.closest("svg,canvas,[aria-hidden=true],[inert],[role=img],[role=presentation]")) return "a drawing";
-    if (o.e.closest("pre,code,kbd,samp,textarea,select,[contenteditable=true]") || /^pre/.test(s2.whiteSpace) && /mono|courier|consol|menlo|code/i.test(s2.fontFamily) || whole.some((e) => /(^|[\s_-])(code|snippet|syntax|highlight)([\s_-]|$)/i.test(named2(e)))) return "code or a field";
+    if (o.e.closest("pre,code,kbd,samp,textarea,select,[contenteditable=true]") || /^pre/.test(s2.whiteSpace) && /mono|courier|consol|menlo|code/i.test(s2.fontFamily) || whole.some((e) => /(^|[\s_-])(code|snippet|syntax|highlight)([\s_-]|$)/i.test(named3(e)))) return "code or a field";
     if (whole.some((e) => styleOf(e).textOverflow !== "clip" && (hides(styleOf(e)) || e === o.box))) return "three dots";
     if (whole.some((e) => {
       const c = styleOf(e);
@@ -26348,9 +26556,9 @@ async function cut(k, all) {
     if (o.box.scrollLeft || inner2.some((e) => e.scrollLeft)) return "it slides";
     if (o.box === body && innerWidth > w + 1) return "the page slides";
     if (inner2.some((e) => /transform|scroll/.test(styleOf(e).willChange))) return "it moves";
-    if (whole.some((e) => /marquee|ticker|carousel|slider|swiper|slick|embla|splide|keen|glide|flickity|slideshow/i.test(named2(e)) || /carousel|slide/i.test(e.getAttribute("aria-roledescription") ?? ""))) return "a row that moves";
+    if (whole.some((e) => /marquee|ticker|carousel|slider|swiper|slick|embla|splide|keen|glide|flickity|slideshow/i.test(named3(e)) || /carousel|slide/i.test(e.getAttribute("aria-roledescription") ?? ""))) return "a row that moves";
     if (document.getAnimations().some((a) => a.playState === "running" && a.effect instanceof KeyframeEffect && a.effect.target && whole.slice(0, -1).includes(a.effect.target) && a.effect.getKeyframes().some((f) => "transform" in f || "translate" in f || "left" in f || "marginLeft" in f))) return "it moves";
-    if (whole.some((e) => /mock|preview|screenshot|illustration|terminal|window|browser|device|diagram|demo|sample|example/i.test(named2(e)))) return "a drawing of the product";
+    if (whole.some((e) => /mock|preview|screenshot|illustration|terminal|window|browser|device|diagram|demo|sample|example/i.test(named3(e)))) return "a drawing of the product";
     if (s2.writingMode !== "horizontal-tb") return "letters that stand upright";
     let clear = 1;
     for (const e of whole) clear *= +styleOf(e).opacity;
@@ -26390,7 +26598,7 @@ async function cut(k, all) {
   const read3 = [...second].map(([node3, o]) => {
     const was = first.get(node3), px = parseFloat(styleOf(o.e).fontSize), { seen, gone: gone2 } = left2(o);
     let not = !was || was.box !== o.box || Math.abs(was.line.left - o.line.left) > 1 || Math.abs(was.line.right - o.line.right) > 1 ? "it moves" : "";
-    not ||= gone2 < 2 || o.lost < px * 0.6 ? "only a hair" : seen.length < 2 ? "nothing of it is there" : meant(o) || (fades(o) ? "it fades out" : "");
+    not ||= gone2 < 2 || o.lost < px * 0.6 ? "only a hair" : seen.length < 2 ? "nothing of it is there" : meant2(o) || (fades(o) ? "it fades out" : "");
     return { node: node3, o, px, seen, not };
   });
   for (const one of read3) {
@@ -26516,7 +26724,7 @@ function facts(k, ear, phone2) {
     const i = e, src = i.currentSrc || i.src;
     if (i.complete && !i.naturalWidth && src && !src.startsWith("data:") && r.w > 8 && r.h > 8) broken2.push({ ...keep(e, i.alt), src: src.slice(0, 1e3) });
   }
-  const fixedIn = document.querySelector("meta[name=viewport]")?.getAttribute("content") ?? null, small3 = [];
+  const fixedIn = document.querySelector("meta[name=viewport]")?.getAttribute("content") ?? null, small4 = [];
   const typed = shown2.filter((e) => /^(INPUT|TEXTAREA|SELECT)$/.test(e.tagName) && !/^(hidden|checkbox|radio|range|color|file|submit|button|reset|image)$/.test(e.type) && !e.disabled && rectOf(e).w > 30);
   const asked3 = (e) => {
     const l = e.tagName === "SELECT" && !e.getAttribute("aria-label") && e.labels?.[0];
@@ -26527,7 +26735,7 @@ function facts(k, ear, phone2) {
   };
   if (phone2 && !/maximum-scale\s*=\s*1(\.0)?\b|user-scalable\s*=\s*(no|0)/.test(fixedIn ?? "")) for (const e of typed) {
     const px = parseFloat(styleOf(e).fontSize);
-    if (16 / px >= 1.1) small3.push({ ...keep(e, clean(asked3(e) || nameOf(e) || e.placeholder || e.name || "a field")), px: Math.round(px * 10) / 10 });
+    if (16 / px >= 1.1) small4.push({ ...keep(e, clean(asked3(e) || nameOf(e) || e.placeholder || e.name || "a field")), px: Math.round(px * 10) / 10 });
   }
   const parked = [], covered2 = [], x0 = scrollX, y0 = scrollY, inner2 = shown2.filter((e) => e.scrollHeight > e.clientHeight + 4 && /auto|scroll|hidden/.test(styleOf(e).overflowY) || e.scrollWidth > e.clientWidth + 1 && /auto|scroll|hidden/.test(styleOf(e).overflowX)).map((e) => [e, e.scrollTop, e.scrollLeft]);
   const pressed = shown2.filter((e) => (/^(BUTTON|A|INPUT|SELECT|TEXTAREA)$/.test(e.tagName) || e.getAttribute("role") === "button") && !e.disabled && rectOf(e).w >= 24 && rectOf(e).h >= 16 && label(e)).slice(0, 120);
@@ -26611,7 +26819,7 @@ function facts(k, ear, phone2) {
     links,
     deaf,
     broken: broken2,
-    small: small3,
+    small: small4,
     covered: once3,
     ...badge && { badge },
     ...gave && { broke: keep(gave, clean([...gave.childNodes].filter((c) => c.nodeType === 3).map((c) => c.nodeValue).join(" "))) },
@@ -26694,12 +26902,12 @@ init_judge2();
 // packages/runner/src/checkup/way.ts
 function way(k) {
   const { clean, hidden, textOf, nameOf, roleOf, rectOf, deep, styleOf, holds: holds2 } = k, kept = k.kept;
-  const keep = (e) => kept.push(e) - 1, everything = [...deep(document)].filter((e) => e.ownerDocument === document), all = everything.filter((e) => !hidden(e)), forms2 = [...document.forms];
+  const keep = (e) => kept.push(e) - 1, everything = [...deep(document)].filter((e) => e.ownerDocument === document), all = everything.filter((e) => !hidden(e)), forms = [...document.forms];
   const cookies = all.filter((e) => /^(DIV|SECTION|ASIDE|DIALOG|FORM)$/.test(e.tagName) && /^(fixed|sticky|absolute)$/.test(styleOf(e).position) && /cookie|consent|einwilligung|galletas/i.test(textOf(e).slice(0, 900)) && !e.querySelector("input[type=email],input[type=password]"));
   const over = all.filter((e) => e.matches("dialog[open],[role=dialog],[role=alertdialog],[aria-modal=true]") && !cookies.some((c) => holds2(c, e) || holds2(e, c)) && e.querySelector("input,button,a")).at(-1);
   const near = over ? all.filter((e) => holds2(over, e)) : all, formOf2 = (e) => {
     const f = e.form ?? e.closest("form");
-    return f ? forms2.indexOf(f) : -1;
+    return f ? forms.indexOf(f) : -1;
   };
   const labelOf = (e) => clean([...e.labels ?? []].map(textOf).join(" ")) || clean(e.closest("label")?.textContent);
   const fields = [];
@@ -26997,7 +27205,7 @@ async function tryIt(view, email3, site, input2, tools, beat, pictures, mark = "
       await calm(7e3);
       title = (await page2.title()).slice(0, 300);
       let v = await see(), sent = "", words3 = false, everything = false, wrote = false;
-      const pressed = /* @__PURE__ */ new Set(), forms2 = /* @__PURE__ */ new Map();
+      const pressed = /* @__PURE__ */ new Set(), forms = /* @__PURE__ */ new Map();
       const shape = (f) => f.fields.map((x) => `${x.type} ${x.name}`).join("|");
       for (let turn = 0; turn < 24; turn++) {
         signal.throwIfAborted();
@@ -27018,9 +27226,9 @@ async function tryIt(view, email3, site, input2, tools, beat, pictures, mark = "
         if ((v.card || isCard(v.fields)) && (sent || !form)) return await end("card");
         const to = nextPress(v, pressed), door2 = form?.kind === "known" && !wrote && !form.fields.some((f) => f.type === "password") && !(to && isBegin(to));
         if (form && form.kind !== "news" && (form.kind === "new" || wrote || door2)) {
-          const id = shape(form), times = forms2.get(id) ?? 0;
+          const id = shape(form), times = forms.get(id) ?? 0;
           if (times > 1) return await end(sent ? "unsure" : "lost");
-          forms2.set(id, times + 1);
+          forms.set(id, times + 1);
           const names3 = await fill(form, everything);
           await calm(1500);
           v = await see();
@@ -27257,13 +27465,13 @@ async function visitor(tab, f, loads, input2, asked3 = /* @__PURE__ */ new Set()
     // Source maps
     async () => {
       for (const l of loads.filter((l2) => l2.type === "script" && l2.text && sameOwner(new URL(l2.url).hostname, page2.hostname)).slice(0, 12)) {
-        const named2 = /\/\/[#@]\s*sourceMappingURL=(\S+)\s*(?:\*\/)?\s*$/.exec(l.text.slice(-4e6))?.[1] ?? l.map;
-        if (!named2) continue;
-        const inside2 = /^data:[^,]*base64,(.*)$/.exec(named2)?.[1];
+        const named3 = /\/\/[#@]\s*sourceMappingURL=(\S+)\s*(?:\*\/)?\s*$/.exec(l.text.slice(-4e6))?.[1] ?? l.map;
+        if (!named3) continue;
+        const inside2 = /^data:[^,]*base64,(.*)$/.exec(named3)?.[1];
         let text4, name = fileName(l.url, f.address);
         if (inside2) text4 = Buffer.from(inside2, "base64").toString("utf8");
-        else if (!named2.startsWith("data:")) {
-          const to = new URL(named2, l.url).href, got = await get(to);
+        else if (!named3.startsWith("data:")) {
+          const to = new URL(named3, l.url).href, got = await get(to);
           name = fileName(to, f.address);
           if (got?.status() === 200) text4 = await got.text().catch(() => void 0);
         }
@@ -27391,7 +27599,7 @@ async function checkup(input2, tools, { on = viewNames, weigh = true } = {}) {
   const tell2 = () => tools.tell?.(result()).catch(() => {
   });
   const seenOn = /* @__PURE__ */ new Map(), again = /* @__PURE__ */ new Set();
-  const plain6 = /* @__PURE__ */ new Set(), onlyOurs = (f) => f.kind === "crash" && f.on.every((v) => plain6.has(v)) && [...looked.values()].some((l) => l.opened && !f.on.includes(l.view));
+  const plain7 = /* @__PURE__ */ new Set(), onlyOurs = (f) => f.kind === "crash" && f.on.every((v) => plain7.has(v)) && [...looked.values()].some((l) => l.opened && !f.on.includes(l.view));
   const sure = (f) => !onlyOurs(f) && (again.has(f) || !mayBeUs(f) && (!unsure.has(f.kind) || new Set(f.on.map((v) => views[v].device.engine)).size > 1 || on.every((v) => views[v].device.engine === views[f.on[0]].device.engine)));
   const add2 = (view, raw2, page3) => {
     const id = sameFault(raw2, page3), was = found.get(id) ?? (/^(key|testkey|localhost|cut)$/.test(raw2.kind) ? void 0 : [...found.values()].find((f) => f.kind === raw2.kind && f.page === page3)), { n: _, ...rest2 } = raw2;
@@ -27420,7 +27628,7 @@ async function checkup(input2, tools, { on = viewNames, weigh = true } = {}) {
   const addresses = [input2.url];
   const ends = /* @__PURE__ */ new Map();
   let gently = false, atOnce = 0, turn = Promise.resolve(), refused2 = 0, over = false;
-  async function alone2(pause9, work) {
+  async function alone3(pause9, work) {
     const mine = turn.then(async () => {
       while (atOnce) {
         signal.throwIfAborted();
@@ -27435,7 +27643,7 @@ async function checkup(input2, tools, { on = viewNames, weigh = true } = {}) {
     return mine;
   }
   async function besides(work) {
-    if (gently) return alone2(BETWEEN, work);
+    if (gently) return alone3(BETWEEN, work);
     atOnce++;
     try {
       return await work();
@@ -27455,7 +27663,7 @@ async function checkup(input2, tools, { on = viewNames, weigh = true } = {}) {
       gently = true;
       tools.note("Its server is turning us away, so we’re trying again, slower");
     }
-    return await alone2(Math.min(LONGEST, Math.max(PAUSE, got * 1e3)), () => attempt(view, up2, nth, url2, only2, true)) === true;
+    return await alone3(Math.min(LONGEST, Math.max(PAUSE, got * 1e3)), () => attempt(view, up2, nth, url2, only2, true)) === true;
   }
   async function attempt(view, up2, nth, url2, only2, again2 = false) {
     signal.throwIfAborted();
@@ -27588,7 +27796,7 @@ async function checkup(input2, tools, { on = viewNames, weigh = true } = {}) {
         return true;
       }
       if (f.broke && !await tab.evaluate("!!document.createElement('canvas').getContext('webgl')").catch(() => true)) {
-        plain6.add(view);
+        plain7.add(view);
         if (heard.threw.some((t2) => /webgl|gpu|gl context/i.test(t2.says))) return true;
       }
       if (f.broke) {
@@ -27754,6 +27962,8 @@ async function checkup(input2, tools, { on = viewNames, weigh = true } = {}) {
 init_src();
 init_box();
 init_browsers();
+init_hide2();
+import { isUtf8 } from "node:buffer";
 import { spawn as spawn3 } from "node:child_process";
 import { existsSync as existsSync7, lstatSync as lstatSync2, readFileSync as readFileSync3 } from "node:fs";
 import { copyFile, glob, lstat, mkdir as mkdir4, readFile as readFile2, realpath as realpath2, rename, rm, writeFile as writeFile2 } from "node:fs/promises";
@@ -27818,11 +28028,11 @@ function begin2(line2, { folder, first, ...options } = {}) {
     },
     async end() {
       const [seen] = await Promise.all([looks.end(), over]), inside2 = [...told.matchAll(/^busy ([\d.]+)$/gm)].at(-1), exact = inside2 ? +inside2[1] : ended(told);
-      const strays = seen.strays, largest = Math.max(0, ...[...told.matchAll(/^\s*(\d+)\s+maximum resident set size/gm)].map((m) => +m[1] / 2 ** 20)), alone2 = !seen.memory && largest > 0;
+      const strays = seen.strays, largest = Math.max(0, ...[...told.matchAll(/^\s*(\d+)\s+maximum resident set size/gm)].map((m) => +m[1] / 2 ** 20)), alone3 = !seen.memory && largest > 0;
       const heard = (exact ?? 0) + (inside2 ? 0 : strays), more = exact !== void 0 && !inside2 && seen.busy > heard + 0.1;
       lacks = [
         exact === void 0 ? "It was cut short, so its processor time only counts what we saw until then." : more ? "Part of it ran in a separate process group that doesn’t report what it used, so we sampled its processor time. It’s at least this much." : strays && !inside2 ? "Some of its processes detached, so we sampled part of its processor time. It’s at least this much." : "",
-        alone2 ? `${seen.shut ? SHUT : "It finished before we could look at all of its processes together."} Its memory is that of its largest process alone, so it used at least this much.` : seen.memory ? "" : seen.shut ? `${SHUT} We don’t know how much memory it used.` : "It finished before we could measure its memory."
+        alone3 ? `${seen.shut ? SHUT : "It finished before we could look at all of its processes together."} Its memory is that of its largest process alone, so it used at least this much.` : seen.memory ? "" : seen.shut ? `${SHUT} We don’t know how much memory it used.` : "It finished before we could measure its memory."
       ].filter(Boolean).join(" ");
       return { busy: exact === void 0 ? seen.busy : inside2 ? heard : Math.max(heard, seen.busy), memory: Math.max(seen.memory, largest), cores: cores() };
     }
@@ -28236,6 +28446,7 @@ async function unpack(packed, into2, signal, most2 = { bytes: 2e9, files: 2e5 })
 
 // packages/runner/src/command.ts
 var MOST5 = 1e5;
+var NOTES = 300;
 async function command(input2, tools) {
   const { signal, own: own4 } = tools, hide2 = hider([...Object.values(tools.keys), ...Object.values(tools.headers)]);
   const sent = !own4.cloud && !!own4.takes && !!input2.folder;
@@ -28278,7 +28489,7 @@ async function command(input2, tools) {
         const got = await go(before);
         if (got.code !== 0) {
           await fetch2();
-          return say(got, hide2(`“${before}” exited with ${got.code}, so “${input2.run.slice(0, 300)}” never started.`));
+          return say(got, hide2(`“${before}” exited with ${got.code}, so “${hide2(input2.run).slice(0, 300)}” never started.`));
         }
       }
       const ready3 = (performance.now() - start2) / 1e3;
@@ -28306,7 +28517,7 @@ async function command(input2, tools) {
   await lay2(cwd, input2.files ?? []);
   if (first) {
     const got = await run2(first, { cwd, env: plainEnv(), tools, hide: hide2 });
-    if (got.code !== 0) return { ...got, out: `${got.out}${got.out && !got.out.endsWith("\n") ? "\n" : ""}${hide2(`“${input2.before}” exited with ${got.code}, so “${input2.run.slice(0, 300)}” never started.`)}
+    if (got.code !== 0) return { ...got, out: `${got.out}${got.out && !got.out.endsWith("\n") ? "\n" : ""}${hide2(`“${input2.before}” exited with ${got.code}, so “${hide2(input2.run).slice(0, 300)}” never started.`)}
 `.slice(-MOST5) };
   }
   const result = await run2(how2, { cwd, env: plainEnv(), tools, hide: hide2 });
@@ -28372,15 +28583,26 @@ async function run2(line2, { cwd, env, tools, hide: hide2, count }) {
   });
   let out = "", cut2 = false, hung = false, quiet;
   const ours2 = atHand(tools.own.cloud).length > 0;
-  const text4 = { out: new TextDecoder(), err: new TextDecoder() };
+  const text4 = { out: new TextDecoder(), err: new TextDecoder() }, sure = grown([...Object.values(tools.keys), ...Object.values(tools.headers)]);
+  let soon, next2 = 0;
+  const show = () => {
+    clearTimeout(soon);
+    soon = void 0;
+    next2 = performance.now() + NOTES;
+    const ended2 = Math.max(out.lastIndexOf("\n"), out.lastIndexOf("\r")) + 1, last = hide2(sure(out.slice(Math.max(0, ended2 - 12e3), ended2))).trimEnd().split(/[\r\n]/).at(-1)?.trim();
+    if (last) tools.note(last.slice(0, 300));
+  };
   const add2 = (piece) => {
     out += piece;
     if (out.length > MOST5 * 2) {
-      out = out.slice(-MOST5 * 1.5);
+      out = hide2(out).slice(-MOST5 * 1.5);
       cut2 = true;
     }
-    const last = out.slice(0, Math.max(out.lastIndexOf("\n"), out.lastIndexOf("\r")) + 1).trimEnd().split(/[\r\n]/).at(-1)?.trim();
-    if (last) tools.note(hide2(last).slice(0, 300));
+    if (!soon) {
+      const left2 = next2 - performance.now();
+      if (left2 > 0) soon = setTimeout(show, left2);
+      else show();
+    }
     clearTimeout(quiet);
     if (ours2 && unpacks(out)) quiet = setTimeout(() => {
       hung = true;
@@ -28415,6 +28637,7 @@ async function run2(line2, { cwd, env, tools, hide: hide2, count }) {
       });
     });
     signal.throwIfAborted();
+    if (soon) show();
     out = hide2(out) + (hung ? `
 ${stuck}
 ` : "");
@@ -28424,6 +28647,7 @@ ${stuck}
     signal.removeEventListener("abort", stop);
     clearTimeout(hard);
     clearTimeout(quiet);
+    clearTimeout(soon);
     kill("SIGKILL");
   }
 }
@@ -28450,7 +28674,7 @@ async function lay2(folder, files) {
   }
 }
 async function bring(folder, keep, tools, hide2) {
-  const names3 = /* @__PURE__ */ new Set(), root2 = await realpath2(folder), plain6 = (s2) => s2.replace(/[^\w.-]+/g, "-"), secrets = [...Object.values(tools.keys), ...Object.values(tools.headers)].filter((s2) => s2.length > 2);
+  const names3 = /* @__PURE__ */ new Set(), root2 = await realpath2(folder), plain7 = (s2) => s2.replace(/[^\w.-]+/g, "-"), secrets = [...Object.values(tools.keys), ...Object.values(tools.headers)].filter((s2) => s2.length > 2), inName = hider(secrets.map(plain7));
   let bytes = 0;
   for (const pattern of keep) {
     if (isAbsolute(pattern) || pattern.split(/[\\/]/).includes("..")) throw new Refused(`${pattern} is outside the job’s folder.`);
@@ -28462,19 +28686,23 @@ async function bring(folder, keep, tools, hide2) {
       if (!s2.isFile()) continue;
       bytes += s2.size;
       if (bytes > 200 * 1024 * 1024 || names3.size >= 200) throw new Refused("The files to keep add up to more than 200 MB or 200 files. Keep fewer.");
-      let name = plain6(secrets.reduce((p, s3) => p.replaceAll(plain6(s3), "hidden"), plain6(hide2(path)))).replace(/^[^a-zA-Z0-9]+/, "").slice(-110) || "file";
+      let name = plain7(inName(plain7(hide2(path).replaceAll("•••", "hidden"))).replaceAll("•••", "hidden")).replace(/^[^a-zA-Z0-9]+/, "").slice(-110) || "file";
       for (let i = 2; names3.has(name.toLowerCase()); i++) name = `${i}-${name}`.slice(0, 119);
       names3.add(name.toLowerCase());
       const to = join9(tools.folder, name);
       if (tools.files.length >= 400) throw new Refused("A job can leave 400 files at most.");
       const type = typeOf(name);
-      if (secrets.length && /^text|json$/.test(type) && s2.size < 5e7) await writeFile2(to, hide2(await readFile2(full3, "utf8")));
+      const data = secrets.length && s2.size < 5e7 ? await readFile2(full3) : void 0;
+      if (data && (/^text|json$/.test(type) || isUtf8(data))) await writeFile2(to, hide2(data.toString("utf8")));
       else await copyFile(full3, to);
       tools.files.push({ name, type, size: (await lstat(to)).size });
     }
   }
 }
 var typeOf = (name) => ({ png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg", webp: "image/webp", gif: "image/gif", mp4: "video/mp4", json: "application/json", txt: "text/plain", log: "text/plain", md: "text/plain", csv: "text/csv", xml: "text/plain", zip: "application/zip", pdf: "application/pdf" })[name.split(".").at(-1).toLowerCase()] ?? "application/octet-stream";
+
+// packages/runner/src/machine.ts
+init_hide2();
 
 // packages/runner/src/line.ts
 init_src();
@@ -28617,6 +28845,7 @@ init_lock();
 // packages/runner/src/look.ts
 init_src();
 init_film();
+init_hide2();
 init_kit();
 init_page();
 init_steps2();
@@ -28661,7 +28890,7 @@ async function look2(input2, tools) {
           signal.throwIfAborted();
           tools.note(hide2(`Opening ${clearAddress(url2)}`));
           const page2 = await up2.browser.fresh(), ear = new Ear(page2, beat), start2 = Date.now(), turned = up2.door?.closed.length ?? 0, lost = up2.door?.broken.length ?? 0, host = new URL(url2).hostname;
-          const one = { url: clearAddress(url2), device, ms: 0, errors: [], failed: [], wide: 0 };
+          const one = { url: clearAddress(url2, hide2), device, ms: 0, errors: [], failed: [], wide: 0 };
           pages.push(one);
           try {
             await page2.begin(beginning({ width: device.width }));
@@ -28671,7 +28900,7 @@ async function look2(input2, tools) {
             if (got.status) one.status = got.status;
             const why = got.ok && (got.status ?? 200) < 500 ? "" : reason(up2, lost, host);
             if (!got.ok || why) {
-              one.why = `The page didn’t open. ${why || got.why || ""}`.trim().slice(0, 500);
+              one.why = hide2(`The page didn’t open. ${why || got.why || ""}`).trim().slice(0, 500);
               one.ms = Date.now() - start2;
               continue;
             }
@@ -28684,18 +28913,18 @@ async function look2(input2, tools) {
             }
             if (!calm) one.moving = true;
             await refused(up2, turned, page2);
-            one.title = (await page2.title()).slice(0, 300);
+            one.title = hide2(await page2.title()).slice(0, 300);
             one.wide = await page2.ask("wide");
             const { data, type } = await page2.picture({ whole });
             one.picture = await put(tools, `page-${u + 1}-${d + 1}.${type}`, data, type === "png" ? "image/png" : "image/jpeg");
-            await small2(films, tools, one.picture);
+            await small3(films, tools, one.picture);
             const t2 = await ear.told();
             one.errors = t2.errors.slice(0, 20).map(t2.errorWords);
-            one.failed = explain(up2, t2.failed).slice(0, 20).map((f) => ({ url: clearAddress(f.url), why: f.why.slice(0, 200) }));
+            one.failed = explain(up2, t2.failed).slice(0, 20).map((f) => ({ url: clearAddress(f.url, hide2), why: hide2(f.why).slice(0, 200) }));
           } catch (error62) {
             signal.throwIfAborted();
             if (error62 instanceof Refused || error62 instanceof Cannot) throw error62;
-            one.why = String(error62.message).split("\n")[0].slice(0, 500);
+            one.why = hide2(String(error62.message)).split("\n")[0].slice(0, 500);
           } finally {
             await page2.close();
           }
@@ -28998,7 +29227,7 @@ function machine(options) {
           else ends.set(job2, { say: "failed", job: job2, why: "It was stopped.", again: false });
         };
       } else {
-        const text4 = hide2(noRoom(why) ? `The disk of ${about3.name} is full, so the job had no room. Free up space there, then send it again.` : why instanceof Refused || why instanceof Cannot ? why.message : `This machine couldn’t do it: ${String(why?.message ?? why).split("\n")[0]}`).slice(0, 1e3);
+        const text4 = hide2(noRoom(why) ? `The disk of ${about3.name} is full, so the job had no room. Free up space there, then send it again.` : why instanceof Refused || why instanceof Cannot ? why.message : `This machine couldn’t do it: ${hide2(String(why?.message ?? why)).split("\n")[0]}`).slice(0, 1e3);
         last = () => {
           on({ what: "job", job: job2, kind, state: why instanceof Refused ? "refused" : "failed", why: text4 });
           end({ say: "failed", job: job2, why: text4, again: why instanceof Cannot && why.again });

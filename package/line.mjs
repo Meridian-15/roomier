@@ -942,6 +942,9 @@ var HURRY = 1800;
 var GIVE_UP = 36 * 36e5;
 var first = 2e4;
 var MUTE = "This Mac is on and answering, but it won’t open a shell. Remote Login may be off there, or it’s still starting up. Wait a minute and try again. You can see its desktop in the console.";
+var AWAY = 3e4;
+var WAITS = `This Mac isn’t answering yet. It may be getting an update. Trying for up to ${AWAY / 1e3} seconds.`;
+var GONE = `This Mac is being updated or isn’t there right now: it didn’t answer for ${AWAY / 1e3} seconds. An update takes less than a minute, so wait a minute and run the same command again. If it still doesn’t answer then, write to ${brand.mail}.`;
 var env = (name) => process.env[`${brand.short.toUpperCase()}_${name}`];
 function tell(text, dir) {
   process.stderr.write(text + "\n");
@@ -982,8 +985,9 @@ function keepWhere(host) {
 async function carry(rental, base, key, dir, direct = env("STRAIGHT") === "yes") {
   const to = `${base}/v1/rentals/${rental}/ssh?steady=1`, headers = { authorization: `Bearer ${key}`, ...env("WORD") && { [`${brand.short}-word`]: env("WORD") } };
   keepWhere(new URL(base).hostname);
+  const began = Date.now();
   return new Promise((done) => {
-    let relay, line, tries = 0, again, over = false, came = false, spoke = false, goneAt = Date.now(), last = Date.now(), nets = here(), hurry = false;
+    let relay, line, tries = 0, again, over = false, came = false, spoke = false, waits = false, goneAt = Date.now(), last = Date.now(), nets = here(), hurry = false;
     const finish = (code, why) => {
       if (over) return;
       over = true;
@@ -995,16 +999,39 @@ async function carry(rental, base, key, dir, direct = env("STRAIGHT") === "yes")
       if (line !== relay) relay?.send(overPiece());
       way.stop();
       leave();
+      const out = () => done(code), left = relay && !code ? new Promise((go) => {
+        bye = go;
+      }) : void 0;
       relay?.close();
-      process.stdout.end(() => done(code));
-      setTimeout(() => done(code), 500).unref();
+      process.stdout.end(() => {
+        if (left) void left.then(out);
+        else out();
+      });
+      setTimeout(out, left ? 1500 : 500).unref();
     };
-    const way = steady({
+    let bye = () => {
+    };
+    let early = [];
+    const anew = () => {
+      diary("it let go before a word");
+      const old = relay;
+      relay = line = void 0;
+      came = false;
+      goneAt = Date.now();
+      way.stop();
+      leave();
+      old?.close();
+      way = open_();
+      for (const piece of early) way.write(piece);
+      later(1e3);
+    };
+    const open_ = () => steady({
       id: newWay(),
       room: () => process.stdin.resume(),
-      over: () => finish(255, spoke ? "This Mac restarted, or your shell on it ended. Run this again for a new one." : MUTE),
+      over: () => spoke ? finish(255, "This Mac restarted, or your shell on it ended. Run this again for a new one.") : over || Date.now() - began > AWAY ? finish(255, MUTE) : anew(),
       out: (piece) => {
         spoke = true;
+        early = [];
         return process.stdout.write(piece);
       },
       ended: () => spoke ? finish(0) : finish(255, MUTE),
@@ -1013,9 +1040,11 @@ async function carry(rental, base, key, dir, direct = env("STRAIGHT") === "yes")
         if (o) heard?.(o.to);
       }
     });
+    let way = open_();
     process.stdout.on("drain", () => way.drained());
     process.stdout.on("error", () => finish(0));
     process.stdin.on("data", (piece) => {
+      if (!spoke) early.push(piece);
       if (!way.write(piece)) process.stdin.pause();
     });
     process.stdin.on("end", () => {
@@ -1113,6 +1142,7 @@ async function carry(rental, base, key, dir, direct = env("STRAIGHT") === "yes")
         calls.splice(calls.indexOf(gone) >>> 0, 1);
         if (relay === mine) {
           relay = void 0;
+          bye();
           if (line === mine) {
             line = void 0;
             goneAt = Date.now();
@@ -1125,7 +1155,13 @@ async function carry(rental, base, key, dir, direct = env("STRAIGHT") === "yes")
         fetch(to, { headers, signal: AbortSignal.timeout(8e3) }).then(async (r) => {
           const { error } = await r.json().catch(() => ({}));
           if (r.status === 401 || r.status === 403 || r.status === 404) return finish(255, [error?.message ?? `The site answered ${r.status}.`, error?.hint].filter(Boolean).join(" "));
-          if (!came && tries > 2) return finish(255, [error?.message ?? "This Mac didn’t answer.", error?.hint].filter(Boolean).join(" "));
+          if (!came && (error?.code === "no_machine" || error?.code === "wrong_input")) {
+            if (Date.now() - began > AWAY) return finish(255, GONE);
+            if (tries > 1 && !waits) {
+              waits = true;
+              tell(WAITS, dir);
+            }
+          } else if (!came && tries > 2) return finish(255, [error?.message ?? "This Mac didn’t answer.", error?.hint].filter(Boolean).join(" "));
           later();
         }, () => {
           if (!came && tries > 4) finish(255, "Can’t reach our service from here. Is this computer online?");
@@ -1182,7 +1218,7 @@ async function carry(rental, base, key, dir, direct = env("STRAIGHT") === "yes")
       s.onclose = s.onerror = gone;
       calls.push(gone);
     }
-    function later(ms = Math.min(5e3, 250 * 2 ** tries) * (0.7 + Math.random() * 0.6)) {
+    function later(ms = Math.min(came ? 5e3 : 2e3, 250 * 2 ** tries) * (0.7 + Math.random() * 0.6)) {
       if (over || again) return;
       tries++;
       again = setTimeout(() => {
