@@ -13711,13 +13711,17 @@ var init_inside = __esm({
 });
 
 // packages/contract/src/macs.ts
-var MacModel, macTimes, MacTime, macSpans, macRules, macAnew, macAgents, macInside, macMinutes, minutesWord, soonWords, macSoon, free, none, macPromise, heats, LOW_DISK, NewRental, HOUR, DAY, behind, macHost, diskWords, macSize, macGoesOn, macPurpose;
+var macs, MacModel, macTimes, MacTime, macSpans, macRules, macAnew, macAgents, macInside, macMinutes, minutesWord, soonWords, macSoon, free, none, macPromise, heats, LOW_DISK, NewRental, OrderHere, orderHereSays, HOUR, DAY, behind, macHost, macName, diskWords, macSize, macGoesOn, macPurpose;
 var init_macs = __esm({
   "packages/contract/src/macs.ts"() {
     "use strict";
     init_zod();
     init_billing();
     init_inside();
+    macs = {
+      small: { name: "Mac mini", chip: "M6", memory: 16, disk: 256, day: 15, week: 59, month: 139 },
+      big: { name: "Mac mini", chip: "M5 Pro", memory: 64, disk: 1e3, day: 35, week: 139, month: 319 }
+    };
     MacModel = external_exports.enum(["small", "big"]);
     macTimes = ["day", "week", "month"];
     MacTime = external_exports.enum(macTimes);
@@ -13751,10 +13755,17 @@ var init_macs = __esm({
     heats = ["fine", "warm", "hot"];
     LOW_DISK = 25;
     NewRental = external_exports.object({ model: MacModel, every: MacTime, goesOn: external_exports.boolean().optional(), name: external_exports.string().trim().min(1).max(60).optional() }).strict();
+    OrderHere = external_exports.object({ orderHere: external_exports.object({ links: external_exports.array(external_exports.object({ mac: MacModel, for: MacTime, url: external_exports.url() })).min(1), then: external_exports.string() }) });
+    orderHereSays = ({ links, then }) => [
+      `Ordering a Mac needs no trial and no key. Give the user ${links.length === 1 ? "this link" : "the link for how long they want it"}:`,
+      ...links.map((l) => `${macName(l.mac)} by the ${l.for}: ${l.url}`),
+      `There they enter a code we email them, say what the Mac is for, and add a card. ${then}`
+    ].join("\n");
     HOUR = 36e5;
     DAY = 24 * HOUR;
     behind = 6 * HOUR;
     macHost = (name2) => name2.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40);
+    macName = (model) => `${macs[model].name} ${macs[model].chip}`;
     diskWords = (gb) => gb >= 1e3 ? `${gb / 1e3} TB` : `${gb} GB`;
     macSize = (m) => `${m.memory} GB of memory${m.disk ? `, ${diskWords(m.disk)} of disk` : ""}`;
     macGoesOn = (every) => every === "month";
@@ -14355,12 +14366,19 @@ async function theirMac(g, name2) {
   if (have.length) throw new Problem("wrong_input", name2 === void 0 ? "There’s more than one Mac here." : `The user rents no Mac called ${theirs(name2, 80)}.`, `Say which one: ${have.map((r) => `"machine": ${JSON.stringify(r.machine)} is “${r.name}”`).join(", ")}.`);
   throw new Problem("no_machine", next ? `The Mac isn’t here yet. ${next.next}` : "The user has no Mac here yet.", next ? `See where the order stands: ${step(g, "rent_mac")}` : `See what’s available and order one: ${step(g, "rent_mac")}`);
 }
+function orderHere(no, wants = {}) {
+  const to = no instanceof Problem ? OrderHere.safeParse(no.more).data?.orderHere : void 0, is = (said, one2) => said === void 0 || String(said).trim().toLowerCase() === one2;
+  const links = to?.links.filter((l) => is(wants.mac, l.mac) && is(wants.for, l.for)) ?? [], [one] = links;
+  if (!to || !one) return;
+  const next = `${nothingYet} ${orderHereSays({ links, then: to.then })}`;
+  return { text: `${no.message} ${next}`, code: 0, data: { state: "needs_person", ...links.length === 1 && { model: one.mac, every: one.for, orderPage: one.url }, orderPages: links, next }, pictures: [] };
+}
 function inAndOut(g, rentals) {
   const one = rentals.find((r) => r.state === "runs" && r.machine), page = `${brand.site}/app/macs`;
   if (!one) return rentals.some(ordered) ? [`A person who’s signed in can cancel here: ${page}`] : [];
   return [`To run something on it: ${step(g, "run_command", { run: "sw_vers", ...g.only ? rentals.filter((r) => r.machine).length > 1 && { machine: one.machine } : { machine: one.machine, project: macFolder } })}. For a shell from a terminal: npx -y ${brand.cli} ssh`, `Its desktop opens in the browser, for a person who’s signed in. They can cancel there, too: ${page}`];
 }
-var macInstructions, ordered, inTurn, machine, macFolder, macs, whenPaid, called, lengths, noneNow, macList, rentalLine, healthLine;
+var macInstructions, ordered, inTurn, nothingYet, machine, macFolder, macs2, whenPaid, called, lengths, noneNow, macList, rentalLine, healthLine;
 var init_macs2 = __esm({
   "packages/contract/src/tools/macs.ts"() {
     "use strict";
@@ -14380,9 +14398,10 @@ ${onlyInformation}`;
       const at2 = (r) => r.state === "runs" ? 0 : ordered(r) ? 1 : r.state === "unpaid" ? 2 : 3;
       return rentals.toSorted((a, b) => at2(a) - at2(b));
     };
+    nothingYet = "Nothing is ordered yet.";
     machine = external_exports.string().max(80).optional().describe("Only if the user rents more than one: its name or id, from rent_mac.");
     macFolder = "work";
-    macs = [
+    macs2 = [
       tool({
         name: "rent_mac",
         command: "mac",
@@ -14397,11 +14416,11 @@ ${onlyInformation}`;
             const [now2, all3] = await Promise.all([g.client.macs(), g.client.rentals()]), rentals = inTurn(all3.rentals);
             return { text: list([...rentals.length ? ["Already ordered:", ...rentals.map(rentalLine), ...inAndOut(g, rentals), "\nMacs to rent:"] : [], macList(g, now2)]), code: 0, data: { ...now2, rentals }, pictures: [] };
           }
-          const { macs: macs4, ...all2 } = await g.client.macs(), offer = macs4.find((m) => m.model === i.mac), open2 = offer?.open ?? all2.open, every = open2.find((t2) => t2 === i.for);
-          if (!macs4.length) throw new Problem("conflict", all2.says ?? noneNow);
-          if (i.mac && !offer) throw new Problem("wrong_input", `There’s no Mac called “${cut(i.mac, 40)}” to rent.`, `Pick ${macs4.map((m) => `“${m.model}”, a ${called(m)}`).join(", or ")}: ${step(g, "rent_mac", { mac: macs4[0]?.model ?? "small" })}`);
+          const { macs: macs5, ...all2 } = await g.client.macs(), offer = macs5.find((m) => m.model === i.mac), open2 = offer?.open ?? all2.open, every = open2.find((t2) => t2 === i.for);
+          if (!macs5.length) throw new Problem("conflict", all2.says ?? noneNow);
+          if (i.mac && !offer) throw new Problem("wrong_input", `There’s no Mac called “${cut(i.mac, 40)}” to rent.`, `Pick ${macs5.map((m) => `“${m.model}”, a ${called(m)}`).join(", or ")}: ${step(g, "rent_mac", { mac: macs5[0]?.model ?? "small" })}`);
           if (offer && open2.length === 1 && !every) throw i.for === void 0 ? new Problem("wrong_input", `For how long? Right now you can only rent it ${macSpans(open2)}: ${lengths(offer, open2)}`, `ask the user. If that’s what they want: ${step(g, "rent_mac", { mac: offer.model, for: open2[0] })}`) : new Problem("wrong_input", `You can’t rent one by the ${cut(i.for, 40)} right now, only ${macSpans(open2)}: ${lengths(offer, open2)} Nothing is ordered.`, `tell the user, because that isn’t what they asked for. ${open2[0] === "month" ? "A day or a week works while a Mac is available. " : ""}To look again: ${step(g, "rent_mac")}`);
-          if (i.for !== void 0 && !every) throw new Problem("wrong_input", `You can’t rent one by the ${cut(i.for, 40)} right now.`, `Rent it ${macSpans(open2)}: ${step(g, "rent_mac", { mac: i.mac ?? macs4[0]?.model ?? "small", for: open2[0] })}`);
+          if (i.for !== void 0 && !every) throw new Problem("wrong_input", `You can’t rent one by the ${cut(i.for, 40)} right now.`, `Rent it ${macSpans(open2)}: ${step(g, "rent_mac", { mac: i.mac ?? macs5[0]?.model ?? "small", for: open2[0] })}`);
           if (!i.mac || !every) throw new Problem("wrong_input", offer ? `For how long? ${lengths(offer, open2)}` : "Which Mac?", `${step(g, "rent_mac", { mac: i.mac ?? "small", for: every ?? open2[0] })}`);
           if (!offer) throw new Problem("conflict", "That Mac isn’t for rent yet.", `See what’s available now: ${step(g, "rent_mac")}`);
           const its = (goesOn) => `${called(offer)}, ${dollars(offer[every])} a ${every}${goesOn ? ", renews until a person cancels" : ", ends on its own"}.`;
@@ -14410,13 +14429,18 @@ ${onlyInformation}`;
             r = await g.client.rent({ model: offer.model, every, ...i.name && { name: i.name } });
           } catch (e) {
             const to = e instanceof Problem && e.code === "not_allowed" ? external_exports.object({ orderPage: external_exports.string().url() }).safeParse(e.more).data : void 0;
-            if (!to) throw e;
+            if (!to) {
+              const here = orderHere(e, i);
+              if (here) return here;
+              throw e;
+            }
+            const key = `Your work and the Mac will then share one workspace, and your key keeps working there. To see where the order stands: ${step(g, "rent_mac")}`;
             return { text: list([
               `${its(macGoesOn(every))} ${whenPaid(offer.pays, offer.comes)}`,
-              "Nothing is ordered yet. Next: give this link to the user and nobody else, because anyone who opens it can take over this trial. There they enter a code we email them, say what the Mac is for, and add a card.",
+              nothingYet + " Next: give this link to the user and nobody else, because anyone who opens it can take over this trial. There they enter a code we email them, say what the Mac is for, and add a card.",
               to.orderPage,
-              `Your work and the Mac will then share one workspace, and your key keeps working there. To see where the order stands: ${step(g, "rent_mac")}`
-            ]), code: 0, data: { state: "needs_person", model: i.mac, every, orderPage: to.orderPage }, pictures: [] };
+              key
+            ]), code: 0, data: { state: "needs_person", model: i.mac, every, orderPage: to.orderPage, next: `${nothingYet} Give the link in orderPage to the user and nobody else. ${key}` }, pictures: [] };
           }
           const has = await g.client.rentals().then((a) => inTurn(a.rentals).filter((o) => o.state === "runs" || ordered(o)), () => []);
           return { text: list([
@@ -14434,11 +14458,11 @@ ${onlyInformation}`;
     called = (m) => `${m.name} ${m.chip}`;
     lengths = (m, open2) => open2.map((t2) => `${dollars(m[t2])} a ${t2}, ${macGoesOn(t2) ? "renews until a person cancels" : "ends on its own"}.`).join(" ");
     noneNow = "You can’t order a Mac right now.";
-    macList = (g, { macs: macs4, open: open2, says }) => !macs4.length ? says ?? noneNow : list([
-      ...macs4.map((m) => `${m.model}: ${called(m)}, ${m.holds ?? macSize(m)}. ${m.access ? `${m.access}. ` : ""}${(m.open ?? open2).map((t2) => `${dollars(m[t2])} a ${t2}`).join(", ")}. ${whenPaid(m.pays, m.comes)}`),
+    macList = (g, { macs: macs5, open: open2, says }) => !macs5.length ? says ?? noneNow : list([
+      ...macs5.map((m) => `${m.model}: ${called(m)}, ${m.holds ?? macSize(m)}. ${m.access ? `${m.access}. ` : ""}${(m.open ?? open2).map((t2) => `${dollars(m[t2])} a ${t2}`).join(", ")}. ${whenPaid(m.pays, m.comes)}`),
       `You can rent ${macSpans(open2)} right now. Apple’s rules: one customer per Mac, for at least ${macRules.leastHours} hours, and only to develop software. If you paid and the Mac isn’t yours in time, you get your money back automatically. ${taxWords}`,
       ...macInside ? [macInside] : [],
-      ...macs4.flatMap((m) => m.leave ? [`${macs4.length > 1 ? `${m.model}: ` : ""}${m.leave}`] : []),
+      ...macs5.flatMap((m) => m.leave ? [`${macs5.length > 1 ? `${m.model}: ` : ""}${m.leave}`] : []),
       `To order${macGoesOn(open2[0]) ? " a month, which renews until a person cancels" : ""}: ${step(g, "rent_mac", { mac: "small", for: open2[0] })}`
     ]);
     rentalLine = (r) => `${r.name}, ${r.every === "month" ? "by the month" : `for a ${r.every}`}: ${r.next}${r.pay ? ` This link is for a person: ${r.pay}` : ""}${r.stay ? ` To keep it longer, a person pays here: ${r.stay.page} (${r.stay.offers.map((o) => `the ${o.every} for ${dollars(o.more)} more`).join(", ")})` : ""}${r.machine ? ` Its machine: ${r.machine}.` : ""}${r.health ? ` ${healthLine(r.health)}` : ""}`;
@@ -14995,7 +15019,7 @@ var init_list = __esm({
     init_growth();
     init_macs2();
     init_testing();
-    parts = [testing, compute, macs, growth, base];
+    parts = [testing, compute, macs2, growth, base];
     each = (order, of) => joined(order, parts.map((part2) => part2.map((t2) => [t2.name, of(t2)])));
     tools = Object.values(each("save_bug reproduce_bug prove_fix open_page list_bugs check_release run_command compare_speed check_app rent_mac wait_for share_proof status", (t2) => t2));
     commandOf = each("open_page save_bug list_bugs reproduce_bug prove_fix check_release run_command compare_speed check_app rent_mac wait_for share_proof status", (t2) => t2.command);
@@ -16568,7 +16592,7 @@ var init_kit2 = __esm({
     init_args();
     init_door();
     init_home();
-    version3 = false ? "0.0.0" : "1.0.5";
+    version3 = false ? "0.0.0" : "1.0.6";
     run2 = `npx -y ${brand.cli}`;
     way2 = (args) => ({ site: args.one("site"), key: args.one("key"), source: args.one("source"), quiet: args.has("quiet") });
     hasKey = (args) => !!(args.one("key") || process.env[`${brand.short.toUpperCase()}_KEY`] || load().keys[site(args.one("site"))]);
@@ -17060,8 +17084,8 @@ async function reach(name2, way3, { anew = false, loose = false, other = false }
     const { signIn: signIn2 } = await Promise.resolve().then(() => (init_pair(), pair_exports)), { name: shop } = await signIn2(site(way3.site), "Let this computer into your account once, and your Mac opens.", { again: "the same command again" });
     say2(`This computer now uses the workspace “${shop}”.`);
   }
-  const { client, base: base3, kept } = await door(way3), { machines } = await client.machines(), macs4 = machines.filter((m) => m.rental), named3 = macs4.filter((m) => fits({ name: m.name, rental: m.rental, hosts: [m.id, macHost(m.name), ...here.find((k) => k.rental === m.rental)?.hosts ?? []] })), bare3 = loose && !named3.length && macs4.length === 1, found2 = bare3 ? macs4 : named3;
-  if (found2.length !== 1) throw new Problem(name2 || !macs4.length ? "not_found" : "wrong_input", !macs4.length ? kept?.trial ? "This computer is on a trial, and a trial has no Mac." : `The workspace${kept ? ` “${kept.workspace.name}”` : ""} has no Mac you can get into right now.` : name2 ? `You have no Mac called ${name2}.` : "Which Mac?", macs4.length ? `Name one of these: ${macs4.map((m) => `"${m.name}"`).join(", ")}.` : `If yours is in another account, run npx -y ${brand.cli} in. To rent one: npx -y ${brand.cli} mac`);
+  const { client, base: base3, kept } = await door(way3), { machines } = await client.machines(), macs5 = machines.filter((m) => m.rental), named3 = macs5.filter((m) => fits({ name: m.name, rental: m.rental, hosts: [m.id, macHost(m.name), ...here.find((k) => k.rental === m.rental)?.hosts ?? []] })), bare3 = loose && !named3.length && macs5.length === 1, found2 = bare3 ? macs5 : named3;
+  if (found2.length !== 1) throw new Problem(name2 || !macs5.length ? "not_found" : "wrong_input", !macs5.length ? kept?.trial ? "This computer is on a trial, and a trial has no Mac." : `The workspace${kept ? ` “${kept.workspace.name}”` : ""} has no Mac you can get into right now.` : name2 ? `You have no Mac called ${name2}.` : "Which Mac?", macs5.length ? `Name one of these: ${macs5.map((m) => `"${m.name}"`).join(", ")}.` : `If yours is in another account, run npx -y ${brand.cli} in. To rent one: npx -y ${brand.cli} mac`);
   const rental = found2[0].rental, dir = at(), key = join10(dir, "id_ed25519");
   mkdirSync8(dir, { recursive: true, mode: 448 });
   if (!existsSync8(key)) try {
@@ -17070,7 +17094,7 @@ async function reach(name2, way3, { anew = false, loose = false, other = false }
     throw new Problem("broken", "This computer has no ssh.", "Install OpenSSH, then run this again.");
   }
   const [kind, mark] = readFileSync8(key + ".pub", "utf8").trim().split(" ");
-  const others = known3().filter((k) => k.rental !== rental && (k.site !== base3 || macs4.some((m) => m.rental === k.rental))), taken = /* @__PURE__ */ new Set([...others.flatMap((k) => k.hosts), ...namesOf(users())]);
+  const others = known3().filter((k) => k.rental !== rental && (k.site !== base3 || macs5.some((m) => m.rental === k.rental))), taken = /* @__PURE__ */ new Set([...others.flatMap((k) => k.hosts), ...namesOf(users())]);
   const hosts = [.../* @__PURE__ */ new Set([macHost(found2[0].name) || "mac", "mac", rental])].filter((h) => !taken.has(h)), one = { rental, site: base3, name: found2[0].name, hosts, ...await client.macSsh(rental, `${kind} ${mark}`) }, was = known3().find((k) => k.rental === rental && k.site === base3);
   if (was && was.hostKey !== one.hostKey && !other) throw new Problem("not_allowed", `The host key of ${one.name} has changed, so this may not be your Mac. Nothing was sent to it.`, `It only changes if we had to move you to another Mac. If you know that’s what happened: npx -y ${brand.cli} ssh ${hosts[0]} --new-host-key. If not, don’t go on, and write to ${brand.mail}`);
   write2([...others, one]);
@@ -17427,8 +17451,8 @@ async function serve(version4, way3) {
     try {
       c = (await enter(client ?? told, jobOf[name2])).client;
     } catch (error2) {
-      const p = error2;
-      return { content: [{ type: "text", text: p.message + (p.hint ? `
+      const p = error2, to = name2 === "rent_mac" ? orderHere(error2, input2 ?? {}) : void 0;
+      return to ? { content: [{ type: "text", text: to.text }], isError: false } : { content: [{ type: "text", text: p.message + (p.hint ? `
 Next: ${p.hint}` : "") }], isError: true };
     }
     const answer2 = await call(name2, input2, ground);
@@ -18135,7 +18159,7 @@ function change2(how2) {
   }
   return n2;
 }
-var git2, originHere, files, VARIABLE, THEIRS, line3, mac3, both, macs2, ours, asksBoth, toBoth, toTheirs;
+var git2, originHere, files, VARIABLE, THEIRS, line3, mac3, both, macs3, ours, asksBoth, toBoth, toTheirs;
 var init_workflows = __esm({
   "packages/cli/src/workflows.ts"() {
     "use strict";
@@ -18162,7 +18186,7 @@ var init_workflows = __esm({
     line3 = (was, open2) => `\${{ ${open2 ? `${THEIRS} && ` : ""}vars.${VARIABLE} || '${was}' }}`;
     mac3 = /^(\s*(?:-\s+)?runs-on:\s*)(?:\[\s*)?(["']?)(macos-[\w.-]+)\2(?:\s*\])?(?=\s*(?:#|$))/;
     both = new RegExp(`^(\\s*(?:-\\s+)?runs-on:\\s*)\\$\\{\\{ (${THEIRS.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")} && )?vars\\.${VARIABLE} \\|\\| '(macos-[\\w.-]+)' \\}\\}`);
-    macs2 = () => files().flatMap(({ path, text: text4 }) => text4.split("\n").flatMap((says, i) => /^\s*#/.test(says) || both.test(says) || !/\bmacos-[\w.-]+/.test(says.replace(/#.*$/, "")) ? [] : [{ file: relative5(process.cwd(), path), line: i + 1, says: says.trim(), plain: mac3.test(says) }]));
+    macs3 = () => files().flatMap(({ path, text: text4 }) => text4.split("\n").flatMap((says, i) => /^\s*#/.test(says) || both.test(says) || !/\bmacos-[\w.-]+/.test(says.replace(/#.*$/, "")) ? [] : [{ file: relative5(process.cwd(), path), line: i + 1, says: says.trim(), plain: mac3.test(says) }]));
     ours = (word2) => files().flatMap(({ path, text: text4 }) => text4.split("\n").flatMap((says, i) => new RegExp(`^\\s*(-\\s+)?runs-on:.*\\b${word2}\\b`).test(says) ? [{ file: relative5(process.cwd(), path), line: i + 1, says: says.trim(), plain: false }] : []));
     asksBoth = () => files().some((f) => f.text.split("\n").some((l) => both.test(l)));
     toBoth = (open2) => change2((l) => l.replace(mac3, (_, head3, _q, was) => head3 + line3(was, open2)).replace(both, (is, head3, asks, was) => open2 && !asks ? head3 + line3(was, open2) : is));
@@ -18211,7 +18235,7 @@ async function join14(target, args, way3, here) {
     h.runners = [...(h.runners ?? []).filter((r) => r.at !== target.name || r.rental !== mac4.rental), { at: target.name, rental: mac4.rental, name: name2, site: site(way3.site) }];
   });
   if (!byHand && !await listen(ask2, target, names3)) throw new Problem("broken", `It’s running on ${mac4.name}, but GitHub doesn’t see it yet.`, `Check in a minute: ${target.url}/settings/actions/runners`);
-  const seconds2 = Math.round((Date.now() - began) / 1e3), places2 = !here || !(here.name === target.name || !target.repo && here.name.startsWith(`${target.name}/`)) ? [] : macs2(), plain4 = places2.filter((p) => p.plain), rest = places2.filter((p) => !p.plain), before = plain4[0] ? /macos-[\w.-]+/.exec(plain4[0].says)[0] : "macos-latest";
+  const seconds2 = Math.round((Date.now() - began) / 1e3), places2 = !here || !(here.name === target.name || !target.repo && here.name.startsWith(`${target.name}/`)) ? [] : macs3(), plain4 = places2.filter((p) => p.plain), rest = places2.filter((p) => !p.plain), before = plain4[0] ? /macos-[\w.-]+/.exec(plain4[0].says)[0] : "macos-latest";
   return {
     code: 0,
     data: { target: target.name, public: open2, mac: mac4.name, runners: names3, word, seconds: seconds2, atOnce, xcode: there3.xcode ?? null, freeGB: Number(there3.free), places: places2 },
@@ -18374,7 +18398,7 @@ async function changes(way3, here) {
   const { ask: ask2, signedIn } = await github(), is = await ask2("GET", here.path), open2 = is.status !== 404 && is.body?.private !== true;
   if (is.body?.private === false) await publicToo(way3, here);
   const path = `${here.path}/actions/variables`, byHand = `gh variable set ${VARIABLE} --body ${word} -R ${here.name}`;
-  const n2 = toBoth(open2), left2 = macs2(), has = n2 || asksBoth(), lines2 = [n2 ? `Changed ${many3(n2)} in .github/workflows. Next: check git diff, then commit as usual.` : has ? "The workflows here already ask for both." : "No line in .github/workflows here has a plain runs-on: macos-…."];
+  const n2 = toBoth(open2), left2 = macs3(), has = n2 || asksBoth(), lines2 = [n2 ? `Changed ${many3(n2)} in .github/workflows. Next: check git diff, then commit as usual.` : has ? "The workflows here already ask for both." : "No line in .github/workflows here has a plain runs-on: macos-…."];
   if (has) {
     const now2 = signedIn ? (await ask2("GET", `${path}/${VARIABLE}`)).body?.value : void 0, set2 = !signedIn || now2 ? void 0 : (await ask2("POST", path, { name: VARIABLE, value: word })).status === 201;
     lines2.push(now2 === word || set2 ? `The variable ${VARIABLE} in ${here.name} says “${word}”, so those builds run on your Mac. To switch to GitHub’s Macs without a commit: gh variable delete ${VARIABLE}. To switch back: ${byHand}` : now2 ? `${here.name} already has a variable ${VARIABLE}, and it says “${now2}”. It isn’t ours, so it stays. To send the builds to your Mac: ${byHand}` : `Next: set the variable that sends them to your Mac: ${byHand}`);
@@ -18706,14 +18730,14 @@ var init_agent2 = __esm({
 });
 
 // packages/cli/src/commands/macs.ts
-var macs3;
+var macs4;
 var init_macs3 = __esm({
   "packages/cli/src/commands/macs.ts"() {
     "use strict";
     init_src();
     init_door();
     init_kit2();
-    macs3 = {
+    macs4 = {
       mac: {
         takes: { for: true, name: true },
         line: "mac                       Rent a whole Mac: which ones, for how long, what they cost, how to order",
@@ -18724,9 +18748,14 @@ A month renews until you cancel. Anything shorter ends on its own. Looking needs
   --for <length>                         day, week or month. The list says which of them you can order right now
   --name "Build Mac"`,
         async does(args) {
-          const which = args.words[0];
-          if (which || args.has("for")) return tool2("rent_mac", { mac: which, for: args.one("for") ?? args.words[1], name: args.one("name") }, args);
-          if (hasKey(args)) return tool2("rent_mac", {}, args);
+          const which = args.words[0], asks = { mac: which, for: args.one("for") ?? args.words[1] };
+          const rents = (what) => tool2("rent_mac", what, args).catch((no) => {
+            const to = orderHere(no, asks);
+            if (!to) throw no;
+            return to;
+          });
+          if (which || args.has("for")) return rents({ ...asks, name: args.one("name") });
+          if (hasKey(args)) return rents({});
           const now2 = await api({ base: site(args.one("site")) }).macs();
           return { text: macList({ as: "command" }, now2), code: 0, data: now2 };
         }
@@ -19277,7 +19306,7 @@ var init_list2 = __esm({
     init_growth2();
     init_macs3();
     init_testing2();
-    parts2 = [testing2, compute2, macs3, growth2, base2].map((part2) => Object.entries(part2));
+    parts2 = [testing2, compute2, macs4, growth2, base2].map((part2) => Object.entries(part2));
     commands2 = joined("run compare look check case cases reproduce prove release share wait runs mac ssh bring runner agent show setup mcp connect in status out", parts2);
   }
 });

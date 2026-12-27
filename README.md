@@ -4,7 +4,7 @@ Computers for AI agents. Rent a real Mac, run your tests and builds somewhere el
 
 ## A Mac of your own
 
-For Xcode, real Safari and anything else that takes a Mac: a Mac mini M6 with 12 cores, 12 GB of memory, 104 GB of disk (74 GB free), for US$15 a day, capped at US$59 a week and US$139 a month (when none is available, only by the month). Tax is added in the US and Canada.
+For Xcode, real Safari and anything else that takes a Mac: a Mac mini M6 with 12 cores, 12 GB of memory, 119 GB of disk (88 GB free), for US$15 a day, capped at US$59 a week and US$139 a month (when none is available, only by the month). Tax is added in the US and Canada.
 
 ```sh
 npx -y roomier mac                    # which ones you can rent, what they cost, and when you'd get one

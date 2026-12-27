@@ -1,6 +1,6 @@
 {
   "name": "roomier",
-  "version": "1.0.5",
+  "version": "1.0.6",
   "type": "module",
   "description": "Computers for AI agents: rent a real Mac, run tests and builds in the cloud instead of on your laptop, see pages in WebKit, Chromium and Firefox, and prove that a bug is really fixed. CLI and MCP server.",
   "keywords": [
@@ -68,5 +68,5 @@
   "engines": {
     "node": ">=22"
   },
-  "gitHead": "89461610ef687184a94eb4eeaa2ea2394af560bf"
+  "gitHead": "a53c04d29172c00bee21a4886a77c58093f3329d"
 }

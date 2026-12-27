@@ -21526,13 +21526,17 @@ var init_inside = __esm({
 });
 
 // packages/contract/src/macs.ts
-var MacModel, macTimes, MacTime, macSpans, macRules, macAnew, macInside, macMinutes, minutesWord, soonWords, macSoon, free, none, macPromise, heats, LOW_DISK, NewRental, HOUR, DAY, behind, diskWords, macSize, macGoesOn, macPurpose;
+var macs, MacModel, macTimes, MacTime, macSpans, macRules, macAnew, macInside, macMinutes, minutesWord, soonWords, macSoon, free, none, macPromise, heats, LOW_DISK, NewRental, OrderHere, orderHereSays, HOUR, DAY, behind, macName, diskWords, macSize, macGoesOn, macPurpose;
 var init_macs = __esm({
   "packages/contract/src/macs.ts"() {
     "use strict";
     init_zod();
     init_billing();
     init_inside();
+    macs = {
+      small: { name: "Mac mini", chip: "M6", memory: 16, disk: 256, day: 15, week: 59, month: 139 },
+      big: { name: "Mac mini", chip: "M5 Pro", memory: 64, disk: 1e3, day: 35, week: 139, month: 319 }
+    };
     MacModel = external_exports.enum(["small", "big"]);
     macTimes = ["day", "week", "month"];
     MacTime = external_exports.enum(macTimes);
@@ -21565,9 +21569,16 @@ var init_macs = __esm({
     heats = ["fine", "warm", "hot"];
     LOW_DISK = 25;
     NewRental = external_exports.object({ model: MacModel, every: MacTime, goesOn: external_exports.boolean().optional(), name: external_exports.string().trim().min(1).max(60).optional() }).strict();
+    OrderHere = external_exports.object({ orderHere: external_exports.object({ links: external_exports.array(external_exports.object({ mac: MacModel, for: MacTime, url: external_exports.url() })).min(1), then: external_exports.string() }) });
+    orderHereSays = ({ links, then }) => [
+      `Ordering a Mac needs no trial and no key. Give the user ${links.length === 1 ? "this link" : "the link for how long they want it"}:`,
+      ...links.map((l) => `${macName(l.mac)} by the ${l.for}: ${l.url}`),
+      `There they enter a code we email them, say what the Mac is for, and add a card. ${then}`
+    ].join("\n");
     HOUR = 36e5;
     DAY = 24 * HOUR;
     behind = 6 * HOUR;
+    macName = (model) => `${macs[model].name} ${macs[model].chip}`;
     diskWords = (gb) => gb >= 1e3 ? `${gb / 1e3} TB` : `${gb} GB`;
     macSize = (m) => `${m.memory} GB of memory${m.disk ? `, ${diskWords(m.disk)} of disk` : ""}`;
     macGoesOn = (every) => every === "month";
@@ -22010,12 +22021,19 @@ async function theirMac(g, name) {
   if (have.length) throw new Problem("wrong_input", name === void 0 ? "There’s more than one Mac here." : `The user rents no Mac called ${theirs(name, 80)}.`, `Say which one: ${have.map((r) => `"machine": ${JSON.stringify(r.machine)} is “${r.name}”`).join(", ")}.`);
   throw new Problem("no_machine", next2 ? `The Mac isn’t here yet. ${next2.next}` : "The user has no Mac here yet.", next2 ? `See where the order stands: ${step(g, "rent_mac")}` : `See what’s available and order one: ${step(g, "rent_mac")}`);
 }
+function orderHere(no, wants = {}) {
+  const to = no instanceof Problem ? OrderHere.safeParse(no.more).data?.orderHere : void 0, is = (said, one2) => said === void 0 || String(said).trim().toLowerCase() === one2;
+  const links = to?.links.filter((l) => is(wants.mac, l.mac) && is(wants.for, l.for)) ?? [], [one] = links;
+  if (!to || !one) return;
+  const next2 = `${nothingYet} ${orderHereSays({ links, then: to.then })}`;
+  return { text: `${no.message} ${next2}`, code: 0, data: { state: "needs_person", ...links.length === 1 && { model: one.mac, every: one.for, orderPage: one.url }, orderPages: links, next: next2 }, pictures: [] };
+}
 function inAndOut(g, rentals) {
   const one = rentals.find((r) => r.state === "runs" && r.machine), page2 = `${brand.site}/app/macs`;
   if (!one) return rentals.some(ordered) ? [`A person who’s signed in can cancel here: ${page2}`] : [];
   return [`To run something on it: ${step(g, "run_command", { run: "sw_vers", ...g.only ? rentals.filter((r) => r.machine).length > 1 && { machine: one.machine } : { machine: one.machine, project: macFolder } })}. For a shell from a terminal: npx -y ${brand.cli} ssh`, `Its desktop opens in the browser, for a person who’s signed in. They can cancel there, too: ${page2}`];
 }
-var macInstructions, ordered, inTurn, machine, macFolder, macs, whenPaid, called, lengths, noneNow, macList, rentalLine, healthLine;
+var macInstructions, ordered, inTurn, nothingYet, machine, macFolder, macs2, whenPaid, called, lengths, noneNow, macList, rentalLine, healthLine;
 var init_macs2 = __esm({
   "packages/contract/src/tools/macs.ts"() {
     "use strict";
@@ -22035,9 +22053,10 @@ ${onlyInformation}`;
       const at = (r) => r.state === "runs" ? 0 : ordered(r) ? 1 : r.state === "unpaid" ? 2 : 3;
       return rentals.toSorted((a, b) => at(a) - at(b));
     };
+    nothingYet = "Nothing is ordered yet.";
     machine = external_exports.string().max(80).optional().describe("Only if the user rents more than one: its name or id, from rent_mac.");
     macFolder = "work";
-    macs = [
+    macs2 = [
       tool({
         name: "rent_mac",
         command: "mac",
@@ -22052,11 +22071,11 @@ ${onlyInformation}`;
             const [now2, all2] = await Promise.all([g.client.macs(), g.client.rentals()]), rentals = inTurn(all2.rentals);
             return { text: list([...rentals.length ? ["Already ordered:", ...rentals.map(rentalLine), ...inAndOut(g, rentals), "\nMacs to rent:"] : [], macList(g, now2)]), code: 0, data: { ...now2, rentals }, pictures: [] };
           }
-          const { macs: macs2, ...all } = await g.client.macs(), offer = macs2.find((m) => m.model === i.mac), open3 = offer?.open ?? all.open, every = open3.find((t2) => t2 === i.for);
-          if (!macs2.length) throw new Problem("conflict", all.says ?? noneNow);
-          if (i.mac && !offer) throw new Problem("wrong_input", `There’s no Mac called “${cut(i.mac, 40)}” to rent.`, `Pick ${macs2.map((m) => `“${m.model}”, a ${called(m)}`).join(", or ")}: ${step(g, "rent_mac", { mac: macs2[0]?.model ?? "small" })}`);
+          const { macs: macs3, ...all } = await g.client.macs(), offer = macs3.find((m) => m.model === i.mac), open3 = offer?.open ?? all.open, every = open3.find((t2) => t2 === i.for);
+          if (!macs3.length) throw new Problem("conflict", all.says ?? noneNow);
+          if (i.mac && !offer) throw new Problem("wrong_input", `There’s no Mac called “${cut(i.mac, 40)}” to rent.`, `Pick ${macs3.map((m) => `“${m.model}”, a ${called(m)}`).join(", or ")}: ${step(g, "rent_mac", { mac: macs3[0]?.model ?? "small" })}`);
           if (offer && open3.length === 1 && !every) throw i.for === void 0 ? new Problem("wrong_input", `For how long? Right now you can only rent it ${macSpans(open3)}: ${lengths(offer, open3)}`, `ask the user. If that’s what they want: ${step(g, "rent_mac", { mac: offer.model, for: open3[0] })}`) : new Problem("wrong_input", `You can’t rent one by the ${cut(i.for, 40)} right now, only ${macSpans(open3)}: ${lengths(offer, open3)} Nothing is ordered.`, `tell the user, because that isn’t what they asked for. ${open3[0] === "month" ? "A day or a week works while a Mac is available. " : ""}To look again: ${step(g, "rent_mac")}`);
-          if (i.for !== void 0 && !every) throw new Problem("wrong_input", `You can’t rent one by the ${cut(i.for, 40)} right now.`, `Rent it ${macSpans(open3)}: ${step(g, "rent_mac", { mac: i.mac ?? macs2[0]?.model ?? "small", for: open3[0] })}`);
+          if (i.for !== void 0 && !every) throw new Problem("wrong_input", `You can’t rent one by the ${cut(i.for, 40)} right now.`, `Rent it ${macSpans(open3)}: ${step(g, "rent_mac", { mac: i.mac ?? macs3[0]?.model ?? "small", for: open3[0] })}`);
           if (!i.mac || !every) throw new Problem("wrong_input", offer ? `For how long? ${lengths(offer, open3)}` : "Which Mac?", `${step(g, "rent_mac", { mac: i.mac ?? "small", for: every ?? open3[0] })}`);
           if (!offer) throw new Problem("conflict", "That Mac isn’t for rent yet.", `See what’s available now: ${step(g, "rent_mac")}`);
           const its = (goesOn) => `${called(offer)}, ${dollars(offer[every])} a ${every}${goesOn ? ", renews until a person cancels" : ", ends on its own"}.`;
@@ -22065,13 +22084,18 @@ ${onlyInformation}`;
             r = await g.client.rent({ model: offer.model, every, ...i.name && { name: i.name } });
           } catch (e) {
             const to = e instanceof Problem && e.code === "not_allowed" ? external_exports.object({ orderPage: external_exports.string().url() }).safeParse(e.more).data : void 0;
-            if (!to) throw e;
+            if (!to) {
+              const here = orderHere(e, i);
+              if (here) return here;
+              throw e;
+            }
+            const key = `Your work and the Mac will then share one workspace, and your key keeps working there. To see where the order stands: ${step(g, "rent_mac")}`;
             return { text: list([
               `${its(macGoesOn(every))} ${whenPaid(offer.pays, offer.comes)}`,
-              "Nothing is ordered yet. Next: give this link to the user and nobody else, because anyone who opens it can take over this trial. There they enter a code we email them, say what the Mac is for, and add a card.",
+              nothingYet + " Next: give this link to the user and nobody else, because anyone who opens it can take over this trial. There they enter a code we email them, say what the Mac is for, and add a card.",
               to.orderPage,
-              `Your work and the Mac will then share one workspace, and your key keeps working there. To see where the order stands: ${step(g, "rent_mac")}`
-            ]), code: 0, data: { state: "needs_person", model: i.mac, every, orderPage: to.orderPage }, pictures: [] };
+              key
+            ]), code: 0, data: { state: "needs_person", model: i.mac, every, orderPage: to.orderPage, next: `${nothingYet} Give the link in orderPage to the user and nobody else. ${key}` }, pictures: [] };
           }
           const has = await g.client.rentals().then((a) => inTurn(a.rentals).filter((o) => o.state === "runs" || ordered(o)), () => []);
           return { text: list([
@@ -22089,11 +22113,11 @@ ${onlyInformation}`;
     called = (m) => `${m.name} ${m.chip}`;
     lengths = (m, open3) => open3.map((t2) => `${dollars(m[t2])} a ${t2}, ${macGoesOn(t2) ? "renews until a person cancels" : "ends on its own"}.`).join(" ");
     noneNow = "You can’t order a Mac right now.";
-    macList = (g, { macs: macs2, open: open3, says }) => !macs2.length ? says ?? noneNow : list([
-      ...macs2.map((m) => `${m.model}: ${called(m)}, ${m.holds ?? macSize(m)}. ${m.access ? `${m.access}. ` : ""}${(m.open ?? open3).map((t2) => `${dollars(m[t2])} a ${t2}`).join(", ")}. ${whenPaid(m.pays, m.comes)}`),
+    macList = (g, { macs: macs3, open: open3, says }) => !macs3.length ? says ?? noneNow : list([
+      ...macs3.map((m) => `${m.model}: ${called(m)}, ${m.holds ?? macSize(m)}. ${m.access ? `${m.access}. ` : ""}${(m.open ?? open3).map((t2) => `${dollars(m[t2])} a ${t2}`).join(", ")}. ${whenPaid(m.pays, m.comes)}`),
       `You can rent ${macSpans(open3)} right now. Apple’s rules: one customer per Mac, for at least ${macRules.leastHours} hours, and only to develop software. If you paid and the Mac isn’t yours in time, you get your money back automatically. ${taxWords}`,
       ...macInside ? [macInside] : [],
-      ...macs2.flatMap((m) => m.leave ? [`${macs2.length > 1 ? `${m.model}: ` : ""}${m.leave}`] : []),
+      ...macs3.flatMap((m) => m.leave ? [`${macs3.length > 1 ? `${m.model}: ` : ""}${m.leave}`] : []),
       `To order${macGoesOn(open3[0]) ? " a month, which renews until a person cancels" : ""}: ${step(g, "rent_mac", { mac: "small", for: open3[0] })}`
     ]);
     rentalLine = (r) => `${r.name}, ${r.every === "month" ? "by the month" : `for a ${r.every}`}: ${r.next}${r.pay ? ` This link is for a person: ${r.pay}` : ""}${r.stay ? ` To keep it longer, a person pays here: ${r.stay.page} (${r.stay.offers.map((o) => `the ${o.every} for ${dollars(o.more)} more`).join(", ")})` : ""}${r.machine ? ` Its machine: ${r.machine}.` : ""}${r.health ? ` ${healthLine(r.health)}` : ""}`;
@@ -22643,7 +22667,7 @@ var init_list = __esm({
     init_growth();
     init_macs2();
     init_testing();
-    parts = [testing, compute, macs, growth, base];
+    parts = [testing, compute, macs2, growth, base];
     each = (order, of) => joined(order, parts.map((part) => part.map((t2) => [t2.name, of(t2)])));
     tools = Object.values(each("save_bug reproduce_bug prove_fix open_page list_bugs check_release run_command compare_speed check_app rent_mac wait_for share_proof status", (t2) => t2));
     commandOf = each("open_page save_bug list_bugs reproduce_bug prove_fix check_release run_command compare_speed check_app rent_mac wait_for share_proof status", (t2) => t2.command);
