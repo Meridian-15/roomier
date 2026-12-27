@@ -1,0 +1,43 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "dev.roomier/roomier",
+  "title": "Roomier: computers for AI agents",
+  "description": "Rent a real Mac, run tests and builds off your laptop, and prove in three browsers that a fix works.",
+  "version": "1.0.2",
+  "websiteUrl": "https://roomier.dev",
+  "repository": {
+    "url": "https://github.com/Meridian-15/roomier",
+    "source": "github"
+  },
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "roomier",
+      "version": "1.0.2",
+      "transport": {
+        "type": "stdio"
+      },
+      "runtimeHint": "npx",
+      "packageArguments": [
+        {
+          "type": "positional",
+          "value": "mcp"
+        }
+      ],
+      "environmentVariables": [
+        {
+          "name": "ROOMIER_KEY",
+          "description": "Your key. Leave it out to start a free trial, no account needed.",
+          "isRequired": false,
+          "isSecret": true
+        }
+      ]
+    }
+  ],
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://roomier.dev/mcp"
+    }
+  ]
+}

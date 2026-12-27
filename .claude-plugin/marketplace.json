@@ -1,0 +1,19 @@
+{
+  "name": "roomier",
+  "owner": {
+    "name": "Meridian 15 Ltd.",
+    "email": "hello@roomier.dev"
+  },
+  "metadata": {
+    "description": "Computers for AI agents"
+  },
+  "plugins": [
+    {
+      "name": "roomier",
+      "description": "Computers for AI agents: rent a real Mac, run tests and builds in the cloud instead of on your laptop, see pages in WebKit, Chromium and Firefox, and prove that a bug is really fixed. CLI and MCP server.",
+      "version": "1.0.2",
+      "source": "./",
+      "category": "testing"
+    }
+  ]
+}

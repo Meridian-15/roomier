@@ -1,0 +1,43 @@
+{
+  "name": "roomier",
+  "description": "Computers for AI agents: rent a real Mac, run tests and builds in the cloud instead of on your laptop, see pages in WebKit, Chromium and Firefox, and prove that a bug is really fixed. CLI and MCP server.",
+  "version": "1.0.2",
+  "author": {
+    "name": "Meridian 15 Ltd.",
+    "email": "hello@roomier.dev",
+    "url": "https://roomier.dev"
+  },
+  "homepage": "https://roomier.dev",
+  "repository": "https://github.com/Meridian-15/roomier",
+  "keywords": [
+    "remote-execution",
+    "cloud-sandbox",
+    "test-runner",
+    "flaky-tests",
+    "bug-reproduction",
+    "regression-testing",
+    "coding-agents",
+    "mcp-server",
+    "webkit",
+    "safari",
+    "ios-safari",
+    "claude-code",
+    "codex",
+    "visual-testing",
+    "github-actions",
+    "mac-mini",
+    "macos",
+    "mac-rental",
+    "xcode"
+  ],
+  "mcpServers": {
+    "roomier": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "roomier",
+        "mcp"
+      ]
+    }
+  }
+}

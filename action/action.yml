@@ -1,0 +1,18 @@
+name: Prove the fix
+description: Checks on a preview that no old bug is back, and proves the bug a pull request fixes. Posts one comment, and fails only if an old bug is back.
+author: Meridian 15 Ltd.
+branding: { icon: check-circle, color: gray-dark }
+inputs:
+  key: { description: 'Your workspace key, from a secret. Get one at https://roomier.dev/app/keys', required: false }
+  url: { description: 'Where the new version runs. Default: the URL of the deployment that triggered the workflow. http://localhost:3000 works too, if the workflow starts the site.', required: false }
+  bugs: { description: 'Numbers of the bugs to prove. Default: the ones the pull request mentions, like "Fixes bug 12".', required: false }
+  old-url: { description: 'Also run the old version again, at this URL. Default: use the result from when the bug was reproduced.', required: false }
+  headers: { description: 'Headers for a protected preview, one per line: "x-vercel-protection-bypass: secret:VERCEL_BYPASS". The value is a secret in your workspace.', required: false }
+  comment: { description: 'Set to false to post no comment.', default: 'true' }
+  minutes: { description: 'The longest it waits, in minutes.', default: '15' }
+  site: { description: 'For testing only.', required: false }
+  token: { description: 'Used to post the comment.', default: '${{ github.token }}' }
+outputs:
+  back: { description: 'Numbers of the old bugs that are back, separated by commas.' }
+  verdict: { description: 'The verdict for each bug, like 12:fixed. One of fixed, still_broken, not_reproduced, unsure or none.' }
+runs: { using: node24, main: index.mjs }
