@@ -1,0 +1,29 @@
+# Puts a new version of the command on npm. What it publishes lies in package/, and a new tag like v1.0.3 starts it.
+# npm trusts this one file in this one repository, so there is no key anywhere: https://docs.npmjs.com/trusted-publishers
+name: Publish
+on:
+  push:
+    tags: ['v[0-9]+.[0-9]+.[0-9]+']
+
+permissions: {}
+
+concurrency: publish
+
+jobs:
+  npm:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # npm asks for this name too. It lets only version tags in, and those only the organization's administrators can make, so nobody puts out a version from a branch.
+    environment: npm
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with: { node-version: 24, registry-url: 'https://registry.npmjs.org', package-manager-cache: false }
+      - name: The tag and the package name the same version
+        run: test "v$(node -p "require('./package/package.json').version")" = "$GITHUB_REF_NAME"
+      - run: npm install --global --ignore-scripts npm@11.20.0
+      - run: npm publish ./package --ignore-scripts --access public

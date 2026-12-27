@@ -1,0 +1,68 @@
+{
+  "name": "roomier",
+  "version": "1.0.3",
+  "type": "module",
+  "description": "Computers for AI agents: rent a real Mac, run tests and builds in the cloud instead of on your laptop, see pages in WebKit, Chromium and Firefox, and prove that a bug is really fixed. CLI and MCP server.",
+  "keywords": [
+    "remote-execution",
+    "cloud-sandbox",
+    "test-runner",
+    "flaky-tests",
+    "bug-reproduction",
+    "regression-testing",
+    "coding-agents",
+    "mcp-server",
+    "webkit",
+    "safari",
+    "ios-safari",
+    "claude-code",
+    "codex",
+    "visual-testing",
+    "github-actions",
+    "mac-mini",
+    "macos",
+    "mac-rental",
+    "xcode",
+    "mcp",
+    "reproduce",
+    "verify",
+    "fix",
+    "flaky",
+    "browser",
+    "testing",
+    "ci",
+    "offload",
+    "ai-agents",
+    "rent-a-mac",
+    "mac-cloud",
+    "ios-build"
+  ],
+  "homepage": "https://roomier.dev",
+  "bugs": {
+    "url": "https://github.com/Meridian-15/roomier/issues",
+    "email": "hello@roomier.dev"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Meridian-15/roomier.git"
+  },
+  "author": "Meridian 15 Ltd. <hello@roomier.dev>",
+  "license": "SEE LICENSE IN README.md",
+  "mcpName": "dev.roomier/roomier",
+  "bin": {
+    "roomier": "cli.js"
+  },
+  "files": [
+    "cli.js",
+    "main.mjs",
+    "machine.mjs",
+    "line.mjs",
+    "relay.ts",
+    "README.md",
+    "NOTICES.md"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "gitHead": "da5401fa91512b5680f3b3c08926633cf87ee9a7"
+}
