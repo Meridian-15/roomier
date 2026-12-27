@@ -7,8 +7,8 @@ Computers for AI agents. Rent a real Mac, run your tests and builds somewhere el
 For Xcode, real Safari and anything else that takes a Mac: a Mac mini M6 with 12 cores, 12 GB of memory, 104 GB of disk (74 GB free), for US$15 a day, capped at US$59 a week and US$139 a month (when none is available, only by the month). Tax is added in the US and Canada.
 
 ```sh
-npx -y roomier mac          # which ones you can rent, what they cost, and when you'd get one
-npx -y roomier mac small    # order one
+npx -y roomier mac                    # which ones you can rent, what they cost, and when you'd get one
+npx -y roomier mac small --for day    # order one for a day
 ```
 
 These commands charge nothing. You get a link where a person sees the price and the delivery day and adds a card. No account yet? The same link creates one, with a code by email.
@@ -16,6 +16,8 @@ These commands charge nothing. You get a link where a person sees the price and 
 It's yours alone, with its desktop in the browser, a shell (`npx -y roomier ssh`) and administrator rights, and your agents use it like any machine you own. Cancel anytime: you only pay for the days you had it, and the rest goes back to your card. [More about the Macs](https://roomier.dev/docs/macs).
 
 On the site: [is one available now](https://roomier.dev/mac), [order one](https://roomier.dev/mac/order), [all prices](https://roomier.dev/pricing), [what you get, and what others charge](https://roomier.dev/mac/dedicated-mac-mini), [the terms](https://roomier.dev/terms/macs), [your own Mac as a GitHub runner](https://roomier.dev/docs/runner).
+
+The code: https://github.com/Meridian-15/roomier
 
 ## Run tests and builds off your computer
 
