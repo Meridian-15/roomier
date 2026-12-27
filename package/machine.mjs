@@ -20708,7 +20708,8 @@ var init_results = __esm({
       frames: external_exports.object({ count: external_exports.number().int(), worst: external_exports.number(), p95: external_exports.number() }).strict().optional(),
       shift: external_exports.number().optional(),
       pictures: external_exports.array(external_exports.object({ file: FileName, step: external_exports.number().int().min(-1), of: external_exports.enum(["step", "fault", "end"]) }).strict()).max(210),
-      film: FileName.optional()
+      film: FileName.optional(),
+      held: external_exports.boolean().optional().describe("The film stands still while a secret is typed.")
     }).strict();
     PlayInput = external_exports.object({
       url: external_exports.string().url().max(2e3),
@@ -22577,7 +22578,7 @@ function kit() {
     return { ok: true, got: "Nothing in it is cut off.", box: boxOf(rectOf(from)) };
   }
   let changed = real.now(), still = 0, asked3 = 0, soon = 0, watch2, width = 0;
-  const errors2 = [], failed = [];
+  const errors2 = [], failed = [], clock2 = () => performance.timeOrigin + real.now();
   const late = document.readyState !== "loading" || performance.getEntriesByType("resource").some((r) => r.initiatorType === "script");
   const say = (list, text4) => {
     if (list.length < 50) list.push(cut2(text4, 480));
@@ -22609,17 +22610,17 @@ function kit() {
     window.fetch = function fetch2(...a) {
       asked3++;
       stir();
-      const url2 = String(a[0]?.url ?? a[0]), done = () => {
+      const at = clock2(), url2 = String(a[0]?.url ?? a[0]), done = () => {
         asked3--;
         stir();
       };
       const answer = was.apply(window, a);
       answer.then((r) => {
         done();
-        if (r.status >= 400 && failed.length < 50) failed.push({ url: new URL(url2, location.href).href, why: `It returned ${r.status}.` });
+        if (r.status >= 400 && failed.length < 50) failed.push({ url: new URL(url2, location.href).href, why: `It returned ${r.status}.`, asked: at });
       }, (e) => {
         done();
-        if (e?.name !== "AbortError" && failed.length < 50) failed.push({ url: url2.startsWith("http") ? url2 : location.origin + url2, why: "It didn’t load." });
+        if (e?.name !== "AbortError" && failed.length < 50) failed.push({ url: url2.startsWith("http") ? url2 : location.origin + url2, why: "It didn’t load.", asked: at });
       });
       return answer;
     };
@@ -22628,12 +22629,13 @@ function kit() {
   XMLHttpRequest.prototype.send = function(...a) {
     asked3++;
     stir();
+    const at = clock2();
     let url2 = "";
     this.addEventListener("loadend", () => {
       asked3--;
       stir();
       url2 = this.responseURL;
-      if ((this.status >= 400 || !this.status && !stopped) && failed.length < 50) failed.push({ url: url2 || location.href, why: this.status ? `It returned ${this.status}.` : "It didn’t load." });
+      if ((this.status >= 400 || !this.status && !stopped) && failed.length < 50) failed.push({ url: url2 || location.href, why: this.status ? `It returned ${this.status}.` : "It didn’t load.", asked: at });
     }, { once: true });
     let stopped = false;
     this.addEventListener("abort", () => {
@@ -23000,7 +23002,7 @@ var init_cert = __esm({
 // packages/runner/src/net.ts
 import { createHash as createHash2 } from "node:crypto";
 import { lookup } from "node:dns/promises";
-import { createServer, request as plain2 } from "node:http";
+import { createServer, request as plain3 } from "node:http";
 import { createServer as safeServer, request as safe } from "node:https";
 import { BlockList, connect, isIP as isIP2 } from "node:net";
 import { connect as secure, createSecureContext, TLSSocket } from "node:tls";
@@ -23134,7 +23136,7 @@ async function door({ allow = [], tunnel, headers, names: names3 = ask2, behindW
     const why = error62 instanceof Closed || error62 instanceof Unknown ? text4 : code2 === "ECONNREFUSED" ? `${host} is there, but nothing answers.` : never3 ? `The certificate of ${host} isn’t valid: ${text4.split(/[;\n]/)[0]}.` : /TIMEDOUT|timeout/i.test(code2 + text4) ? `${host} didn’t answer in time.` : `${host} dropped the connection: ${text4}`;
     if (list.length < 200) list.push({ host, why, ...never3 && { never: never3 } });
   };
-  const mine = (g) => !!tunnel && (originOf(g) === tunnel.origin || isLocal(g.host) && isLocal(new URL(tunnel.origin).hostname) && String(g.port) === (new URL(tunnel.origin).port || (g.protocol === "https:" ? "443" : "80")));
+  const mine = (g) => !!tunnel && (originOf2(g) === tunnel.origin || isLocal(g.host) && isLocal(new URL(tunnel.origin).hostname) && String(g.port) === (new URL(tunnel.origin).port || (g.protocol === "https:" ? "443" : "80")));
   const looksIn = !!headers?.origin.startsWith("https:") || !!tunnel?.origin.startsWith("https:");
   const call = (g) => {
     hosts.add(g.host);
@@ -23174,7 +23176,7 @@ async function door({ allow = [], tunnel, headers, names: names3 = ask2, behindW
     }
     throw last;
   }
-  const along = (g) => headers && originOf(g) === headers.origin ? Object.entries(headers.values).filter(([name]) => !headers.sites?.[name] || belongs(originOf(g), headers.sites[name])) : [];
+  const along = (g) => headers && originOf2(g) === headers.origin ? Object.entries(headers.values).filter(([name]) => !headers.sites?.[name] || belongs(originOf2(g), headers.sites[name])) : [];
   async function forward(req, res) {
     const goal = goals.get(req.socket);
     let g = goal, path = req.url ?? "/";
@@ -23206,7 +23208,7 @@ async function door({ allow = [], tunnel, headers, names: names3 = ask2, behindW
       const raw2 = await reach2(g.host, list, g.port);
       if (res.closed) return void raw2.destroy();
       const line2 = g.protocol === "https:" ? secure({ socket: raw2, servername: isIP2(g.host) ? void 0 : g.host, ALPNProtocols: ["http/1.1"] }) : raw2;
-      const out = (g.protocol === "https:" ? safe : plain2)({ host: g.host, port: g.port, path, method: req.method, headers: flat, setHost: false, createConnection: () => line2, timeout: 6e4 }, (answer) => {
+      const out = (g.protocol === "https:" ? safe : plain3)({ host: g.host, port: g.port, path, method: req.method, headers: flat, setHost: false, createConnection: () => line2, timeout: 6e4 }, (answer) => {
         res.writeHead(answer.statusCode ?? 502, answer.statusMessage, pairs(answer.rawHeaders).filter(([k]) => !hop.test(k)).flat());
         answer.pipe(res);
         answer.on("error", () => res.destroy());
@@ -23224,7 +23226,7 @@ async function door({ allow = [], tunnel, headers, names: names3 = ask2, behindW
       req.socket.destroy();
     }
   }
-  const through = (g, path, req, res, lines) => bringBack(tunnel, originOf(g) + path, req, res, lines, (error62) => wrong(g.host, error62), went);
+  const through = (g, path, req, res, lines) => bringBack(tunnel, originOf2(g) + path, req, res, lines, (error62) => wrong(g.host, error62), went);
   async function upgrade(req, socket, head) {
     let g = goals.get(socket), path = req.url ?? "/";
     if (!g) {
@@ -23340,7 +23342,7 @@ content-length: 0\r
     await new Promise((done) => server.close(() => done()));
   } };
 }
-var closed, own3, open6, isOwn, bare, isLocal, inner, ask2, Closed, Unknown, pipeWith, hop, pairs, originOf;
+var closed, own3, open6, isOwn, bare, isLocal, inner, ask2, Closed, Unknown, pipeWith, hop, pairs, originOf2;
 var init_net = __esm({
   "packages/runner/src/net.ts"() {
     "use strict";
@@ -23361,8 +23363,8 @@ var init_net = __esm({
     bare = (host) => {
       const h = host.replace(/^\[|\]$/g, "").toLowerCase();
       if (isIP2(h)) return h;
-      const plain5 = /[/?#@:\\]/.test(h) ? "" : (URL.parse(`http://${h.replace(/\.+$/, "")}`)?.hostname ?? "").replace(/\.+$/, "");
-      return !isIP2(plain5) && /(^|\.)(\d+|0x[\da-f]*)$/.test(plain5) ? "" : plain5;
+      const plain6 = /[/?#@:\\]/.test(h) ? "" : (URL.parse(`http://${h.replace(/\.+$/, "")}`)?.hostname ?? "").replace(/\.+$/, "");
+      return !isIP2(plain6) && /(^|\.)(\d+|0x[\da-f]*)$/.test(plain6) ? "" : plain6;
     };
     isLocal = (host) => {
       const h = bare(host);
@@ -23403,7 +23405,7 @@ var init_net = __esm({
     };
     hop = /^(proxy-.*|connection|keep-alive|te|trailer|transfer-encoding|upgrade)$/i;
     pairs = (raw2) => raw2.flatMap((v, i) => i % 2 ? [] : [[v, raw2[i + 1]]]);
-    originOf = (g) => `${g.protocol}//${g.host.includes(":") && !g.host.startsWith("[") ? `[${g.host}]` : g.host}${g.port === (g.protocol === "https:" ? 443 : 80) ? "" : ":" + g.port}`;
+    originOf2 = (g) => `${g.protocol}//${g.host.includes(":") && !g.host.startsWith("[") ? `[${g.host}]` : g.host}${g.port === (g.protocol === "https:" ? 443 : 80) ? "" : ":" + g.port}`;
   }
 });
 
@@ -23618,7 +23620,7 @@ function leaks(loads, page2, words3 = "") {
 }
 function shown(f, view, page2) {
   const out = [], phone2 = view === "phone" || view === "android";
-  const all = (list) => list.slice(1, 9).map((x) => `"${plain3(x.text).slice(0, 60)}"`).join(", ");
+  const all = (list) => list.slice(1, 9).map((x) => `"${plain4(x.text).slice(0, 60)}"`).join(", ");
   const fits2 = /width\s*=/.test(f.viewport ?? "");
   if (phone2 && fits2 && f.wide && f.wide.by > 4) out.push(raw("wide", "the page", { by: f.wide.by, what: f.wide.what, width: view === "phone" ? 390 : 412 }, f.wide.n));
   if (phone2 && !fits2) out.push(raw("nophone", "the page", {}));
@@ -23631,7 +23633,7 @@ function shown(f, view, page2) {
   if (value) out.push(raw("values", value.text, { text: value.text, near: value.near, more: f.values.length - 1 }, value.n));
   if (button) out.push(raw("deaf", button.text, { name: button.text, more: f.deaf.length - 1, all: all(f.deaf) }, button.n));
   const nowhere = f.links.filter((l) => l.state === "nowhere"), [lost] = nowhere;
-  if (lost) out.push(raw("nowhere", "links", { name: lost.text, more: nowhere.length - 1, all: nowhere.slice(0, 12).map((l) => `"${plain3(l.text).slice(0, 40)}"`).join(", ") }, lost.n));
+  if (lost) out.push(raw("nowhere", "links", { name: lost.text, more: nowhere.length - 1, all: nowhere.slice(0, 12).map((l) => `"${plain4(l.text).slice(0, 40)}"`).join(", ") }, lost.n));
   const home2 = f.links.find((l) => isLocal(hostOf(l.to)) && /^https?:/.test(l.to) && !l.written);
   if (home2 && !isLocal(hostOf(page2))) out.push(raw("localhost", `link ${home2.text}`, { to: clearAddress(home2.to).slice(0, 200), link: home2.text.slice(0, 60) }, home2.n));
   if (f.badge) out.push(raw("badge", f.badge.of, { of: f.badge.of }, f.badge.n));
@@ -23648,7 +23650,7 @@ function oneCut(list) {
     if (!worst) continue;
     const on = /* @__PURE__ */ new Set([page2]), rest2 = fresh.filter((f) => f !== worst);
     for (const f of fresh) known3.set(f.about, on);
-    told.push({ ...worst, got: { ...worst.got, ...rest2.length && { more: rest2.length, all: rest2.slice(0, 8).map((f) => `"${plain3(String(f.got.text)).slice(0, 60)}"`).join(", ") } } });
+    told.push({ ...worst, got: { ...worst.got, ...rest2.length && { more: rest2.length, all: rest2.slice(0, 8).map((f) => `"${plain4(String(f.got.text)).slice(0, 60)}"`).join(", ") } } });
   }
   for (const f of told) {
     const many = known3.get(f.about).size;
@@ -23745,7 +23747,7 @@ function gate(status, asked3, f, header) {
   if (status && status >= 400) return { finding: raw("gone", "the address", { status, to: clearAddress(f.address).split("?")[0].slice(0, 200) }) };
   return {};
 }
-var raw, shared, root, sameOwner, hostOf, backs, stores, fileName, plain3, noHash, cuts, firstNames, firstLines, makerPictures, makerIcons, makerPicture, makerIcon, ours, net, ofTheMoment, fonts, ofLooks, HELD, LOST, RESTLESS, BROKE;
+var raw, shared, root, sameOwner, hostOf, backs, stores, fileName, plain4, noHash, cuts, firstNames, firstLines, makerPictures, makerIcons, makerPicture, makerIcon, ours, net, ofTheMoment, fonts, ofLooks, HELD, LOST, RESTLESS, BROKE;
 var init_judge2 = __esm({
   "packages/runner/src/checkup/judge.ts"() {
     "use strict";
@@ -23776,7 +23778,7 @@ var init_judge2 = __esm({
         return url2.slice(0, 140);
       }
     };
-    plain3 = (text4) => text4.replace(/"/g, "'");
+    plain4 = (text4) => text4.replace(/"/g, "'");
     noHash = (name) => name.replace(/([-.])[A-Za-z0-9_-]{8,}(?=\.\w+$)/, "$1").replace(/\d{3,}/g, "0");
     cuts = (list, view) => list.slice(0, 24).map((c, i) => raw("cut", c.text, { text: c.text.length > 70 ? `${c.text.slice(0, 69).trimEnd()}…` : c.text, seen: c.seen, by: c.by, box: c.box, room: c.room, needs: c.needs, width: view === "phone" ? 390 : 412, ...c.press && { press: 1 } }, i < 3 ? c.n : void 0));
     firstNames = /^(vite( \+ (react|vue|svelte|preact|lit|solid|ts|typescript))*|vite app|react app|create next app|next\.?js( app)?|lovable( app| generated project)?|v0( app| by vercel)?|my v0 (app|project)|bolt( app)?|new bolt app|document|untitled( page| document)?|new (project|site|app)|my (app|website|site|google ai studio app|nuxt app|astro site)|astro( basics)?|svelte ?kit( app)?|nuxt( app)?|angular app|expo app|base44( app)?|app|index|page title|title)$/i;
@@ -24058,14 +24060,22 @@ async function step(page2, s2, { url: url2, signal, keys, sites, patience = PATI
         await page2.ask("dots", s2.on);
       }
       const only2 = s2.secret !== void 0 && sites ? { name: s2.secret, sites: sites[s2.secret] ?? [] } : void 0, leave = only2 && await page2.stay?.(only2);
-      try {
-        await page2.click(p.x, p.y, {});
-        await page2.ask("mark", s2.on);
-        if (p.value || await page2.ask("value", s2.on)) await page2.press("Backspace");
-        await page2.type(text4, only2);
-      } finally {
-        await leave?.();
-      }
+      const typing = async () => {
+        try {
+          await page2.click(p.x, p.y, {});
+          await page2.ask("mark", s2.on);
+          if (p.value || await page2.ask("value", s2.on)) await page2.press("Backspace");
+          await page2.type(text4, only2);
+        } catch (error62) {
+          const n2 = only2?.typed ?? 0;
+          if (n2 && n2 < text4.length) await page2.veil(covered(new URL(url2), [text4.slice(0, n2), text4.slice(0, n2 - 1)])).catch(() => {
+          });
+          throw error62;
+        } finally {
+          await leave?.();
+        }
+      };
+      await (secret2 !== void 0 && page2.unheard ? page2.unheard(typing, secret2) : typing());
       return;
     }
     case "press": {
@@ -24928,10 +24938,13 @@ var init_film = __esm({
       taps = [];
       /** Pictures that were taken on the way. They are sharper than the frames of some engines. */
       pictures = [];
+      /** From when to when nothing counts that was filmed. The last frame before it stands. */
+      #shut = [];
       #bytes = 0;
       #every = 1;
       #n = 0;
       add = (frame) => {
+        if (this.#shut.some((s2) => frame.at >= s2.from && frame.at <= s2.to)) return;
         const last = this.frames.at(-1);
         if (last && (frame.at <= last.at || last.data.equals(frame.data))) return;
         if (this.#n++ % this.#every) return;
@@ -24942,6 +24955,26 @@ var init_film = __esm({
         this.#every *= 2;
         this.#bytes = this.frames.reduce((n2, f) => n2 + f.data.length, 0);
       };
+      /** Whether that happened. The proof says so. */
+      held = false;
+      /** What an engine filmed comes a little late, and some give a frame the time it came at. So `work` ends a moment after the page was covered, and the film begins again with a picture taken then: a page that stands still would bring no frame of its own. */
+      async without(work, picture) {
+        const shut = { from: Date.now(), to: Infinity };
+        this.#shut.push(shut);
+        this.held = true;
+        this.frames = this.frames.filter((f) => f.at < shut.from);
+        try {
+          return await work();
+        } finally {
+          try {
+            const data = await picture(), at = Date.now();
+            shut.to = at;
+            this.frames.push({ data, at: at + 1 });
+          } catch {
+            shut.to = Date.now();
+          }
+        }
+      }
       /** While a picture is taken, WebKit draws the same page a little differently for one frame. When it is as before right after, nothing happened. */
       calm() {
         for (const p of this.pictures) {
@@ -25242,7 +25275,7 @@ function safariPage(s2, { phone: phone2, guard, calm, broken: broken2 }) {
         await s2.send("POST", "/url", { url: url2 });
       } catch (error62) {
         if (!(error62 instanceof DriverError)) throw error62;
-        return { ok: false, why: broken2[lost]?.why ?? plain4(error62.message) };
+        return { ok: false, why: broken2[lost]?.why ?? plain5(error62.message) };
       }
       for (; ; ) {
         const now2 = await execute(`return { old: !!window[${old}], at: location.href, state: document.readyState, status: (performance.getEntriesByType('navigation')[0] || {}).responseStatus, base: document.baseURI }`).catch((error62) => {
@@ -25302,6 +25335,7 @@ function safariPage(s2, { phone: phone2, guard, calm, broken: broken2 }) {
         for (const c of text4) {
           const value = c === "\n" ? "" : c;
           await sure();
+          only2.typed = (only2.typed ?? 0) + c.length;
           await s2.send("POST", "/actions", { actions: [{ type: "key", id: "keys", actions: [{ type: "keyDown", value }, { type: "keyUp", value }] }] });
         }
         return;
@@ -25389,7 +25423,7 @@ function safariPage(s2, { phone: phone2, guard, calm, broken: broken2 }) {
     close: () => s2.end()
   };
 }
-var pause5, plain4;
+var pause5, plain5;
 var init_safari = __esm({
   "packages/runner/src/safari.ts"() {
     "use strict";
@@ -25403,7 +25437,7 @@ var init_safari = __esm({
     init_stitch();
     init_webdriver();
     pause5 = (ms2) => new Promise((done) => setTimeout(done, ms2));
-    plain4 = (message) => /could not be found|cannot find|find the server|resolve/i.test(message) ? "That domain doesn’t exist." : message.split("\n")[0].slice(0, 200);
+    plain5 = (message) => /could not be found|cannot find|find the server|resolve/i.test(message) ? "That domain doesn’t exist." : message.split("\n")[0].slice(0, 200);
   }
 });
 
@@ -25440,13 +25474,20 @@ init_src();
 var Ear = class {
   #docs = /* @__PURE__ */ new Map();
   #page;
+  #hide;
   #beat;
   #at = 0;
+  /** What was said while a secret was typed, and the first letters of each one that was. */
+  #unsaid = /* @__PURE__ */ new Set();
+  /** And what was said before the first one: nothing of it can come from there, whatever it looks like. */
+  #before;
+  #typed = [];
   /** When each step began. */
   marks = [];
-  constructor(page2, beat) {
+  constructor(page2, beat, hide2 = (v) => v) {
     this.#page = page2;
     this.#beat = beat;
+    this.#hide = hide2;
   }
   /** Often enough that little is lost when the page moves on by itself. */
   async listen(always = false) {
@@ -25455,14 +25496,50 @@ var Ear = class {
     const s2 = await this.#page.ask("seen", Object.fromEntries([...this.#docs].map(([doc, d]) => [doc, d.frames.length]))), was = this.#docs.get(s2.doc);
     this.#docs.set(s2.doc, was ? { ...s2, frames: was.frames.concat(s2.frames) } : s2);
   }
+  #said() {
+    const docs = [...this.#docs.values()], heard = this.#page.heard?.();
+    return { errors: heard?.errors ?? docs.flatMap((d) => d.errors), failed: heard?.failed ?? docs.flatMap((d) => d.failed) };
+  }
+  /**
+   * Letter by letter a secret stands on the page in pieces, and a page may say each one: in an error, or in the address it asks. Nobody looks for a piece, so nothing said until the secret is whole is repeated.
+   * An answer counts by when it was asked for, however late it comes. An error that took its time counts when it says a piece.
+   */
+  async without(work, secret2) {
+    await this.listen(true);
+    const { errors: errors2, failed } = this.#said(), was = /* @__PURE__ */ new Set([...errors2, ...failed.map((f) => f.url)]), one = { secret: plain2(secret2), from: Date.now(), to: Infinity };
+    this.#before ??= was;
+    this.#typed.push(one);
+    try {
+      return await work();
+    } finally {
+      await new Promise((done) => setTimeout(done, 300));
+      one.to = Date.now();
+      await this.listen(true).catch(() => {
+      });
+      const now2 = this.#said();
+      for (const text4 of [...now2.errors, ...now2.failed.map((f) => f.url)]) if (!was.has(text4)) this.#unsaid.add(text4);
+    }
+  }
+  /** That something went wrong is told either way. From four letters on a piece counts wherever it stands, and fewer where a page puts what was typed: in quotes, behind a sign or at the end. Not what a browser puts there itself: “(reading 'a')”. A word of the page's own may look the same, and then only its wording is lost. */
+  #may(text4, asked3) {
+    if (this.#unsaid.has(text4) || asked3 !== void 0 && this.#typed.some((t2) => asked3 >= t2.from - 50 && asked3 <= t2.to)) return false;
+    if (this.#before?.has(text4)) return true;
+    const said2 = plain2(this.#hide(text4).replace(/\((?:reading|setting|evaluating) '[^']*'\)/g, ""));
+    return !this.#typed.some(({ secret: secret2 }) => secret2.length > 4 && (said2.includes(secret2.slice(0, 4)) || [1, 2, 3].some((n2) => {
+      const s2 = secret2.slice(0, n2);
+      for (let i = said2.indexOf(s2); i >= 0; i = said2.indexOf(s2, i + 1)) if (/["'“‘`:=/?]/.test(said2[i - 1] ?? "") && /^(["'”’`&#,;)]|$)/.test(said2.slice(i + n2))) return true;
+      return false;
+    })));
+  }
   async told() {
     await this.listen(true);
-    const docs = [...this.#docs.values()], heard = this.#page.heard?.(), beat = this.#beat, marks = this.marks;
+    const docs = [...this.#docs.values()], heard = this.#page.heard?.(), said2 = this.#said(), beat = this.#beat, marks = this.marks;
     const frames = docs.flatMap((d) => d.frames).map(([at, ms2]) => ({ at, ms: ms2 > 40 ? Math.max(16, ms2 - beat.away(at, at + ms2)) : ms2 }));
     const jumps = docs.filter((d) => d.jump).sort((a, b) => b.shift - a.shift);
     return {
-      errors: heard?.errors ?? docs.flatMap((d) => d.errors),
-      failed: heard?.failed ?? docs.flatMap((d) => d.failed),
+      errors: said2.errors,
+      errorWords: (text4) => (this.#may(text4) ? this.#hide(text4) : "An error came while a saved secret was typed. We don’t repeat its words.").slice(0, 480),
+      failed: said2.failed.map((f) => ({ url: f.url, why: f.why, shown: this.#may(f.url, f.asked) ? f.url : `${originOf(f.url)}/•••` })),
       still: sum(frames),
       stillFrom: (step2) => sum(frames.filter((f) => f.at + f.ms >= (marks[step2] ?? marks.at(-1) ?? 0))),
       shift: Math.round(docs.reduce((n2, d) => n2 + d.shift, 0) * 1e3) / 1e3,
@@ -25470,6 +25547,21 @@ var Ear = class {
       busy: (at) => beat.busy(at, at + 200),
       late: !heard && docs.some((d) => d.late)
     };
+  }
+};
+var plain2 = (text4) => {
+  let t2 = text4;
+  try {
+    t2 = decodeURIComponent(text4.replace(/\+/g, " "));
+  } catch {
+  }
+  return t2.toLowerCase().replace(/\s/g, "");
+};
+var originOf = (url2) => {
+  try {
+    return new URL(url2).origin;
+  } catch {
+    return "";
   }
 };
 function sum(frames) {
@@ -25610,12 +25702,20 @@ function page(first, touch, end, phone2) {
     const [width, height, dots] = await tab.evaluate("(e => [innerWidth, Math.max(e.scrollHeight, document.body?.scrollHeight ?? 0), devicePixelRatio])(document.documentElement)");
     return height * dots <= LONGEST2 ? {} : { scale: "css", ...height > LONGEST2 && { clip: { x: 0, y: 0, width, height: LONGEST2 } } };
   };
-  const begin3 = [], led = [], errors2 = [], failed = [], under = /* @__PURE__ */ new Map(), veil2 = new Veil(() => first.context().pages());
+  const begin3 = [], led = [], errors2 = [], failed = [], under = /* @__PURE__ */ new Map(), begun = /* @__PURE__ */ new WeakMap(), veil2 = new Veil(() => first.context().pages());
   const watch2 = (t2) => {
     t2.setDefaultTimeout(2e4);
     veil2.watch(t2);
     t2.on("pageerror", (e) => {
       if (errors2.length < 50) errors2.push(String(e?.message ?? e).slice(0, 480));
+    });
+    const askedAt = (r) => {
+      let one = r;
+      for (let was = one.redirectedFrom(); was; was = one.redirectedFrom()) one = was;
+      return begun.get(one);
+    };
+    t2.on("request", (r) => {
+      begun.set(r, Date.now());
     });
     t2.on("request", (r) => {
       if (!/eventsource|websocket|media/.test(r.resourceType())) under.set(r, Date.now());
@@ -25644,6 +25744,7 @@ function page(first, touch, end, phone2) {
       setTimeout(there, 1e3, r).unref();
     });
     t2.on("requestfailed", (r) => {
+      const asked3 = askedAt(r);
       under.delete(r);
       there(r);
       try {
@@ -25652,10 +25753,10 @@ function page(first, touch, end, phone2) {
       }
       const why = r.failure()?.errorText ?? "";
       if (/ERR_ABORTED|cancel|NS_BINDING_ABORTED|aborted/i.test(why)) return;
-      if (failed.length < 50) failed.push({ url: r.url(), why: /(^|_)csp$/i.test(why) ? "The page’s own Content-Security-Policy blocks it." : "It didn’t load." });
+      if (failed.length < 50) failed.push({ url: r.url(), why: /(^|_)csp$/i.test(why) ? "The page’s own Content-Security-Policy blocks it." : "It didn’t load.", asked: asked3 });
     });
     t2.on("response", (r) => {
-      if (r.status() >= 400 && failed.length < 50) failed.push({ url: r.url(), why: `It returned ${r.status()}.` });
+      if (r.status() >= 400 && failed.length < 50) failed.push({ url: r.url(), why: `It returned ${r.status()}.`, asked: askedAt(r.request()) });
     });
     t2.on("dialog", (d) => {
       void d.accept().catch(() => {
@@ -25775,6 +25876,7 @@ function page(first, touch, end, phone2) {
           const got = await unlessLeft(t2.evaluate(ask("typing", [])).catch(() => void 0));
           return got?.is ?? "";
         }, () => tab === t2 && !t2.isClosed() && !coming.has(t2.mainFrame()));
+        if (only2) only2.typed = (only2.typed ?? 0) + c.length;
         await t2.keyboard.press(c === "\n" ? "Enter" : c).catch(() => t2.keyboard.insertText(c));
       }
     },
@@ -25861,7 +25963,7 @@ var once = /* @__PURE__ */ new Set(["quiet", "loads", "smooth", "steady", "gone"
 var short2 = (url2) => {
   try {
     const u = new URL(url2);
-    return u.host + u.pathname;
+    return u.host + u.pathname.replace("/%E2%80%A2%E2%80%A2%E2%80%A2", "/•••");
   } catch {
     return url2.slice(0, 200);
   }
@@ -25886,12 +25988,14 @@ async function now(page2, c, told) {
       return { ok: is && has, got: `The URL is ${path}.` };
     }
     case "quiet": {
-      const { errors: errors2, late } = await told(), left2 = errors2.filter((e) => !(c.except ?? []).some((x) => e.includes(x)));
-      return left2.length ? { ok: false, got: `${left2.length === 1 ? "The page threw an error" : `The page threw ${left2.length} errors, the first one`}: ${quote(left2[0])}` } : { ok: true, got: late ? "It threw no error that we could see. Safari doesn’t report the very first moment of a page." : "It threw no error." };
+      const { errors: errors2, errorWords, late } = await told(), left2 = errors2.filter((e) => !(c.except ?? []).some((x) => e.includes(x)));
+      const n2 = new Set(left2.map(errorWords)).size;
+      return left2.length ? { ok: false, got: `${n2 === 1 ? "The page threw an error" : `The page threw ${n2} errors, the first one`}: ${quote(errorWords(left2[0]))}` } : { ok: true, got: late ? "It threw no error that we could see. Safari doesn’t report the very first moment of a page." : "It threw no error." };
     }
     case "loads": {
       const { failed } = await told(), left2 = failed.filter((f) => !(c.except ?? []).some((x) => f.url.includes(x) || f.why.includes(x)));
-      return left2.length ? { ok: false, got: `${short2(left2[0].url)}: ${left2[0].why[0].toLowerCase() + left2[0].why.slice(1)}${left2.length > 1 ? ` And ${left2.length - 1} more.` : ""}` } : { ok: true, got: "Everything loaded." };
+      const n2 = new Set(left2.map((f) => f.shown + f.why)).size;
+      return left2.length ? { ok: false, got: `${short2(left2[0].shown)}: ${left2[0].why[0].toLowerCase() + left2[0].why.slice(1)}${n2 > 1 ? ` And ${n2 - 1} more.` : ""}` } : { ok: true, got: "Everything loaded." };
     }
     case "smooth": {
       const t2 = await told(), f = c.from === void 0 ? t2.still : t2.stillFrom(c.from);
@@ -25997,7 +26101,10 @@ async function play(input2, tools) {
         tools.note(hide2(`Run ${n2} has no film: ${String(error62.message).slice(0, 200)}`));
         return void 0;
       });
-      if (data) run3.film = await put(tools, `run-${n2}.mp4`, data, "video/mp4");
+      if (data) {
+        run3.film = await put(tools, `run-${n2}.mp4`, data, "video/mp4");
+        if (reel.held) run3.held = true;
+      }
       for (const p of run3.pictures) if (p.of !== "step") await small2(films, tools, p.file);
     }
     return hide2({ device, engine: up2.browser.engine, os: up2.browser.os, runs });
@@ -26006,7 +26113,7 @@ async function play(input2, tools) {
     await Promise.all([films.close(), up2.close()]);
   }
   async function once3(n2) {
-    const page2 = await up2.browser.fresh(), ear = new Ear(page2, beat), reel = new Reel(), start2 = Date.now();
+    const page2 = await up2.browser.fresh(), ear = new Ear(page2, beat, hide2), reel = new Reel(), start2 = Date.now();
     const run3 = { n: n2, state: "passed", ms: 0, checks: [], errors: [], failed: [], pictures: [] };
     const turned = up2.door?.closed.length ?? 0, lost = up2.door?.broken.length ?? 0;
     let from = 0, by, stop = async () => {
@@ -26040,7 +26147,7 @@ async function play(input2, tools) {
         await ear.listen(true);
         marks[i] = Date.now();
         try {
-          await step(taps(page2, reel), s2, { url: url2, signal, keys: tools.keys, sites: tools.sites?.keys, patience: run3.state === "failed" ? 1500 : void 0 });
+          await step(taps(page2, reel, ear), s2, { url: url2, signal, keys: tools.keys, sites: tools.sites?.keys, patience: run3.state === "failed" ? 1500 : void 0 });
         } catch (error62) {
           await refused(up2, turned, page2);
           if (!(error62 instanceof Stuck)) throw error62;
@@ -26096,8 +26203,8 @@ async function play(input2, tools) {
       if (opened) {
         await picture(page2, run3, reel, `run-${n2}-end`, Math.max(-1, Math.min(marks.length, steps.length) - 1), "end");
         const t2 = await told();
-        run3.errors = t2.errors.slice(0, 20).map((e) => e.slice(0, 500));
-        run3.failed = t2.failed.slice(0, 20).map((f) => ({ url: clearAddress(f.url), why: f.why.slice(0, 200) }));
+        run3.errors = [...new Set(t2.errors.map(t2.errorWords))].slice(0, 20);
+        run3.failed = t2.failed.filter((f, i, list) => list.findIndex((x) => x.shown === f.shown && x.why === f.why) === i).slice(0, 20).map((f) => ({ url: f.shown.endsWith("/•••") ? f.shown : clearAddress(f.shown), why: f.why.slice(0, 200) }));
         if (t2.still.count) run3.frames = { count: t2.still.count, worst: t2.still.worst, p95: t2.still.p95 };
         if (checks.some((c) => c.check === "steady")) run3.shift = t2.shift;
       }
@@ -26145,16 +26252,24 @@ async function refused(up2, since, page2) {
   if (no2) throw new Refused(no2.why);
 }
 var reason = (up2, since, host) => up2.door?.broken.slice(since).findLast((b) => b.host === host.replace(/^\[|\]$/g, ""))?.why ?? "";
-var explain = (up2, failed) => failed.map((f) => ({ url: f.url, why: up2.door?.closed.find((c) => c.host === hostOf2(f.url))?.why ?? f.why }));
-function taps(page2, reel) {
+var explain = (up2, failed) => failed.map((f) => ({ ...f, why: up2.door?.closed.find((c) => c.host === hostOf2(f.url))?.why ?? f.why }));
+function taps(page2, reel, ear) {
   const mark = async (x, y) => {
     const w = await page2.ask("where");
     reel.taps.push({ at: Date.now(), x: x / w.w, y: y / w.h });
   };
+  const still = async () => {
+    await page2.ask("pause", true);
+    try {
+      return (await page2.picture({ small: true })).data;
+    } finally {
+      await page2.ask("pause", false);
+    }
+  };
   return { ...page2, click: async (x, y, how2) => {
     await mark(x, y);
     await page2.click(x, y, how2);
-  } };
+  }, unheard: (work, secret2) => reel.without(() => ear.without(work, secret2), still) };
 }
 
 // packages/runner/src/checkup/checkup.ts
@@ -27222,7 +27337,7 @@ async function visitor(tab, f, loads, input2, asked3 = /* @__PURE__ */ new Set()
         }
       }));
       const [first, ...rest2] = dead;
-      if (first) out.push({ kind: "dead", about: clearAddress(first.to).split("?")[0], n: first.link.n, got: { name: first.link.text.slice(0, 60), to: clearAddress(first.to).split("?")[0].slice(0, 200), status: first.status, more: rest2.length, all: rest2.slice(0, 10).map((d) => `"${plain3(d.link.text).slice(0, 40)}" to ${clearAddress(d.to).split("?")[0].slice(0, 120)} (${d.status})`).join(", ").slice(0, 600) } });
+      if (first) out.push({ kind: "dead", about: clearAddress(first.to).split("?")[0], n: first.link.n, got: { name: first.link.text.slice(0, 60), to: clearAddress(first.to).split("?")[0].slice(0, 200), status: first.status, more: rest2.length, all: rest2.slice(0, 10).map((d) => `"${plain4(d.link.text).slice(0, 40)}" to ${clearAddress(d.to).split("?")[0].slice(0, 120)} (${d.status})`).join(", ").slice(0, 600) } });
     }
   ];
   await Promise.allSettled(jobs.map((job2) => job2()));
@@ -27276,7 +27391,7 @@ async function checkup(input2, tools, { on = viewNames, weigh = true } = {}) {
   const tell2 = () => tools.tell?.(result()).catch(() => {
   });
   const seenOn = /* @__PURE__ */ new Map(), again = /* @__PURE__ */ new Set();
-  const plain5 = /* @__PURE__ */ new Set(), onlyOurs = (f) => f.kind === "crash" && f.on.every((v) => plain5.has(v)) && [...looked.values()].some((l) => l.opened && !f.on.includes(l.view));
+  const plain6 = /* @__PURE__ */ new Set(), onlyOurs = (f) => f.kind === "crash" && f.on.every((v) => plain6.has(v)) && [...looked.values()].some((l) => l.opened && !f.on.includes(l.view));
   const sure = (f) => !onlyOurs(f) && (again.has(f) || !mayBeUs(f) && (!unsure.has(f.kind) || new Set(f.on.map((v) => views[v].device.engine)).size > 1 || on.every((v) => views[v].device.engine === views[f.on[0]].device.engine)));
   const add2 = (view, raw2, page3) => {
     const id = sameFault(raw2, page3), was = found.get(id) ?? (/^(key|testkey|localhost|cut)$/.test(raw2.kind) ? void 0 : [...found.values()].find((f) => f.kind === raw2.kind && f.page === page3)), { n: _, ...rest2 } = raw2;
@@ -27473,7 +27588,7 @@ async function checkup(input2, tools, { on = viewNames, weigh = true } = {}) {
         return true;
       }
       if (f.broke && !await tab.evaluate("!!document.createElement('canvas').getContext('webgl')").catch(() => true)) {
-        plain5.add(view);
+        plain6.add(view);
         if (heard.threw.some((t2) => /webgl|gpu|gl context/i.test(t2.says))) return true;
       }
       if (f.broke) {
@@ -28335,7 +28450,7 @@ async function lay2(folder, files) {
   }
 }
 async function bring(folder, keep, tools, hide2) {
-  const names3 = /* @__PURE__ */ new Set(), root2 = await realpath2(folder), plain5 = (s2) => s2.replace(/[^\w.-]+/g, "-"), secrets = [...Object.values(tools.keys), ...Object.values(tools.headers)].filter((s2) => s2.length > 2);
+  const names3 = /* @__PURE__ */ new Set(), root2 = await realpath2(folder), plain6 = (s2) => s2.replace(/[^\w.-]+/g, "-"), secrets = [...Object.values(tools.keys), ...Object.values(tools.headers)].filter((s2) => s2.length > 2);
   let bytes = 0;
   for (const pattern of keep) {
     if (isAbsolute(pattern) || pattern.split(/[\\/]/).includes("..")) throw new Refused(`${pattern} is outside the job’s folder.`);
@@ -28347,7 +28462,7 @@ async function bring(folder, keep, tools, hide2) {
       if (!s2.isFile()) continue;
       bytes += s2.size;
       if (bytes > 200 * 1024 * 1024 || names3.size >= 200) throw new Refused("The files to keep add up to more than 200 MB or 200 files. Keep fewer.");
-      let name = plain5(secrets.reduce((p, s3) => p.replaceAll(plain5(s3), "hidden"), plain5(hide2(path)))).replace(/^[^a-zA-Z0-9]+/, "").slice(-110) || "file";
+      let name = plain6(secrets.reduce((p, s3) => p.replaceAll(plain6(s3), "hidden"), plain6(hide2(path)))).replace(/^[^a-zA-Z0-9]+/, "").slice(-110) || "file";
       for (let i = 2; names3.has(name.toLowerCase()); i++) name = `${i}-${name}`.slice(0, 119);
       names3.add(name.toLowerCase());
       const to = join9(tools.folder, name);
@@ -28575,7 +28690,7 @@ async function look2(input2, tools) {
             one.picture = await put(tools, `page-${u + 1}-${d + 1}.${type}`, data, type === "png" ? "image/png" : "image/jpeg");
             await small2(films, tools, one.picture);
             const t2 = await ear.told();
-            one.errors = t2.errors.slice(0, 20).map((e) => e.slice(0, 500));
+            one.errors = t2.errors.slice(0, 20).map(t2.errorWords);
             one.failed = explain(up2, t2.failed).slice(0, 20).map((f) => ({ url: clearAddress(f.url), why: f.why.slice(0, 200) }));
           } catch (error62) {
             signal.throwIfAborted();

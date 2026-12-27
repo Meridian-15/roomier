@@ -12903,7 +12903,8 @@ var init_results = __esm({
       frames: external_exports.object({ count: external_exports.number().int(), worst: external_exports.number(), p95: external_exports.number() }).strict().optional(),
       shift: external_exports.number().optional(),
       pictures: external_exports.array(external_exports.object({ file: FileName, step: external_exports.number().int().min(-1), of: external_exports.enum(["step", "fault", "end"]) }).strict()).max(210),
-      film: FileName.optional()
+      film: FileName.optional(),
+      held: external_exports.boolean().optional().describe("The film stands still while a secret is typed.")
     }).strict();
     PlayInput = external_exports.object({
       url: external_exports.string().url().max(2e3),
@@ -16920,7 +16921,7 @@ var init_kit2 = __esm({
     init_args();
     init_door();
     init_home();
-    version3 = false ? "0.0.0" : "1.0.7";
+    version3 = false ? "0.0.0" : "1.0.8";
     run2 = `npx -y ${brand.cli}`;
     way2 = (args) => ({ site: args.one("site"), key: args.one("key"), source: args.one("source"), quiet: args.has("quiet") });
     hasKey = (args) => !!(args.one("key") || process.env[`${brand.short.toUpperCase()}_KEY`] || load().keys[site(args.one("site"))]);
