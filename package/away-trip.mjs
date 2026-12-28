@@ -7,7 +7,7 @@ var __export = (target, all) => {
 // packages/cli/src/away/trip.ts
 import { spawn as spawn4 } from "node:child_process";
 import { randomUUID } from "node:crypto";
-import { existsSync as existsSync8, fstatSync as fstatSync2, mkdirSync as mkdirSync7, mkdtempSync as mkdtempSync2, readFileSync as readFileSync13, rmSync as rmSync8, writeFileSync as writeFileSync7 } from "node:fs";
+import { existsSync as existsSync9, fstatSync as fstatSync2, mkdirSync as mkdirSync7, mkdtempSync as mkdtempSync2, readFileSync as readFileSync13, rmSync as rmSync8, writeFileSync as writeFileSync7 } from "node:fs";
 import { tmpdir as tmpdir3 } from "node:os";
 import { join as join14, relative as relative10, resolve as resolve8 } from "node:path";
 import { setTimeout as wait2 } from "node:timers/promises";
@@ -19818,7 +19818,7 @@ var fontHosts = ["fonts.googleapis.com", "fonts.gstatic.com", "fonts.bunny.net"]
 var env = globalThis.process?.env;
 var asked2 = env?.SECRET_SITES;
 var secretSitesOpen = asked2 !== "0";
-var secretCodeOpen = env?.SECRET_CODE === "1";
+var secretCodeOpen = env?.SECRET_CODE !== "0";
 var SecretSites = external_exports.array(external_exports.string().max(300)).max(20);
 
 // packages/contract/src/foreign.ts
@@ -20789,8 +20789,8 @@ function mustTake(machines, name, commands2, site2, coming = []) {
   may([m], all, site2);
   if (!maySend(m, commands2)) throw new Problem("not_allowed", `“${m.name}” doesn’t take commands from agents.`, `A person can allow it: ${site2}/app/machines`);
   if (m.can && !m.can.takes) {
-    const has3 = m.can.projects, there = has3.length ? `se a project that’s on it: "project", without a folder. Its owner allowed: ${has3.join(", ")}.` : "";
-    throw new Problem("not_allowed", `“${m.name}” doesn’t take folders you send.`, m.rental ? there ? `U${there}` : inCloud : `${toTake} ${there ? `Or u${there}` : inCloud}`);
+    const has3 = m.can.projects, there2 = has3.length ? `se a project that’s on it: "project", without a folder. Its owner allowed: ${has3.join(", ")}.` : "";
+    throw new Problem("not_allowed", `“${m.name}” doesn’t take folders you send.`, m.rental ? there2 ? `U${there2}` : inCloud : `${toTake} ${there2 ? `Or u${there2}` : inCloud}`);
   }
   if (m.state === "asleep") throw asleep([m]);
   return m;
@@ -21253,7 +21253,7 @@ var onBoard = "Node.js, npm, Python 3, pip, make and Git";
 var locks = ["pnpm-lock.yaml", "yarn.lock", "bun.lock", "bun.lockb", "package-lock.json", "npm-shrinkwrap.json", "uv.lock", "poetry.lock", "Pipfile.lock", "requirements.txt"];
 var isTop = (read4) => locks.some((name) => read4(name) !== void 0);
 function node2(read4, run) {
-  const text4 = read4("package.json"), named4 = /"packageManager"\s*:\s*"(\w+)@(\d[\w.-]*)/.exec(text4 ?? ""), word = /^\w+/.exec(run)?.[0];
+  const text4 = read4("package.json"), named5 = /"packageManager"\s*:\s*"(\w+)@(\d[\w.-]*)/.exec(text4 ?? ""), word = /^\w+/.exec(run)?.[0];
   const ways2 = {
     npm() {
       const because = locks.slice(4, 6).find((name) => read4(name) !== void 0);
@@ -21261,19 +21261,19 @@ function node2(read4, run) {
     },
     pnpm() {
       const lock = read4("pnpm-lock.yaml"), wrote = Number(/^lockfileVersion:\s*['"]?(\d+)/m.exec(lock ?? "")?.[1] ?? 9);
-      return lock === void 0 ? void 0 : { line: `npm i -g pnpm@${named4?.[1] === "pnpm" ? named4[2] : wrote >= 9 ? 10 : wrote >= 6 ? 8 : 7} && pnpm install --frozen-lockfile`, because: "pnpm-lock.yaml" };
+      return lock === void 0 ? void 0 : { line: `npm i -g pnpm@${named5?.[1] === "pnpm" ? named5[2] : wrote >= 9 ? 10 : wrote >= 6 ? 8 : 7} && pnpm install --frozen-lockfile`, because: "pnpm-lock.yaml" };
     },
     yarn() {
-      const lock = read4("yarn.lock"), wrote = Number(/^__metadata:\s+version:\s*(\d+)/m.exec(lock ?? "")?.[1] ?? 0), own4 = named4?.[1] === "yarn" ? named4[2] : /^yarnPath:.*yarn-(\d[\w.-]*?)\.c?js/m.exec(read4(".yarnrc.yml") ?? "")?.[1];
+      const lock = read4("yarn.lock"), wrote = Number(/^__metadata:\s+version:\s*(\d+)/m.exec(lock ?? "")?.[1] ?? 0), own4 = named5?.[1] === "yarn" ? named5[2] : /^yarnPath:.*yarn-(\d[\w.-]*?)\.c?js/m.exec(read4(".yarnrc.yml") ?? "")?.[1];
       if (lock === void 0) return void 0;
       return { line: wrote ? `npm i -g @yarnpkg/cli-dist@${own4 ?? (wrote >= 8 ? 4 : 3)} && yarn install --immutable` : `npm i -g yarn@1 && yarn install --frozen-lockfile`, because: "yarn.lock" };
     },
     bun() {
       const because = locks.slice(2, 4).find((name) => read4(name) !== void 0);
-      return because ? { line: `npm i -g bun${named4?.[1] === "bun" ? `@${named4[2]}` : ""} && bun install --frozen-lockfile`, because } : void 0;
+      return because ? { line: `npm i -g bun${named5?.[1] === "bun" ? `@${named5[2]}` : ""} && bun install --frozen-lockfile`, because } : void 0;
     }
   };
-  for (const name of [named4?.[1], word, "pnpm", "yarn", "bun", "npm"]) {
+  for (const name of [named5?.[1], word, "pnpm", "yarn", "bun", "npm"]) {
     const got = name && Object.hasOwn(ways2, name) ? ways2[name]() : void 0;
     if (got) return got;
   }
@@ -21373,7 +21373,7 @@ function step(g, tool2, args = {}) {
   if (g.as === "tool") return Object.keys(args).length ? `${tool2} ${JSON.stringify(args)}` : tool2;
   const { bug: bug2, url: url3, id, proof, mac: mac3, run, urls, ...rest } = args;
   const pos = [bug2, url3, id, proof, mac3, ...Array.isArray(urls) ? urls : [], ...run !== void 0 ? [JSON.stringify(run)] : []].filter((x) => x !== void 0).map((x) => " " + x).join("");
-  const flags = Object.entries(rest).map(([k, v]) => ` --${k} ${typeof v === "object" ? `'${JSON.stringify(v)}'` : v}`).join("");
+  const flags = Object.entries(rest).map(([k, v]) => v === true ? ` --${k}` : ` --${k} ${typeof v === "object" ? `'${JSON.stringify(v)}'` : v}`).join("");
   return `npx -y ${brand.cli} ${tool2 === "list_bugs" && bug2 ? "case" : commands[tool2]}${pos}${flags}`;
 }
 var person = (status) => status?.trial ? `This ran on a free ${brand.name} trial, with no account. A person can keep it for free here: ${status.trial.claim} Otherwise it’s all deleted on ${day(status.trial.until)}.` : "";
@@ -21489,7 +21489,8 @@ function picked(g, i, now) {
   return { offer, every };
 }
 var itsPrice = (offer, every, goesOn, sudo) => `${called(offer)}, ${dollars(offer[every])} a ${every}${goesOn ? ", renews until a person cancels" : ", ends on its own"}.${itsRights(offer, sudo)}`;
-var itsRights = ({ access, sudo: other }, sudo) => !other ? "" : sudo ? ` ${other.access}: ${other.holds}` : ` ${access}. If the user needs sudo, order it with "sudo": true instead, for the same price.`;
+var itsRights = ({ access, sudo: other }, sudo) => !other ? "" : sudo ? ` ${other.access}: ${other.holds}` : ` ${access}.`;
+var withSudo = (g, { model, sudo: other }, every, sudo) => other && !sudo ? `If the user needs sudo, order this instead, for the same price: ${step(g, "rent_mac", { mac: model, for: every, sudo: true })}` : "";
 var itsName = external_exports.string().trim().min(1).max(60).optional().describe("What the user will call it. Ordering the same again returns the same link until it’s paid. For a second Mac, pass another name.");
 var sees = "list_macs shows which ones there are, for how long and for how much.";
 var orders = 'This call charges nothing: it returns a link, and only a person can add a card there. The Mac then joins this workspace as a machine. Example: {"mac": "small", "for": "day"}.';
@@ -21528,6 +21529,7 @@ var macs2 = [
         const key3 = `Your work and the Mac will then share one workspace, and your key keeps working there. To see where the order stands: ${step(g, seeMacs(g))}`;
         return { text: list([
           `${its(macGoesOn(every))} ${whenPaid(offer)}`,
+          withSudo(g, offer, every, i.sudo),
           nothingYet + " Next: give this link to the user and nobody else, because anyone who opens it can take over this trial. There they enter a code we email them, say what the Mac is for, and add a card.",
           to.orderPage,
           key3
@@ -21537,6 +21539,7 @@ var macs2 = [
       return { text: list([
         has3.length ? `This would be one more Mac. Already ordered: ${has3.map((o) => `${o.name}. ${o.next}`).join(" ")} Pass on the link below only if the user wants another one.` : "",
         `${its(r.goesOn)} ${whenPaid({ ...r, comes: r.by })}`,
+        withSudo(g, offer, every, i.sudo),
         "Nothing is charged yet, and no Mac is reserved until a card is added. Next: give the user this link:",
         r.pay ?? "",
         `There they agree to this: “${macPurpose}”`,
@@ -21572,6 +21575,7 @@ var openTools = [tool({
       "Nothing is ordered yet. A person has to open this link and pay there, so give it to the user:",
       orderPage,
       `${itsPrice(offer, every, macGoesOn(every), i.sudo)} ${whenPaid(offer)}`,
+      withSudo(g, offer, every, i.sudo),
       `There they agree to this: “${macPurpose}”`,
       `Once it’s paid, connect this server and have the user sign in with the same email address, then run_command runs on the Mac: ${brand.site}/mcp/mac`
     ]), code: 0, data: { state: "needs_person", model: offer.model, every, orderPage }, pictures: [] };
@@ -21585,7 +21589,7 @@ var macList = (g, { macs: macs3, open: open3, says }) => !macs3.length ? says ??
   ...macs3.map((m) => `${m.model}: ${called(m)}, ${m.holds ?? macSize(m)}. ${m.access ? `${m.access}. ` : ""}${(m.open ?? open3).map((t2) => `${dollars(m[t2])} a ${t2}`).join(", ")}. ${whenPaid(m)}`),
   `You can rent ${macSpans(open3)} right now. Apple’s rules: one customer per Mac, for at least ${macRules.leastHours} hours, and only to develop software. If you paid and the Mac isn’t yours in time, you get your money back automatically. ${taxWords}`,
   // What the service says is true today, also for a command that has been out for a year.
-  ...macs3.flatMap((m) => m.sudo ? [`Need sudo? The same Mac for the same price with "sudo": true: ${m.sudo.access}, ${m.sudo.holds}`] : []),
+  ...macs3.flatMap((m) => m.sudo ? [`Need sudo? The same Mac for the same price: ${m.sudo.access}, ${m.sudo.holds} To order that: ${step(g, "rent_mac", { mac: m.model, for: (m.open ?? open3)[0], sudo: true })}`] : []),
   ...[...new Set(macs3.map((m) => m.limits ?? macBefore))].filter(Boolean),
   ...macs3.flatMap((m) => m.leave ? [`${macs3.length > 1 ? `${m.model}: ` : ""}${m.leave}`] : []),
   `To order${macGoesOn(open3[0]) ? " a month, which renews until a person cancels" : ""}: ${step(g, "rent_mac", { mac: "small", for: open3[0] })}`
@@ -21697,7 +21701,7 @@ var compute = [
     },
     async run({ send: send2, ...i }, g) {
       try {
-        const there = i.folder !== void 0 && /^fld_[0-9a-z]{16}$/.test(i.folder), own4 = i.machine ?? i.project, mayTake = computeOpen && i.machine !== void 0 && i.project === void 0, goes = i.folder !== void 0 ? !there : send2 !== false && !((mayTake ? void 0 : own4) ?? i.repo ?? i.files);
+        const there2 = i.folder !== void 0 && /^fld_[0-9a-z]{16}$/.test(i.folder), own4 = i.machine ?? i.project, mayTake = computeOpen && i.machine !== void 0 && i.project === void 0, goes = i.folder !== void 0 ? !there2 : send2 !== false && !((mayTake ? void 0 : own4) ?? i.repo ?? i.files);
         if (i.folder && (own4 && !mayTake || i.repo)) throw new Problem("wrong_input", own4 && !mayTake ? "Your own machine already has the project, so no folder is sent to it." : "Pass a repository or a folder, not both.", "Leave out the folder.");
         if (goes && !g.folder) throw new Problem("wrong_input", `This server can’t see the folders on your computer, so “${cut(i.run, 200)}” would have no files to work with.`, `In a shell, in the project folder, run: npx -y ${brand.cli} run ${mayTake ? `--machine ${JSON.stringify(i.machine)} -- ${i.run}` : JSON.stringify(i.run)}. Or ${mayTake ? 'name a project that’s already on that machine: "project"' : 'pass a public "repo"'}. If the command needs no files: "send": false.`);
         let lies3;
@@ -22138,7 +22142,7 @@ var NewReceipt = external_exports.object({
 
 // packages/cli/src/along.ts
 import { execFileSync as execFileSync3 } from "node:child_process";
-import { existsSync as existsSync3, readFileSync as readFileSync5, realpathSync, statSync as statSync4 } from "node:fs";
+import { existsSync as existsSync4, readFileSync as readFileSync5, realpathSync, statSync as statSync4 } from "node:fs";
 import { homedir as homedir2, tmpdir } from "node:os";
 import { dirname as dirname3, join as join5, relative as relative2, resolve as resolve2, sep } from "node:path";
 
@@ -22316,11 +22320,11 @@ function keeps(root, list2) {
   if (!list2.includes(keepFile) || !lstatSync(at3, { throwIfNoEntry: false })?.isFile()) return [];
   return [...new Set(readFileSync(at3, "utf8").replace(/^\uFEFF/, "").split(/\r?\n/).map((l) => l.trim().replace(/^\.\//, "")).filter((l) => l && !l.startsWith("#")))];
 }
-async function pack2(folder2, there = windows, has3, also3 = [], looks2, shades, secret2, part) {
+async function pack2(folder2, there2 = windows, has3, also3 = [], looks2, shades, secret2, part) {
   const root = resolve(folder2);
   const list2 = execFileSync("git", [...quietly, "ls-files", "-co", "--exclude-standard", "-z"], { cwd: root, encoding: "utf8", maxBuffer: 64e6, stdio: ["ignore", "pipe", "pipe"] }).split("\0").filter(Boolean).concat(also3.filter((path) => !isAbsolute(path) && !path.split("/").includes(".."))).filter((path) => !looks2 || !isCache(path) && !(shades && isOutput(path)));
   const left = [], keyed = [], own4 = [], zip2 = createGzip({ level: part ? 1 : 6 }), parts3 = [];
-  const kept = there ? asGitKeeps(root) : void 0, wanted = keeps(root, list2), named4 = { went: [], may: [], held: [], lost: wanted.filter((path) => !list2.includes(path)) };
+  const kept = there2 ? asGitKeeps(root) : void 0, wanted = keeps(root, list2), named5 = { went: [], may: [], held: [], lost: wanted.filter((path) => !list2.includes(path)) };
   let files2 = 0, size3 = 0;
   const state = /* @__PURE__ */ new Map(), known3 = [...has3?.values() ?? []], held = /* @__PURE__ */ new Map();
   let holds = 0, more = false;
@@ -22384,10 +22388,10 @@ async function pack2(folder2, there = windows, has3, also3 = [], looks2, shades,
     }
     const git3 = kept?.(path);
     if (s2.isSymbolicLink() || git3?.link && s2.isFile() && s2.size < 4096) {
-      const to = (s2.isSymbolicLink() ? readlinkSync(at3) : readFileSync(at3, "utf8")).replaceAll("\\", there ? "/" : "\\"), goes = relative(root, resolve(dirname(at3), to));
+      const to = (s2.isSymbolicLink() ? readlinkSync(at3) : readFileSync(at3, "utf8")).replaceAll("\\", there2 ? "/" : "\\"), goes = relative(root, resolve(dirname(at3), to));
       if (isAbsolute(to) || goes.startsWith("..")) {
         left.push(path);
-        if (wanted.includes(path)) named4.held.push(path);
+        if (wanted.includes(path)) named5.held.push(path);
         if (looks2) await standsIn(path);
         continue;
       }
@@ -22407,13 +22411,13 @@ async function pack2(folder2, there = windows, has3, also3 = [], looks2, shades,
     const by = looked.some((k) => k.get(path) === is) ? void 0 : stays(path, read4), hers = by === "named" && !wanted.includes(path) ? void 0 : secret2?.(path, read4) || void 0;
     if (by || hers) {
       const may2 = !hers && mayGo(path, read4), asked3 = wanted.includes(path);
-      if (may2 && asked3) named4.went.push(path);
+      if (may2 && asked3) named5.went.push(path);
       else {
         left.push(path);
         if (by === "key") keyed.push(path);
         else if (!by) own4.push({ path, why: hers });
-        if (may2) named4.may.push(path);
-        if (asked3) named4.held.push(path);
+        if (may2) named5.may.push(path);
+        if (asked3) named5.held.push(path);
         if (looks2) {
           looks2.set(path, { looks: outside, is: isHeld });
           await standsIn(path);
@@ -22426,7 +22430,7 @@ async function pack2(folder2, there = windows, has3, also3 = [], looks2, shades,
     files2++;
     if (holds > 64e6 && known3.length && !part) {
       zip2.destroy();
-      return pack2(folder2, there, /* @__PURE__ */ new Map(), also3, looks2, shades, secret2, part);
+      return pack2(folder2, there2, /* @__PURE__ */ new Map(), also3, looks2, shades, secret2, part);
     }
     if (size3 > MOST3 && !part) {
       zip2.destroy();
@@ -22449,7 +22453,7 @@ async function pack2(folder2, there = windows, has3, also3 = [], looks2, shades,
     const first = JSON.stringify({ state: name, from, gone: best.gone, ...keep && { keep } });
     if (first.length > 9e5 || !part && best.now.length * 2 > files2 && files2 > 20) {
       zip2.destroy();
-      return pack2(folder2, there, /* @__PURE__ */ new Map(), also3, looks2, shades, secret2, part);
+      return pack2(folder2, there2, /* @__PURE__ */ new Map(), also3, looks2, shades, secret2, part);
     }
     await put2(heads({ state: name, from, gone: best.gone, ...keep && { keep } }));
     for (const [, h] of best.now) {
@@ -22464,7 +22468,7 @@ async function pack2(folder2, there = windows, has3, also3 = [], looks2, shades,
   await put2(Buffer.alloc(1024));
   zip2.end();
   await done;
-  return { data: new Uint8Array(Buffer.concat(parts3)), files: files2, left, keyed, own: own4, named: named4, state, name, now, ...from && { from }, sent, stays: !!has3 && keep, ...more && { more } };
+  return { data: new Uint8Array(Buffer.concat(parts3)), files: files2, left, keyed, own: own4, named: named5, state, name, now, ...from && { from }, sent, stays: !!has3 && keep, ...more && { more } };
 }
 var lookOf = (s2) => `${s2.ino} ${s2.size} ${s2.mtimeMs} ${s2.ctimeMs} ${s2.mode}`;
 var tooBig = (path) => new Problem("too_big", `This folder is over ${MOST3 / 1e6} MB compressed, which is too much to send. It stopped at ${path}.`, "Add what the command doesn’t need to .gitignore, or pass a smaller folder.");
@@ -22594,12 +22598,35 @@ var spelled = (v, as) => {
 };
 var pairs = (text4) => [...text4.matchAll(/^\s*(?:export\s+)?([A-Za-z_][\w.]*)\s*[=:]\s*(.*?)\s*$/gm)].map((m) => [m[1], /^(["'`])(.*)\1/.exec(m[2])?.[2] ?? m[2].replace(/\s+#.*$/, "")]);
 
+// packages/cli/src/able.ts
+import { spawnSync } from "node:child_process";
+import { existsSync as existsSync2 } from "node:fs";
+import { platform as platform2 } from "node:os";
+var named3 = { git: "Git", ssh: "OpenSSH" };
+var there = (what) => spawnSync(what, [what === "git" ? "--version" : "-V"], { stdio: "ignore" }).error?.code !== "ENOENT";
+function putsOn(what, { system: system2 = platform2(), has: has3 = existsSync2, root = process.getuid?.() === 0 } = {}) {
+  if (system2 === "win32") return [what.includes("git") && "winget install --id Git.Git -e", what.includes("ssh") && "Add-WindowsCapability -Online -Name OpenSSH.Client~~~~0.0.1.0 (in PowerShell, as an administrator)"].filter(Boolean).join(", and ");
+  if (system2 === "darwin") return "xcode-select --install";
+  const by = root ? "" : "sudo ", all = (ssh) => what.map((w) => w === "ssh" ? ssh : w).join(" ");
+  if (has3("/usr/bin/apt-get")) return `${by}apt-get update && ${by}apt-get install -y ${all("openssh-client")}`;
+  if (has3("/sbin/apk")) return `${by}apk add ${all("openssh-client")}`;
+  if (has3("/usr/bin/dnf")) return `${by}dnf install -y ${all("openssh-clients")}`;
+}
+function lacking(what) {
+  const names5 = what.map((w) => named3[w]).join(" and "), line3 = putsOn(what);
+  return new Problem("wrong_input", `This computer has no ${what.map((w) => w === "ssh" ? "SSH" : named3[w]).join(" and no ")}, and ${what.includes("git") ? "that’s how your project gets to the Mac" : "that’s how it reaches the Mac"}.`, line3 ? `Install ${names5}, then run the same command again: ${line3}` : `Install ${names5}, then run the same command again`);
+}
+function able(what = ["git", "ssh"]) {
+  const no = what.filter((w) => !there(w));
+  if (no.length) throw lacking(no);
+}
+
 // packages/cli/src/remembers.ts
 import { mkdirSync as mkdirSync2, readdirSync as readdirSync2, readFileSync as readFileSync4, renameSync as renameSync2, rmSync as rmSync2, statSync as statSync3, utimesSync, writeFileSync as writeFileSync2 } from "node:fs";
 import { join as join4 } from "node:path";
 
 // packages/cli/src/home.ts
-import { chmodSync, existsSync as existsSync2, mkdirSync, readFileSync as readFileSync3, renameSync, rmSync, writeFileSync } from "node:fs";
+import { chmodSync, existsSync as existsSync3, mkdirSync, readFileSync as readFileSync3, renameSync, rmSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join as join3 } from "node:path";
 var folder = () => process.env[`${brand.short.toUpperCase()}_HOME`] || join3(homedir(), brand.folder);
@@ -22656,12 +22683,13 @@ var reads2 = (folder2) => (name) => {
 var shared = ["Desktop", "Documents", "Downloads", "Library", "Movies", "Music", "Pictures", "Videos", "Public", "Dropbox", "OneDrive", "OneDrive/Desktop", "OneDrive/Documents"];
 var ofAll = ["/tmp", "/var", "/etc", "/usr", "/opt", "/Applications", "/Library"];
 function place(folder2, as) {
-  const asked3 = resolve2((folder2 ?? ".").replace(/^~(?=\/|$)/, homedir2())), without = as === "tool" ? '"send": false' : "--no-folder", name = as === "tool" ? '"folder": "/whole/path/of/the/project"' : "--folder ~/code/shop";
-  if (!existsSync3(asked3) || !statSync4(asked3).isDirectory()) throw new Problem("wrong_input", `There’s no folder ${asked3}.`);
-  const real = realpathSync.native(asked3), home3 = existsSync3(homedir2()) ? realpathSync.native(homedir2()) : resolve2(homedir2()), many2 = new Set([...shared.map((f) => join5(home3, f)), ...ofAll, tmpdir()].flatMap((f) => existsSync3(f) ? [realpathSync.native(f)] : []));
+  if (as === "mac") able();
+  const asked3 = resolve2((folder2 ?? ".").replace(/^~(?=\/|$)/, homedir2())), without = as === "tool" ? '"send": false' : "--no-folder", name = as === "tool" ? '"folder": "/whole/path/of/the/project"' : as === "mac" ? "put it behind the command, like ~/code/shop" : "--folder ~/code/shop", none2 = as === "mac" ? "" : `. If the command needs no files: ${without}`;
+  if (!existsSync4(asked3) || !statSync4(asked3).isDirectory()) throw new Problem("wrong_input", `There’s no folder ${asked3}.`);
+  const real = realpathSync.native(asked3), home3 = existsSync4(homedir2()) ? realpathSync.native(homedir2()) : resolve2(homedir2()), many2 = new Set([...shared.map((f) => join5(home3, f)), ...ofAll, tmpdir()].flatMap((f) => existsSync4(f) ? [realpathSync.native(f)] : []));
   const wide = (path) => path === home3 || path === dirname3(path) || home3.startsWith(path + sep) || many2.has(path);
-  if (wide(real)) throw new Problem("wrong_input", many2.has(real) ? `${asked3} holds more than one project, so nothing was sent.` : `${asked3} is ${real === home3 ? "your home folder" : "too broad"}. All your files are in it, so nothing was sent.`, `${as === "tool" ? "Pass the project folder" : "Run it in your project folder, or name that folder"}: ${name}. If the command needs no files: ${without}`);
-  const known3 = "so there’s no way to tell which files may leave this computer", make = `${folder2 || as === "tool" ? "Pass the project folder" : "Run it in your project folder"}, or put this one in Git: git init, with a .gitignore for what should stay here. If the command needs no files: ${without}`;
+  if (wide(real)) throw new Problem("wrong_input", many2.has(real) ? `${asked3} holds more than one project, so nothing was sent.` : `${asked3} is ${real === home3 ? "your home folder" : "too broad"}. All your files are in it, so nothing was sent.`, `${as === "tool" ? "Pass the project folder" : "Run it in your project folder, or name that folder"}: ${name}${none2}`);
+  const known3 = "so there’s no way to tell which files may leave this computer", make = `${folder2 || as === "tool" ? "Pass the project folder" : "Run it in your project folder"}, or put this one in Git: git init, with a .gitignore for what should stay here${as === "mac" ? ', then git add -A and git commit -m "First commit"' : ""}${none2}`;
   let top;
   try {
     top = realpathSync.native(execFileSync3("git", [...quietly, "rev-parse", "--show-toplevel"], { cwd: real, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }).trim());
@@ -22738,7 +22766,7 @@ var SAYS = `Heavy tests, checks and builds typed here may run on a Mac the owner
 
 // packages/cli/src/away/project.ts
 import { execFileSync as execFileSync4 } from "node:child_process";
-import { existsSync as existsSync4, lstatSync as lstatSync2, readdirSync as readdirSync3, readFileSync as readFileSync6, readlinkSync as readlinkSync2 } from "node:fs";
+import { existsSync as existsSync5, lstatSync as lstatSync2, readdirSync as readdirSync3, readFileSync as readFileSync6, readlinkSync as readlinkSync2 } from "node:fs";
 import { basename as basename2, dirname as dirname4, join as join6 } from "node:path";
 
 // packages/runner/src/git.ts
@@ -22796,24 +22824,24 @@ function changing(a, b) {
   for (const path of /* @__PURE__ */ new Set([...p.keys(), ...q2.keys()])) if (p.get(path) !== q2.get(path)) out.files.add(mask(path));
   return out;
 }
-function differs(here2, there, by = { lines: /* @__PURE__ */ new Set(), files: /* @__PURE__ */ new Set() }) {
-  if (here2.code !== there.code) {
-    const why = [2, 1].flatMap((n2) => less(lines(there.said, n2), lines(here2.said, n2))).find((l) => /error|fail|✖|✗|not ok|cannot|can’t|missing|not found/i.test(l) && !/^\s*(ℹ|#) /.test(l));
-    return `it ended with ${here2.code} here and with ${there.code} there${why ? `, where it said “${why.trim().slice(0, 200)}”` : ""}`;
+function differs(here2, there2, by = { lines: /* @__PURE__ */ new Set(), files: /* @__PURE__ */ new Set() }) {
+  if (here2.code !== there2.code) {
+    const why = [2, 1].flatMap((n2) => less(lines(there2.said, n2), lines(here2.said, n2))).find((l) => /error|fail|✖|✗|not ok|cannot|can’t|missing|not found/i.test(l) && !/^\s*(ℹ|#) /.test(l));
+    return `it ended with ${here2.code} here and with ${there2.code} there${why ? `, where it said “${why.trim().slice(0, 200)}”` : ""}`;
   }
   for (const n2 of [1, 2]) {
-    const [x2, y2] = [lines(here2.said, n2), lines(there.said, n2)], [mine, theirs3] = [less(x2, y2), less(y2, x2)], odd2 = [...mine, ...theirs3].find((l) => !by.lines.has(mask(l)));
+    const [x2, y2] = [lines(here2.said, n2), lines(there2.said, n2)], [mine, theirs3] = [less(x2, y2), less(y2, x2)], odd2 = [...mine, ...theirs3].find((l) => !by.lines.has(mask(l)));
     if (odd2 !== void 0) return `its output wasn’t the same, first at “${odd2.trim().slice(0, 160)}” (only ${mine.includes(odd2) ? "here" : "there"})`;
     if (mine.length !== theirs3.length) return "its output wasn’t as long there";
   }
-  const [x, y] = [here2, there].map((o) => new Map(o.files.map((f) => [f.path, f])));
+  const [x, y] = [here2, there2].map((o) => new Map(o.files.map((f) => [f.path, f])));
   for (const path of [.../* @__PURE__ */ new Set([...x.keys(), ...y.keys()])].sort()) {
     const [a, b] = [x.get(path), y.get(path)];
     if (a && b && a.hash === b.hash && a.link === b.link && !((a.mode ^ b.mode) & 73)) continue;
     if (!by.files.has(mask(path))) return `the file ${path} ${a && b ? "wasn’t the same" : a ? "was only written here" : "was only written there"}`;
     if (a?.holds) return `a value of your .env stands in ${path}`;
   }
-  const odd = less(here2.gone, there.gone)[0] ?? less(there.gone, here2.gone)[0];
+  const odd = less(here2.gone, there2.gone)[0] ?? less(there2.gone, here2.gone)[0];
   if (odd && !by.files.has(mask(odd))) return `the file ${odd} was only deleted on one of them`;
 }
 
@@ -22893,7 +22921,7 @@ function lies(root, path) {
 }
 var packages = (root) => {
   for (let up = root; ; up = dirname4(up)) {
-    if (read2(join6(up, "node_modules/.package-lock.json")) !== void 0 || existsSync4(join6(up, "node_modules/.pnpm"))) return up;
+    if (read2(join6(up, "node_modules/.package-lock.json")) !== void 0 || existsSync5(join6(up, "node_modules/.pnpm"))) return up;
     if (up === dirname4(up)) return root;
   }
 };
@@ -23049,14 +23077,14 @@ var WRITTEN = /\.(html?|css|scss|svg|png|jpe?g|webp|avif|gif|[cm]?[jt]sx?|vue|sv
 function young(root, path, since) {
   const at3 = join6(root, path), s2 = lstatSync2(at3, { throwIfNoEntry: false });
   if (!s2?.isDirectory()) return s2?.isFile() && WRITTEN.test(path) && s2.birthtimeMs > since ? [path] : [];
-  return existsSync4(join6(at3, ".git")) ? [] : readdirSync3(at3).map((n2) => `${path.replace(/\/$/, "")}/${n2}`).filter((p) => !isCache(p)).flatMap((p) => young(root, p, since));
+  return existsSync5(join6(at3, ".git")) ? [] : readdirSync3(at3).map((n2) => `${path.replace(/\/$/, "")}/${n2}`).filter((p) => !isCache(p)).flatMap((p) => young(root, p, since));
 }
 var ENVS = [".env", ".env.local", ".env.development", ".env.development.local", ".dev.vars"];
 function serverStays(root, cwd, sent) {
   const env3 = ENVS.find((n2) => (read2(join6(cwd, n2)) ?? "").trim());
   if (env3) throw new Stays(`it reads ${env3}, which stays on this laptop`);
-  const names5 = Object.keys(process.env).filter((n2) => !(n2 in sent) && !HARMLESS.test(n2) && !/^(PATH|HOME|NODE_OPTIONS|NODE_PATH|_)$/.test(n2) && /^[A-Za-z_]\w*$/.test(n2)), named4 = names5.length ? git2(root, ["grep", "--untracked", "-I", "-h", "-o", "-w", "-F", ...names5.flatMap((n2) => ["-e", n2]), "--", ...CODE]).split("\n").find(Boolean) : void 0;
-  if (named4) throw new Stays(`its code names ${named4}, which only your shell has`);
+  const names5 = Object.keys(process.env).filter((n2) => !(n2 in sent) && !HARMLESS.test(n2) && !/^(PATH|HOME|NODE_OPTIONS|NODE_PATH|_)$/.test(n2) && /^[A-Za-z_]\w*$/.test(n2)), named5 = names5.length ? git2(root, ["grep", "--untracked", "-I", "-h", "-o", "-w", "-F", ...names5.flatMap((n2) => ["-e", n2]), "--", ...CODE]).split("\n").find(Boolean) : void 0;
+  if (named5) throw new Stays(`its code names ${named5}, which only your shell has`);
 }
 function hidden(root, o) {
   const touched = [...o.files.map((f) => f.path), ...o.gone];
@@ -23104,11 +23132,11 @@ function mustHaveSeen(c, b, root) {
 // packages/cli/src/away/book.ts
 import { execFileSync as execFileSync5 } from "node:child_process";
 import { createHash as createHash3 } from "node:crypto";
-import { appendFileSync, existsSync as existsSync5, mkdirSync as mkdirSync4, readdirSync as readdirSync5, readFileSync as readFileSync8, renameSync as renameSync4, rmSync as rmSync4, statSync as statSync6, writeFileSync as writeFileSync4 } from "node:fs";
+import { appendFileSync, existsSync as existsSync6, mkdirSync as mkdirSync4, readdirSync as readdirSync5, readFileSync as readFileSync8, renameSync as renameSync4, rmSync as rmSync4, statSync as statSync6, writeFileSync as writeFileSync4 } from "node:fs";
 import { availableParallelism, homedir as homedir4, loadavg } from "node:os";
 import { basename as basename4, dirname as dirname6, join as join8, relative as relative4 } from "node:path";
 var S = brand.short.toUpperCase();
-var laid = basename4(import.meta.dirname) === "away" && existsSync5(join8(import.meta.dirname, "on.sh")) ? dirname6(import.meta.dirname) : void 0;
+var laid = basename4(import.meta.dirname) === "away" && existsSync6(join8(import.meta.dirname, "on.sh")) ? dirname6(import.meta.dirname) : void 0;
 var home2 = () => laid ?? (process.env[`${S}_HOME`] || join8(homedir4(), brand.folder));
 var at2 = (...p) => join8(home2(), "away", ...p);
 var DAY2 = 24 * 36e5;
@@ -23157,7 +23185,7 @@ function counts(s2, cwd) {
   const file3 = /^it opens (.+), which stays on this laptop$/.exec(s2.why)?.[1];
   if (!file3 || !s2.t) return true;
   for (let up = cwd; ; up = dirname6(up)) {
-    if (existsSync5(join8(up, ".git"))) return (statSync6(join8(up, file3), { throwIfNoEntry: false })?.ctimeMs ?? Infinity) <= s2.t;
+    if (existsSync6(join8(up, ".git"))) return (statSync6(join8(up, file3), { throwIfNoEntry: false })?.ctimeMs ?? Infinity) <= s2.t;
     if (up === dirname6(up)) return true;
   }
 }
@@ -23229,13 +23257,13 @@ var crowd = (w = ways()) => w.busy ?? isFull() ? 99 : w.busy === false ? 1 : Mat
 var paceAt = (id, what = "") => at2("pace", `${createHash3("sha256").update(id).digest("hex").slice(0, 24)}${what}.json`);
 var pace = (id) => json2(paceAt(id)) ?? json2(paceAt(id, "-says")) ?? 1;
 var within = (n2) => Math.min(4, Math.max(0.1, n2));
-function paces(id, here2, there) {
-  if (!(here2 > 0.3 && there > 0.3)) return;
-  const now = within(here2 / there), was = json2(paceAt(id));
+function paces(id, here2, there2) {
+  if (!(here2 > 0.3 && there2 > 0.3)) return;
+  const now = within(here2 / there2), was = json2(paceAt(id));
   put(paceAt(id), was === void 0 ? now : Math.round((was * 0.7 + now * 0.3) * 100) / 100);
 }
-function saysPace(id, here2, there) {
-  if (here2[0] > 0 && there[0] > 0) put(paceAt(id, "-says"), Math.round(within(here2[0] / there[0] * Math.sqrt((there[1] || 1) / (here2[1] || 1))) * 100) / 100);
+function saysPace(id, here2, there2) {
+  if (here2[0] > 0 && there2[0] > 0) put(paceAt(id, "-says"), Math.round(within(here2[0] / there2[0] * Math.sqrt((there2[1] || 1) / (here2[1] || 1))) * 100) / 100);
 }
 var isSlower = (b, p, id, w = ways()) => {
   if (w.busy ?? isFull()) return false;
@@ -23277,9 +23305,9 @@ function tidy2() {
   }
 }
 function sums(all) {
-  const there = all.filter((d) => d.on && !d.serves), names5 = [...new Set(there.map((d) => d.on))], seconds2 = there.reduce((n2, d) => n2 + (d.saved ?? 0), 0);
-  if (!there.length) return;
-  return `${there.length === 1 ? "1 job" : `${there.length} jobs`} ran on ${names5.length > 2 ? `${names5.length} other computers` : names5.join(" and ")}: ${seconds2 < 90 ? `${Math.max(1, Math.round(seconds2))} seconds` : `${Math.round(seconds2 / 60)} minutes`} your laptop didn’t have to work.`;
+  const there2 = all.filter((d) => d.on && !d.serves), names5 = [...new Set(there2.map((d) => d.on))], seconds2 = there2.reduce((n2, d) => n2 + (d.saved ?? 0), 0);
+  if (!there2.length) return;
+  return `${there2.length === 1 ? "1 job" : `${there2.length} jobs`} ran on ${names5.length > 2 ? `${names5.length} other computers` : names5.join(" and ")}: ${seconds2 < 90 ? `${Math.max(1, Math.round(seconds2))} seconds` : `${Math.round(seconds2 / 60)} minutes`} your laptop didn’t have to work.`;
 }
 
 // packages/cli/src/away/computers.ts
@@ -23338,10 +23366,10 @@ function opened(packed2, root, maps = [], has3 = () => false) {
   const called3 = [[head3.root, root], ...maps.map(([n3, to]) => [`${head3.beside.at}/${to}`, n3[0]])].filter(([from2, to]) => to && from2 !== to).sort(([a], [b]) => b.length - a.length);
   if (!called3.length) return { ...head3, data };
   const turn = (d) => {
-    const there = called3.filter(([from2]) => d.includes(from2));
-    if (!there.length) return d;
+    const there2 = called3.filter(([from2]) => d.includes(from2));
+    if (!there2.length) return d;
     if (d.subarray(0, 8e3).includes(0)) throw new Error("The other computer’s folder is written into a program it made.");
-    return Buffer.from(there.reduce((text4, [from2, to]) => text4.replaceAll(Buffer.from(from2).toString("latin1"), Buffer.from(to).toString("latin1")), d.toString("latin1")), "latin1");
+    return Buffer.from(there2.reduce((text4, [from2, to]) => text4.replaceAll(Buffer.from(from2).toString("latin1"), Buffer.from(to).toString("latin1")), d.toString("latin1")), "latin1");
   };
   const said2 = [];
   for (const [on, b] of head3.said) {
@@ -23763,17 +23791,17 @@ var has2 = (c, n2) => (!n2.system || c.system === n2.system) && (!n2.arch || c.a
 var alike = (c) => !!c.rented && c.system === process.platform && c.arch === process.arch && c.node?.split(".")[0] === process.versions.node.split(".")[0];
 var cannot = (c, n2) => has2(c, n2) ? void 0 : `it needs ${words2(n2)}, and ${c.name} isn’t one`;
 var awake = (c) => c.state === "free" || !!c.room;
-var nobody = (all) => !all.length ? "none of your other computers takes jobs" : all.some(awake) ? void 0 : `${named3(all)} ${all.length === 1 ? "was" : "were"} asleep or busy`;
-var named3 = (all) => all.map((c) => c.name).join(" and ");
+var nobody = (all) => !all.length ? "none of your other computers takes jobs" : all.some(awake) ? void 0 : `${named4(all)} ${all.length === 1 ? "was" : "were"} asleep or busy`;
+var named4 = (all) => all.map((c) => c.name).join(" and ");
 function choose(needs, all, book, usual, shown) {
   const none2 = nobody(all), fit = all.filter((c) => has2(c, needs));
   if (none2) return { why: none2 };
-  if (!fit.length) return { why: `it needs ${words2(needs)}, and ${named3(all)} ${all.length === 1 ? "isn’t one" : "aren’t"}` };
+  if (!fit.length) return { why: `it needs ${words2(needs)}, and ${named4(all)} ${all.length === 1 ? "isn’t one" : "aren’t"}` };
   const proofs = new Map(fit.flatMap((c) => {
     const p = book.proofs[c.id];
     return p && Date.now() - p.t < WEEK && p.with === shown && (!p.alike || !book.doubt) ? [[c.id, p]] : [];
   }));
-  const there = (c) => proofs.get(c.id)?.there ?? Infinity, quick2 = fit.filter((c) => proofs.has(c.id) ? there(c) < usual : alike(c) && !book.doubt).sort((a, b) => there(a) - there(b) || 0), best = quick2.find(awake);
+  const there2 = (c) => proofs.get(c.id)?.there ?? Infinity, quick2 = fit.filter((c) => proofs.has(c.id) ? there2(c) < usual : alike(c) && !book.doubt).sort((a, b) => there2(a) - there2(b) || 0), best = quick2.find(awake);
   if (best) return { go: best, ...proofs.has(best.id) && { proof: proofs.get(best.id) } };
   if (quick2.length) return { why: `${quick2[0].name} was asleep or busy` };
   if (proofs.size) return { why: "it’s quicker here" };
@@ -23782,11 +23810,11 @@ function choose(needs, all, book, usual, shown) {
 }
 
 // packages/cli/src/away/kind.ts
-import { existsSync as existsSync6, readFileSync as readFileSync11, realpathSync as realpathSync3 } from "node:fs";
+import { existsSync as existsSync7, readFileSync as readFileSync11, realpathSync as realpathSync3 } from "node:fs";
 import { dirname as dirname8, join as join11, relative as relative6 } from "node:path";
 function above2(dir, name) {
   for (let up = dir; ; up = dirname8(up)) {
-    if (existsSync6(join11(up, name))) return up;
+    if (existsSync7(join11(up, name))) return up;
     if (up === dirname8(up)) return void 0;
   }
 }
@@ -23910,10 +23938,10 @@ async function halves(goes, stays2) {
     return { on: (d, n2) => {
       all[n2 - 1].push(d);
     }, text: (n2) => Buffer.concat(all[n2 - 1]).toString() };
-  }, there = one2(), mine = one2();
+  }, there2 = one2(), mine = one2();
   const words3 = [...process.execArgv, process.argv[1], goes.program, ...goes.args], env3 = { ...process.env, ...goes.env }, c = same2 ? spawn3("/bin/sh", ["-c", 'exec "$@" 2>&1', "sh", process.execPath, ...words3], { env: env3, stdio: ["ignore", "pipe", "ignore"] }) : spawn3(process.execPath, words3, { env: env3, stdio: ["ignore", "pipe", "pipe"] });
-  c.stdout.on("data", (d) => there.on(d, 1));
-  c.stderr?.on("data", (d) => there.on(d, 2));
+  c.stdout.on("data", (d) => there2.on(d, 1));
+  c.stderr?.on("data", (d) => there2.on(d, 2));
   const pass = (s2) => {
     c.kill(s2);
   };
@@ -23926,7 +23954,7 @@ async function halves(goes, stays2) {
       }),
       here(stays2.file, stays2.args, { same: same2, on: mine.on, quiet: true }, stays2.env)
     ]);
-    return { there: { ...a, text: there.text }, mine: { ...b, text: mine.text } };
+    return { there: { ...a, text: there2.text }, mine: { ...b, text: mine.text } };
   } finally {
     for (const s2 of ["SIGTERM", "SIGHUP", "SIGINT"]) process.off(s2, pass);
   }
@@ -23937,19 +23965,19 @@ var stayed = (asked3, args, seconds2, why) => {
   did({ line: line3, cwd: asked3.cwd, seconds: seconds2, why });
 };
 async function inParts(asked3, { goes, stays: stays2 }, why) {
-  const { there, mine } = await halves({ program: asked3.program, args: goes }, { file: asked3.file, args: stays2 }), said2 = joined2(there.text(1), mine.text(1)), files2 = (args) => args.filter((g) => asked3.tests.includes(resolve5(asked3.cwd, g))).length;
+  const { there: there2, mine } = await halves({ program: asked3.program, args: goes }, { file: asked3.file, args: stays2 }), said2 = joined2(there2.text(1), mine.text(1)), files2 = (args) => args.filter((g) => asked3.tests.includes(resolve5(asked3.cwd, g))).length;
   stayed(asked3, stays2, mine.seconds, why);
-  write(1, Buffer.from(said2 ?? there.text(1) + mine.text(1)));
-  for (const x of [there, mine]) write(2, Buffer.from(x.text(2)));
+  write(1, Buffer.from(said2 ?? there2.text(1) + mine.text(1)));
+  for (const x of [there2, mine]) write(2, Buffer.from(x.text(2)));
   if (said2 === void 0) process.stderr.write(`(In two parts: ${files2(goes)} of its test files first, then ${files2(stays2)} that had to run on this laptop. Each says its own count.)
 `);
-  return { code: Math.max(there.code, mine.code), how: there.how ?? mine.how, seconds: Math.max(there.seconds, mine.seconds) };
+  return { code: Math.max(there2.code, mine.code), how: there2.how ?? mine.how, seconds: Math.max(there2.seconds, mine.seconds) };
 }
 
 // packages/cli/src/away/plays.ts
 import { execFile } from "node:child_process";
 import { createHash as createHash5 } from "node:crypto";
-import { existsSync as existsSync7, mkdirSync as mkdirSync6, mkdtempSync, readdirSync as readdirSync6, readFileSync as readFileSync12, renameSync as renameSync6, rmdirSync as rmdirSync2, rmSync as rmSync7, statSync as statSync7, writeFileSync as writeFileSync6 } from "node:fs";
+import { existsSync as existsSync8, mkdirSync as mkdirSync6, mkdtempSync, readdirSync as readdirSync6, readFileSync as readFileSync12, renameSync as renameSync6, rmdirSync as rmdirSync2, rmSync as rmSync7, statSync as statSync7, writeFileSync as writeFileSync6 } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname as dirname10, join as join12, relative as relative7, resolve as resolve6 } from "node:path";
 import { promisify } from "node:util";
@@ -24070,7 +24098,7 @@ module.exports = class { printsToStdio() { return true } onBegin(config) { const
 `;
 var CONFIGS = ["ts", "js", "mts", "mjs", "cts", "cjs"].map((e) => `playwright.config.${e}`);
 async function knows(cwd, config2, had = []) {
-  const file3 = config2 ? [resolve6(cwd, config2), ...CONFIGS.map((c) => resolve6(cwd, config2, c))].find((f) => existsSync7(f) && statSync7(f).isFile()) : CONFIGS.map((c) => join12(cwd, c)).find((f) => existsSync7(f));
+  const file3 = config2 ? [resolve6(cwd, config2), ...CONFIGS.map((c) => resolve6(cwd, config2, c))].find((f) => existsSync8(f) && statSync7(f).isFile()) : CONFIGS.map((c) => join12(cwd, c)).find((f) => existsSync8(f));
   if (!file3) return;
   const of = createHash5("sha256").update(JSON.stringify([file3, readFileSync12(file3, "utf8"), process.env.CI, version3(cwd)])).digest("hex");
   const known3 = had.find((h) => h.of === of);
@@ -24117,12 +24145,12 @@ async function playsInTwo(asked3) {
   const two = inTwoPlays(w, cwd, top, known3?.all, files2.map(([f]) => f));
   if (!two) return;
   const why = files2.length && !known3?.all.some((p) => p.browser in NEEDS) ? files2[0][1].why : `it opens ${Object.values(NEEDS).join(" or ")}, and that needs somebody’s desktop`;
-  const usual = join12(cwd, "test-results"), had = existsSync7(usual);
+  const usual = join12(cwd, "test-results"), had = existsSync8(usual);
   mkdirSync6(usual, { recursive: true });
   const folder2 = mkdtempSync(join12(usual, ".parts-")), own4 = (n2) => ({ PLAYWRIGHT_BLOB_OUTPUT_DIR: join12(relative7(cwd, folder2), n2) }), begins3 = ["playwright", "test"], stays2 = [...begins3, ...two.stays, "--reporter=blob", `--output=${join12(folder2, "made")}`];
   try {
-    const { there, mine } = await halves({ program: "npx", args: [...begins3, ...two.goes, "--reporter=blob"], env: own4("there") }, { file: "npx", args: stays2, env: own4("here") });
-    if (there.how || mine.how) return { code: 1, how: there.how ?? mine.how, seconds: Math.max(there.seconds, mine.seconds) };
+    const { there: there2, mine } = await halves({ program: "npx", args: [...begins3, ...two.goes, "--reporter=blob"], env: own4("there") }, { file: "npx", args: stays2, env: own4("here") });
+    if (there2.how || mine.how) return { code: 1, how: there2.how ?? mine.how, seconds: Math.max(there2.seconds, mine.seconds) };
     stayed({ ...asked3, program: "npx" }, [...begins3, ...two.stays], mine.seconds, why);
     const said2 = await one(cwd, folder2, w).catch(() => void 0);
     if (!said2) {
@@ -24132,8 +24160,8 @@ async function playsInTwo(asked3) {
       return await here(asked3.file, asked3.args);
     }
     write(1, Buffer.from(said2));
-    for (const x of [there, mine]) write(2, Buffer.from(x.text(2)));
-    return { code: Math.max(there.code, mine.code), seconds: Math.max(there.seconds, mine.seconds) };
+    for (const x of [there2, mine]) write(2, Buffer.from(x.text(2)));
+    return { code: Math.max(there2.code, mine.code), seconds: Math.max(there2.seconds, mine.seconds) };
   } finally {
     rmSync7(folder2, { recursive: true, force: true });
     if (!had) try {
@@ -24149,15 +24177,15 @@ var zipIn = (folder2) => {
 };
 var eventsOf = (z2) => z2.get("report.jsonl").toString().split("\n").filter(Boolean).map((l) => JSON.parse(l));
 async function one(cwd, folder2, w) {
-  const mine = zipIn(join12(folder2, "here")), there = zipIn(join12(folder2, "there")), rootOf = (e) => e.find((x) => x.params?.config).params.config;
-  const home3 = rootOf(eventsOf(mine)), away = rootOf(eventsOf(there)).rootDir;
+  const mine = zipIn(join12(folder2, "here")), there2 = zipIn(join12(folder2, "there")), rootOf = (e) => e.find((x) => x.params?.config).params.config;
+  const home3 = rootOf(eventsOf(mine)), away = rootOf(eventsOf(there2)).rootDir;
   let a = away, b = home3.rootDir;
   while (a !== b && a.split("/").at(-1) === b.split("/").at(-1) && a.lastIndexOf("/") > 0) {
     a = dirname10(a);
     b = dirname10(b);
   }
-  if (a !== b) there.set("report.jsonl", Buffer.from(there.get("report.jsonl").toString().replaceAll(a, b)));
-  const events = [eventsOf(there), eventsOf(mine)], to = resolve6(home3.rootDir, events[0].find((x) => x.params?.project).params.project.outputDir), made2 = join12(folder2, "made");
+  if (a !== b) there2.set("report.jsonl", Buffer.from(there2.get("report.jsonl").toString().replaceAll(a, b)));
+  const events = [eventsOf(there2), eventsOf(mine)], to = resolve6(home3.rootDir, events[0].find((x) => x.params?.project).params.project.outputDir), made2 = join12(folder2, "made");
   if (!events.some((e) => e.some((x) => x.method === "onTestEnd"))) throw new Error("It found no tests.");
   mkdirSync6(to, { recursive: true });
   const last = [to, made2].map((d) => {
@@ -24167,12 +24195,12 @@ async function one(cwd, folder2, w) {
       return void 0;
     }
   });
-  for (const n2 of existsSync7(made2) ? readdirSync6(made2) : []) if (n2 !== ".last-run.json") {
+  for (const n2 of existsSync8(made2) ? readdirSync6(made2) : []) if (n2 !== ".last-run.json") {
     rmSync7(join12(to, n2), { recursive: true, force: true });
     renameSync6(join12(made2, n2), join12(to, n2));
   }
   if (last.some(Boolean)) writeFileSync6(join12(to, ".last-run.json"), JSON.stringify({ status: last.every((l) => !l || l.status === "passed") ? "passed" : "failed", failedTests: [...new Set(last.flatMap((l) => l?.failedTests ?? []))] }, null, 2));
-  const lies3 = /* @__PURE__ */ new Map(), sizes = new Set([there, mine].flatMap((z2) => [...z2].filter(([n2]) => n2.startsWith("resources/")).map(([, d]) => d.length))), hash2 = (d) => createHash5("sha256").update(d).digest("hex");
+  const lies3 = /* @__PURE__ */ new Map(), sizes = new Set([there2, mine].flatMap((z2) => [...z2].filter(([n2]) => n2.startsWith("resources/")).map(([, d]) => d.length))), hash2 = (d) => createHash5("sha256").update(d).digest("hex");
   if (sizes.size) {
     for (const e of readdirSync6(to, { recursive: true, withFileTypes: true })) if (e.isFile()) {
       const p = join12(e.parentPath, e.name);
@@ -24181,7 +24209,7 @@ async function one(cwd, folder2, w) {
   }
   const had = new Set(readdirSync6(to)), wrote = [];
   try {
-    for (const [i, z2] of [there, mine].entries()) {
+    for (const [i, z2] of [there2, mine].entries()) {
       const at3 = new Map([...z2].flatMap(([n3, d]) => {
         const p = n3.startsWith("resources/") && lies3.get(hash2(d));
         return p ? [[n3, p]] : [];
@@ -24208,7 +24236,7 @@ async function one(cwd, folder2, w) {
   } finally {
     for (const n2 of wrote) rmSync7(join12(to, n2), { force: true });
     for (const n2 of readdirSync6(to)) if (!had.has(n2) && /^report.*\.jsonl$/.test(n2)) rmSync7(join12(to, n2), { force: true });
-    if (!had.has("resources") && existsSync7(join12(to, "resources")) && !readdirSync6(join12(to, "resources")).length) rmSync7(join12(to, "resources"), { recursive: true });
+    if (!had.has("resources") && existsSync8(join12(to, "resources")) && !readdirSync6(join12(to, "resources")).length) rmSync7(join12(to, "resources"), { recursive: true });
   }
 }
 
@@ -24568,7 +24596,7 @@ async function packed(asked3, root, c, one2, s2, writes3) {
   return { went: a.packed.state, data: a.packed.data, name: a.packed.name, ...a.packed.stays && { state: a.packed.state }, ...a.packed.left.length && { left: a.packed.left }, line: a.line, root: a.root, env: shell() };
 }
 var MISSES = /[^\n]{0,300}(?:ENOENT|Cannot find (?:module|package)|No such file or directory|Could not (?:resolve|find|open)|Failed to (?:load|resolve|open))[^\n]{0,600}/gi;
-var isHere = (says, cwd) => (says.match(MISSES) ?? []).some((l) => (l.replace(/ (imported )?from .*/, "").match(/(?<=['"`\s(])(?:\/|\.{0,2}\/|[\w@-])[^'"`\s()]*[./][^'"`\s():,]+/g) ?? []).some((p) => existsSync8(resolve8(cwd, p))));
+var isHere = (says, cwd) => (says.match(MISSES) ?? []).some((l) => (l.replace(/ (imported )?from .*/, "").match(/(?<=['"`\s(])(?:\/|\.{0,2}\/|[\w@-])[^'"`\s()]*[./][^'"`\s():,]+/g) ?? []).some((p) => existsSync9(resolve8(cwd, p))));
 var next = (took) => Math.round((took.itself + Math.min(5, Math.max(0.5, took.whole - took.itself - took.ready))) * 100) / 100;
 var cost = ({ itself: itself2, busy, memory }) => ({ seconds: Math.round(itself2 * 10) / 10, busy, memory });
 function leash(job2) {
@@ -24606,7 +24634,7 @@ async function go(asked3, book, usual, root, s2, c, proof, stands) {
   let odd = false;
   const only3 = (files2, why, ms2) => {
     if (!stands || !files2?.length) return false;
-    if (isPlay(asked3.says) && files2.every((f) => existsSync8(f))) {
+    if (isPlay(asked3.says) && files2.every((f) => existsSync9(f))) {
       filesStay(cwd, files2, { why, until: Date.now() + ms2 });
       return odd = true;
     }
@@ -24823,14 +24851,14 @@ async function tries(id) {
     was ??= mine();
     if (!was || "off" in was) return;
     mustHaveAll(came, s2, rest.root);
-    const there = outcome(came);
-    const equal = new Set(there.files.filter((f) => !was.files.some((w) => w.path === f.path) && lies(rest.root, f.path) === `${f.hash} ${f.link ?? ""}`).map((f) => f.path));
+    const there2 = outcome(came);
+    const equal = new Set(there2.files.filter((f) => !was.files.some((w) => w.path === f.path) && lies(rest.root, f.path) === `${f.hash} ${f.link ?? ""}`).map((f) => f.path));
     const less2 = (o) => ({ ...o, files: o.files.filter((f) => !equal.has(f.path)) });
-    let no = came.code >= 128 ? `it broke off there with ${came.code}` : differs(was, less2(there));
-    if (no && was.code === there.code && came.code < 128) {
+    let no = came.code >= 128 ? `it broke off there with ${came.code}` : differs(was, less2(there2));
+    if (no && was.code === there2.code && came.code < 128) {
       const again2 = await once(c);
       mustHaveAll(again2.came, s2, rest.root);
-      no = differs(was, less2(there), changing(there, outcome(again2.came)));
+      no = differs(was, less2(there2), changing(there2, outcome(again2.came)));
     }
     const writes3 = hidden(rest.root, was), knew2 = open2(cwd, line3).writes ?? [];
     if (!no) {

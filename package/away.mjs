@@ -19818,7 +19818,7 @@ var liveOpen = computeOpen && globalThis.process?.env?.COMPUTE_LIVE === "1";
 var env = globalThis.process?.env;
 var asked2 = env?.SECRET_SITES;
 var secretSitesOpen = asked2 !== "0";
-var secretCodeOpen = env?.SECRET_CODE === "1";
+var secretCodeOpen = env?.SECRET_CODE !== "0";
 var SecretSites = external_exports.array(external_exports.string().max(300)).max(20);
 
 // packages/contract/src/foreign.ts
@@ -21166,7 +21166,7 @@ function step(g, tool2, args = {}) {
   if (g.as === "tool") return Object.keys(args).length ? `${tool2} ${JSON.stringify(args)}` : tool2;
   const { bug: bug2, url: url3, id, proof, mac: mac3, run, urls, ...rest } = args;
   const pos = [bug2, url3, id, proof, mac3, ...Array.isArray(urls) ? urls : [], ...run !== void 0 ? [JSON.stringify(run)] : []].filter((x) => x !== void 0).map((x) => " " + x).join("");
-  const flags = Object.entries(rest).map(([k, v]) => ` --${k} ${typeof v === "object" ? `'${JSON.stringify(v)}'` : v}`).join("");
+  const flags = Object.entries(rest).map(([k, v]) => v === true ? ` --${k}` : ` --${k} ${typeof v === "object" ? `'${JSON.stringify(v)}'` : v}`).join("");
   return `npx -y ${brand.cli} ${tool2 === "list_bugs" && bug2 ? "case" : commands[tool2]}${pos}${flags}`;
 }
 var person = (status) => status?.trial ? `This ran on a free ${brand.name} trial, with no account. A person can keep it for free here: ${status.trial.claim} Otherwise it’s all deleted on ${day(status.trial.until)}.` : "";
@@ -21282,7 +21282,8 @@ function picked(g, i, now) {
   return { offer, every };
 }
 var itsPrice = (offer, every, goesOn, sudo) => `${called(offer)}, ${dollars(offer[every])} a ${every}${goesOn ? ", renews until a person cancels" : ", ends on its own"}.${itsRights(offer, sudo)}`;
-var itsRights = ({ access, sudo: other }, sudo) => !other ? "" : sudo ? ` ${other.access}: ${other.holds}` : ` ${access}. If the user needs sudo, order it with "sudo": true instead, for the same price.`;
+var itsRights = ({ access, sudo: other }, sudo) => !other ? "" : sudo ? ` ${other.access}: ${other.holds}` : ` ${access}.`;
+var withSudo = (g, { model, sudo: other }, every, sudo) => other && !sudo ? `If the user needs sudo, order this instead, for the same price: ${step(g, "rent_mac", { mac: model, for: every, sudo: true })}` : "";
 var itsName = external_exports.string().trim().min(1).max(60).optional().describe("What the user will call it. Ordering the same again returns the same link until it’s paid. For a second Mac, pass another name.");
 var sees = "list_macs shows which ones there are, for how long and for how much.";
 var orders = 'This call charges nothing: it returns a link, and only a person can add a card there. The Mac then joins this workspace as a machine. Example: {"mac": "small", "for": "day"}.';
@@ -21321,6 +21322,7 @@ var macs2 = [
         const key = `Your work and the Mac will then share one workspace, and your key keeps working there. To see where the order stands: ${step(g, seeMacs(g))}`;
         return { text: list([
           `${its(macGoesOn(every))} ${whenPaid(offer)}`,
+          withSudo(g, offer, every, i.sudo),
           nothingYet + " Next: give this link to the user and nobody else, because anyone who opens it can take over this trial. There they enter a code we email them, say what the Mac is for, and add a card.",
           to.orderPage,
           key
@@ -21330,6 +21332,7 @@ var macs2 = [
       return { text: list([
         has2.length ? `This would be one more Mac. Already ordered: ${has2.map((o) => `${o.name}. ${o.next}`).join(" ")} Pass on the link below only if the user wants another one.` : "",
         `${its(r.goesOn)} ${whenPaid({ ...r, comes: r.by })}`,
+        withSudo(g, offer, every, i.sudo),
         "Nothing is charged yet, and no Mac is reserved until a card is added. Next: give the user this link:",
         r.pay ?? "",
         `There they agree to this: “${macPurpose}”`,
@@ -21365,6 +21368,7 @@ var openTools = [tool({
       "Nothing is ordered yet. A person has to open this link and pay there, so give it to the user:",
       orderPage,
       `${itsPrice(offer, every, macGoesOn(every), i.sudo)} ${whenPaid(offer)}`,
+      withSudo(g, offer, every, i.sudo),
       `There they agree to this: “${macPurpose}”`,
       `Once it’s paid, connect this server and have the user sign in with the same email address, then run_command runs on the Mac: ${brand.site}/mcp/mac`
     ]), code: 0, data: { state: "needs_person", model: offer.model, every, orderPage }, pictures: [] };
@@ -21378,7 +21382,7 @@ var macList = (g, { macs: macs3, open: open3, says }) => !macs3.length ? says ??
   ...macs3.map((m) => `${m.model}: ${called(m)}, ${m.holds ?? macSize(m)}. ${m.access ? `${m.access}. ` : ""}${(m.open ?? open3).map((t2) => `${dollars(m[t2])} a ${t2}`).join(", ")}. ${whenPaid(m)}`),
   `You can rent ${macSpans(open3)} right now. Apple’s rules: one customer per Mac, for at least ${macRules.leastHours} hours, and only to develop software. If you paid and the Mac isn’t yours in time, you get your money back automatically. ${taxWords}`,
   // What the service says is true today, also for a command that has been out for a year.
-  ...macs3.flatMap((m) => m.sudo ? [`Need sudo? The same Mac for the same price with "sudo": true: ${m.sudo.access}, ${m.sudo.holds}`] : []),
+  ...macs3.flatMap((m) => m.sudo ? [`Need sudo? The same Mac for the same price: ${m.sudo.access}, ${m.sudo.holds} To order that: ${step(g, "rent_mac", { mac: m.model, for: (m.open ?? open3)[0], sudo: true })}`] : []),
   ...[...new Set(macs3.map((m) => m.limits ?? macBefore))].filter(Boolean),
   ...macs3.flatMap((m) => m.leave ? [`${macs3.length > 1 ? `${m.model}: ` : ""}${m.leave}`] : []),
   `To order${macGoesOn(open3[0]) ? " a month, which renews until a person cancels" : ""}: ${step(g, "rent_mac", { mac: "small", for: open3[0] })}`

@@ -5,9 +5,9 @@ var __export = (target, all2) => {
 };
 
 // packages/runner/src/there.ts
-import { spawn as spawn4 } from "node:child_process";
+import { spawn as spawn5 } from "node:child_process";
 import { randomUUID as randomUUID4 } from "node:crypto";
-import { chmodSync as chmodSync2, existsSync as existsSync9, linkSync, mkdirSync as mkdirSync6, openSync as openSync3, readdirSync as readdirSync9, readFileSync as readFileSync9, realpathSync as realpathSync3, rmSync as rmSync3, statfsSync as statfsSync3, statSync as statSync6 } from "node:fs";
+import { chmodSync as chmodSync2, existsSync as existsSync10, linkSync, mkdirSync as mkdirSync6, openSync as openSync3, readdirSync as readdirSync9, readFileSync as readFileSync9, realpathSync as realpathSync3, rmSync as rmSync3, statfsSync as statfsSync3, statSync as statSync6 } from "node:fs";
 import { mkdir as mkdir7, writeFile as writeFile4 } from "node:fs/promises";
 import { connect as connect3, createServer as createServer3 } from "node:net";
 import { availableParallelism as availableParallelism3, freemem, loadavg as loadavg3, totalmem as totalmem2 } from "node:os";
@@ -19779,7 +19779,7 @@ var fontHosts = ["fonts.googleapis.com", "fonts.gstatic.com", "fonts.bunny.net"]
 var env = globalThis.process?.env;
 var asked2 = env?.SECRET_SITES;
 var secretSitesOpen = asked2 !== "0";
-var secretCodeOpen = env?.SECRET_CODE === "1";
+var secretCodeOpen = env?.SECRET_CODE !== "0";
 var home = (host) => host === "[::1]" || /^127(\.\d{1,3}){3}$/.test(host) ? "localhost" : host;
 var wild = /^(https?:\/\/)\*\./i;
 function belongs(address, sites) {
@@ -20127,8 +20127,9 @@ function getsReady(read3, run2) {
 }
 
 // packages/runner/src/box-mac.ts
-import { execFile as execFile2 } from "node:child_process";
-import { readdirSync, writeFileSync } from "node:fs";
+import { execFile as execFile2, spawn } from "node:child_process";
+import { existsSync, readdirSync, writeFileSync } from "node:fs";
+import { readlink, realpath } from "node:fs/promises";
 import { homedir } from "node:os";
 import { dirname, join } from "node:path";
 
@@ -20173,13 +20174,32 @@ var shuts = (ports) => {
   const other = (i) => `(allow network-outbound (literal "/dev/null/${i}"))`;
   return ports.length ? other(0) + ports.map((p, i) => `(deny network-outbound (remote ip "localhost:${p}"))${other(i + 1)}`).join("") : "";
 };
-function onMac({ work, home: home2, node: node3, port, env: env2, said, shut, apart, whole: whole2, reads }) {
+var APPLES = ["make", "cc", "c++", "clang", "clang++", "gcc", "g++", "ld", "ar", "ranlib", "libtool", "strip", "lipo", "nm", "otool", "install_name_tool", "python3", "swift", "swiftc"];
+var filled;
+async function applesTools() {
+  const link2 = await readlink("/var/db/xcode_select_link").catch(() => "");
+  if (filled?.link === link2) {
+    const file3 = await filled.file;
+    if (file3 && existsSync(file3)) return file3;
+  }
+  filled = { link: link2, file: (async () => {
+    if (!(await says("/usr/bin/xcode-select", ["-p"])).trim()) return;
+    const temporary = (await says("/usr/bin/getconf", ["DARWIN_USER_TEMP_DIR"])).trim();
+    if (!temporary) return;
+    await says("/usr/bin/git", ["--version"]);
+    spawn("/usr/bin/nice", ["/bin/sh", "-c", 'for t; do "/usr/bin/$t" --version; done', "sh", ...APPLES], { stdio: "ignore", detached: true }).on("error", () => {
+    }).unref();
+    return join(await realpath(temporary), "xcrun_db");
+  })().catch(() => void 0) };
+  return filled.file;
+}
+function onMac({ work, home: home2, node: node3, port, env: env2, said, shut, apart, whole: whole2, reads, apples }) {
   const beside = dirname(home2), others = apart ? apart.others() : whole2 ? DOORS.filter((p) => p !== port).flatMap((p) => [p, p + WEB]) : [];
   const q = (p) => JSON.stringify(p), all2 = (paths) => paths.map((p) => `(subpath ${q(p)})`).join(""), mine2 = all2([work, home2, ...apart?.own ? OWN.map((d) => join(apart.own, d)) : []]);
   const theirs = all2([dirname(homedir()), place, "/Users", "/private/var/folders", "/private/tmp", "/private/var/tmp", "/Volumes", "/Library/Keychains", "/opt/homebrew/var", "/usr/local/var"]);
   const profile = `(version 1)(allow default)(deny network*)(allow network-outbound (remote ip "localhost:${apart || whole2 ? "*" : port}"))${shuts(others)}(allow network-bind network-inbound (local ip "localhost:*"))
 (deny file-write*)(allow file-write* ${mine2}(literal "/dev/null")(literal "/dev/tty")(literal "/dev/stdout")(literal "/dev/stderr")(regex #"^/dev/fd/"))
-(deny file-read* file-link ${theirs})(allow file-read-metadata ${theirs})(allow file-read* file-link ${mine2})${reads ? `(allow file-read* ${all2([reads])})` : ""}${node3 ? `(allow file-read* ${all2([`${node3}/bin`, `${node3}/lib/node_modules/npm`])})` : ""}${apart ? "" : `(deny file-read-data (literal ${q(beside)}))(allow file-read-data (literal ${q(join(beside, MARK))}))`}
+(deny file-read* file-link ${theirs})(allow file-read-metadata ${theirs})(allow file-read* file-link ${mine2})${apples ? `(allow file-read* (literal ${q(apples)}))` : ""}${reads ? `(allow file-read* ${all2([reads])})` : ""}${node3 ? `(allow file-read* ${all2([`${node3}/bin`, `${node3}/lib/node_modules/npm`])})` : ""}${apart ? "" : `(deny file-read-data (literal ${q(beside)}))(allow file-read-data (literal ${q(join(beside, MARK))}))`}
 (deny process-info*)(allow process-info* (target self)(target same-sandbox))(deny signal)(allow signal (target self)(target same-sandbox))(deny appleevent-send)(deny job-creation)(deny lsopen)(deny user-preference-read)
 (deny mach-lookup)(allow mach-lookup ${SERVICES.map((n) => `(global-name ${q(n)})`).join("")}(global-name-regex #"^[A-Za-z.]+\\.MachPortRendezvousServer\\.[0-9]+$"))`;
   const vars = { ...env2({ home: home2, port, temporary: home2, path: "/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin", node: node3 }), LANG: "en_US.UTF-8", MAC_CHROMIUM_TMPDIR: home2 };
@@ -20218,18 +20238,18 @@ async function endAll(folder) {
 
 // packages/runner/src/command.ts
 import { isUtf8 } from "node:buffer";
-import { spawn as spawn2 } from "node:child_process";
-import { existsSync as existsSync5, lstatSync as lstatSync2, readFileSync as readFileSync4 } from "node:fs";
-import { copyFile, glob, lstat as lstat3, mkdir as mkdir6, readFile as readFile2, realpath as realpath3, rename as rename2, rm as rm3, writeFile as writeFile3 } from "node:fs/promises";
+import { spawn as spawn3 } from "node:child_process";
+import { existsSync as existsSync6, lstatSync as lstatSync2, readFileSync as readFileSync4 } from "node:fs";
+import { copyFile, glob, lstat as lstat3, mkdir as mkdir6, readFile as readFile2, realpath as realpath4, rename as rename2, rm as rm3, writeFile as writeFile3 } from "node:fs/promises";
 import { dirname as dirname7, isAbsolute, join as join10, relative, resolve as resolve2, sep as sep2 } from "node:path";
 
 // packages/runner/src/box.ts
-import { existsSync as existsSync4 } from "node:fs";
-import { mkdir as mkdir3, realpath } from "node:fs/promises";
+import { existsSync as existsSync5 } from "node:fs";
+import { mkdir as mkdir3, realpath as realpath2 } from "node:fs/promises";
 import { dirname as dirname4, join as join5 } from "node:path";
 
 // packages/runner/src/box-linux.ts
-import { existsSync } from "node:fs";
+import { existsSync as existsSync2 } from "node:fs";
 import { dirname as dirname2, join as join2 } from "node:path";
 
 // packages/runner/src/net.ts
@@ -20665,7 +20685,7 @@ content-length: 0\r
 // packages/runner/src/box-linux.ts
 var relay = join2(import.meta.dirname, "relay.ts");
 var NODE = "/run/nodejs";
-var system = ["/usr", "/bin", "/sbin", "/lib", "/lib64", "/etc", "/opt"].filter((p) => existsSync(p));
+var system = ["/usr", "/bin", "/sbin", "/lib", "/lib64", "/etc", "/opt"].filter((p) => existsSync2(p));
 async function onLinux({ work, as = "/work", home: home2, node: node3, browsers, port, env: env2, said, shut }) {
   const socket = join2(dirname2(home2), "door.sock"), inside2 = await carry(socket, port);
   const vars = env2({ home: "/home/agent", port: 3128, temporary: "/tmp", path: "/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin", ...node3 && { node: NODE } });
@@ -20741,7 +20761,7 @@ async function carry(path, port) {
 }
 
 // packages/runner/src/browsers.ts
-import { existsSync as existsSync2 } from "node:fs";
+import { existsSync as existsSync3 } from "node:fs";
 import { mkdir as mkdir2, readdir as readdir2, symlink } from "node:fs/promises";
 import { homedir as homedir2 } from "node:os";
 import { join as join4 } from "node:path";
@@ -20750,7 +20770,7 @@ import { join as join4 } from "node:path";
 import { execFile as execFile3 } from "node:child_process";
 import { createHash as createHash4, randomUUID } from "node:crypto";
 import { constants } from "node:fs";
-import { access, cp, lstat, mkdir, open as open2, readdir, readFile, readlink, rename, rm, rmdir, statfs, utimes, writeFile } from "node:fs/promises";
+import { access, cp, lstat, mkdir, open as open2, readdir, readFile, readlink as readlink2, rename, rm, rmdir, statfs, utimes, writeFile } from "node:fs/promises";
 import { platform, uptime } from "node:os";
 import { basename, dirname as dirname3, join as join3, sep } from "node:path";
 import { setImmediate as breath } from "node:timers/promises";
@@ -20797,7 +20817,7 @@ async function readState(folder, known2, apart = true) {
       if (e.isDirectory()) {
         if (typeof apart === "object" ? apart.includes(path) : apart && e.name === "node_modules" && !brings.has(path)) made.push(path);
         else await walk(path);
-      } else if (e.isSymbolicLink()) state.set(path, thing("l", (await readlink(join3(folder, path))).replaceAll(windows ? "\\" : "/", "/")));
+      } else if (e.isSymbolicLink()) state.set(path, thing("l", (await readlink2(join3(folder, path))).replaceAll(windows ? "\\" : "/", "/")));
       else if (e.isFile()) files.push({ path, runs: windows ? known2.get(path)?.[0] === "x" : ((await lstat(join3(folder, path))).mode & 64) > 0 });
       else state.set(path, "something else");
     }
@@ -21150,7 +21170,7 @@ var within = (folder, path) => {
 
 // packages/runner/src/browsers.ts
 var place2 = "/browsers";
-var atHand = (cloud) => cloud && process.platform === "linux" && existsSync2(place2) ? [place2] : [];
+var atHand = (cloud) => cloud && process.platform === "linux" && existsSync3(place2) ? [place2] : [];
 async function lay(home2, from = place2) {
   const to = join4(home2, ".cache/ms-playwright");
   await mkdir2(to, { recursive: true });
@@ -21158,7 +21178,7 @@ async function lay(home2, from = place2) {
 }
 async function itsBrowsers(home2) {
   const name = "Library/Caches/ms-playwright", from = join4(homedir2(), name);
-  if (process.platform === "darwin" && existsSync2(from) && !existsSync2(join4(home2, name))) await copy(from, join4(home2, name)).catch(() => {
+  if (process.platform === "darwin" && existsSync3(from) && !existsSync3(join4(home2, name))) await copy(from, join4(home2, name)).catch(() => {
   });
 }
 var wantsRoot = (out) => /^Switching to root user to install dependencies/m.test(out);
@@ -21169,11 +21189,11 @@ var stuck = "Playwright hung while unpacking a browser, so we stopped it after a
 
 // packages/runner/src/lock.ts
 import { spawnSync } from "node:child_process";
-import { existsSync as existsSync3, readFileSync } from "node:fs";
+import { existsSync as existsSync4, readFileSync } from "node:fs";
 var no;
 var canBox = () => !(no ??= tried());
 function tried() {
-  if (process.platform === "darwin") return existsSync3("/usr/bin/sandbox-exec") ? "" : "This Mac has no /usr/bin/sandbox-exec, the part of macOS that locks a project in.";
+  if (process.platform === "darwin") return existsSync4("/usr/bin/sandbox-exec") ? "" : "This Mac has no /usr/bin/sandbox-exec, the part of macOS that locks a project in.";
   if (process.platform !== "linux") return "Windows has no lock for a project that this program can use. Connect a Mac or a Linux computer.";
   if (!process.features.typescript) return `This program needs Node.js 22.18 or newer to lock a project in, and this is ${process.versions.node}.`;
   const got = spawnSync("bwrap", ["--unshare-user", "--unshare-net", "--unshare-pid", "--die-with-parent", "--ro-bind", "/", "/", "--proc", "/proc", "--dev", "/dev", process.execPath, "-e", 'process.exit(Object.keys(require("os").networkInterfaces()).some(n => n !== "lo") ? 1 : 0)'], { timeout: 1e4, encoding: "utf8" });
@@ -21192,7 +21212,7 @@ function tried() {
 var certificates = ["NODE_EXTRA_CA_CERTS", "SSL_CERT_FILE", "CURL_CA_BUNDLE", "REQUESTS_CA_BUNDLE", "PIP_CERT", "GIT_SSL_CAINFO", "CARGO_HTTP_CAINFO"];
 async function box(folder, tools, apart, as, { place: place3, first, reads } = {}) {
   if (!canBox()) throw new Refused("Commands are off on this computer: it can’t sandbox them safely.");
-  const laid = apart && await apart.fill(folder, existsSync4(join5(tools.folder, "home")) ? join5(tools.folder, "home") : void 0), work = laid?.work ?? await realpath(folder), home2 = laid?.home ?? join5(place3 ?? dirname4(work), "home"), node3 = first ?? besideNode();
+  const laid = apart && await apart.fill(folder, existsSync5(join5(tools.folder, "home")) ? join5(tools.folder, "home") : void 0), work = laid?.work ?? await realpath2(folder), home2 = laid?.home ?? join5(place3 ?? dirname4(work), "home"), node3 = first ?? besideNode();
   if (!laid) await mkdir3(home2, { recursive: true });
   const opens = (port) => door({ allow: tools.own.hosts, names: tools.own.names, port, behindWall: tools.own.behindWall, went: tools.went }), way = !apart && tools.own.whole && process.platform === "darwin" ? await oneOf(DOORS, opens) : await opens(apart?.account.door);
   const said = () => {
@@ -21236,7 +21256,8 @@ ${no2.join("\n")}` : "";
   };
   const browsers = atHand(tools.own.cloud);
   if (browsers.length) await lay(home2);
-  const room = { work, ...as && { as }, home: await realpath(home2), node: node3, browsers, port: way.port, shut: way.close, said, env: env2, apart, whole: tools.own.whole, ...reads && { reads: await realpath(reads) } };
+  const apples = process.platform === "darwin" && !apart ? await applesTools() : void 0;
+  const room = { work, ...as && { as }, ...apples && { apples }, home: await realpath2(home2), node: node3, browsers, port: way.port, shut: way.close, said, env: env2, apart, whole: tools.own.whole, ...reads && { reads: await realpath2(reads) } };
   return { ...await (process.platform === "darwin" ? onMac(room) : onLinux(room)), at: work, home: home2, port: way.port, alone: way.shutAll };
 }
 async function oneOf(ports, opens) {
@@ -21250,7 +21271,7 @@ async function oneOf(ports, opens) {
 }
 function besideNode() {
   const at = dirname4(dirname4(process.execPath)), seen = process.platform === "darwin" ? ["/opt", "/usr"] : system;
-  return !seen.some((p) => at === p || at.startsWith(p + "/")) && existsSync4(join5(at, "lib/node_modules/npm/bin/npm-cli.js")) ? at : void 0;
+  return !seen.some((p) => at === p || at.startsWith(p + "/")) && existsSync5(join5(at, "lib/node_modules/npm/bin/npm-cli.js")) ? at : void 0;
 }
 var freePort = async () => {
   const { createServer: createServer4 } = await import("node:net"), s = createServer4();
@@ -21281,7 +21302,7 @@ function isThere2(program, cwd, path = "") {
 }
 
 // packages/runner/src/measure.ts
-import { spawn } from "node:child_process";
+import { spawn as spawn2 } from "node:child_process";
 import { readdirSync as readdirSync2, readFileSync as readFileSync2 } from "node:fs";
 import { availableParallelism, loadavg } from "node:os";
 var cores = () => availableParallelism();
@@ -21294,7 +21315,7 @@ var AROUND = around(process.platform === "darwin" ? `if ${TIME} /usr/bin/true 2>
 function begin(line, { folder, first, ...options } = {}) {
   if (process.platform === "win32") throw new Error("We can only measure a program on macOS and Linux.");
   const words3 = "shell" in line ? ["/bin/sh", "-c", line.shell] : [line.program, ...line.args];
-  const child = spawn("/bin/sh", ["-c", (first ?? "") + ("counts" in line && line.counts ? around(ROOM) : AROUND), "sh", ...words3], { detached: true, ...options, shell: false, stdio: [...options.stdio ?? ["ignore", "pipe", "pipe"], "pipe", ...first ? ["pipe"] : []] });
+  const child = spawn2("/bin/sh", ["-c", (first ?? "") + ("counts" in line && line.counts ? around(ROOM) : AROUND), "sh", ...words3], { detached: true, ...options, shell: false, stdio: [...options.stdio ?? ["ignore", "pipe", "pipe"], "pipe", ...first ? ["pipe"] : []] });
   let told2 = "";
   const pipe2 = child.stdio[3], over = new Promise((done) => {
     pipe2.on("data", (d) => {
@@ -21452,7 +21473,7 @@ function watchMac(family, folder) {
   const start = Date.now(), ours = /* @__PURE__ */ new Set(), env2 = { PATH: "/usr/bin:/bin", LC_ALL: "C" };
   const ask2 = (file3, args) => {
     try {
-      const c = spawn(file3, args, { env: env2, stdio: ["ignore", "pipe", "ignore"] });
+      const c = spawn2(file3, args, { env: env2, stdio: ["ignore", "pipe", "ignore"] });
       c.once("error", () => {
         family.shut = true;
       });
@@ -21836,7 +21857,7 @@ async function arrives(input2, work, tools, kept2, here2) {
 
 // packages/runner/src/back.ts
 import { closeSync as closeSync3, constants as constants5, createReadStream as createReadStream2, createWriteStream, fstatSync as fstatSync2 } from "node:fs";
-import { lstat as lstat2, mkdir as mkdir5, open as open3, readdir as readdir3, readlink as readlink2, realpath as realpath2, stat, writeFile as writeFile2 } from "node:fs/promises";
+import { lstat as lstat2, mkdir as mkdir5, open as open3, readdir as readdir3, readlink as readlink3, realpath as realpath3, stat, writeFile as writeFile2 } from "node:fs/promises";
 import { createHash as createHash5, randomUUID as randomUUID2 } from "node:crypto";
 import { join as join9 } from "node:path";
 import { Readable } from "node:stream";
@@ -22030,7 +22051,7 @@ async function listens(home2) {
 }
 async function heard(home2) {
   try {
-    if (await realpath2(home2) !== home2) return 'blind "gone"';
+    if (await realpath3(home2) !== home2) return 'blind "gone"';
     const f = await open3(join9(home2, ".asked"), constants5.O_RDONLY | constants5.O_NOFOLLOW | constants5.O_NONBLOCK);
     try {
       const s = await f.stat();
@@ -22067,7 +22088,7 @@ async function* whole(path, size) {
 async function bringing({ env: env2 }, { work, home: home2, root, alone: alone2, room, beside, lies }, tools) {
   if (room) await room.opens();
   else await listens(home2);
-  home2 = await realpath2(home2);
+  home2 = await realpath3(home2);
   const before = await see(work), hosts = alone2(fontHosts), said = [];
   let held = 0;
   return {
@@ -22091,14 +22112,14 @@ ${run2}`;
   };
   async function ends2(folder, code) {
     if (!(await lstat2(folder)).isDirectory()) throw new Error("The folder of the job is gone.");
-    folder = await realpath2(folder);
+    folder = await realpath3(folder);
     const after = await see(folder), files = [], gone2 = [...before.keys()].filter((p) => !after.has(p));
     const has2 = lies?.();
     let size = held, copied = 0;
     for (const [path, is] of after) if (before.get(path) !== is) {
       const s = await lstat2(join9(folder, path));
       if (s.isSymbolicLink()) {
-        files.push({ path, mode: 511, size: 0, link: await readlink2(join9(folder, path)) });
+        files.push({ path, mode: 511, size: 0, link: await readlink3(join9(folder, path)) });
         continue;
       }
       let like, hash2 = "";
@@ -22243,7 +22264,7 @@ async function command(input2, tools) {
     return how3;
   };
   const how2 = may(input2.run), first = input2.before === void 0 ? void 0 : may(input2.before);
-  const cwd = await realpath3(project.folder).catch(() => {
+  const cwd = await realpath4(project.folder).catch(() => {
     throw new Refused("This project’s folder is no longer there.");
   });
   await lay2(cwd, input2.files ?? []);
@@ -22318,7 +22339,7 @@ async function run(line, { cwd, env: env2, tools, hide: hide2, count, tap, still
   signal.throwIfAborted();
   if ("program" in line && !isThere2(line.program, cwd, env2.PATH)) throw new Cannot(`There’s no program ${line.program} on this machine.`);
   const start = performance.now(), counted = count ? begin(line, { cwd, env: env2, detached: true, first: LEASH }) : void 0;
-  const child = counted?.child ?? spawn2("/bin/sh", leashed("shell" in line ? ["/bin/sh", "-c", line.shell] : [line.program, ...line.args]), { cwd, env: env2, detached: true, stdio: ["ignore", "pipe", "pipe", "ignore", "pipe"] });
+  const child = counted?.child ?? spawn3("/bin/sh", leashed("shell" in line ? ["/bin/sh", "-c", line.shell] : [line.program, ...line.args]), { cwd, env: env2, detached: true, stdio: ["ignore", "pipe", "pipe", "ignore", "pipe"] });
   child.stdio[4]?.on("error", () => {
   });
   let out = "", cut = false, hung = false, quiet;
@@ -22434,11 +22455,11 @@ var looksInto = (folder) => (name) => {
 };
 async function inside(folder, path) {
   if (isAbsolute(path) || path.includes("\0")) throw new Refused(`${path} is outside the job’s folder.`);
-  const root = await realpath3(folder), full2 = resolve2(root, path), out = (p) => p !== root && !p.startsWith(root + sep2);
+  const root = await realpath4(folder), full2 = resolve2(root, path), out = (p) => p !== root && !p.startsWith(root + sep2);
   if (out(full2) || relative(root, full2).split(sep2).includes(".git")) throw new Refused(`${path} is outside the job’s folder.`);
   let up = full2;
-  while (!existsSync5(up)) up = dirname7(up);
-  const real = await realpath3(up);
+  while (!existsSync6(up)) up = dirname7(up);
+  const real = await realpath4(up);
   if (real !== root && out(real)) throw new Refused(`${path} points outside the job’s folder.`);
   return full2;
 }
@@ -22451,13 +22472,13 @@ async function lay2(folder, files) {
   }
 }
 async function bring(folder, keep, tools, hide2) {
-  const names = /* @__PURE__ */ new Set(), root = await realpath3(folder), plain2 = (s) => s.replace(/[^\w.-]+/g, "-"), secrets = [...Object.values(tools.keys), ...Object.values(tools.headers)].filter((s) => s.length > 2), inName = hider(secrets.map(plain2));
+  const names = /* @__PURE__ */ new Set(), root = await realpath4(folder), plain2 = (s) => s.replace(/[^\w.-]+/g, "-"), secrets = [...Object.values(tools.keys), ...Object.values(tools.headers)].filter((s) => s.length > 2), inName = hider(secrets.map(plain2));
   let bytes = 0;
   for (const pattern of keep) {
     if (isAbsolute(pattern) || pattern.split(/[\\/]/).includes("..")) throw new Refused(`${pattern} is outside the job’s folder.`);
     for await (const path of glob(pattern, { cwd: root })) {
       tools.signal.throwIfAborted();
-      const full2 = await realpath3(join10(root, path)).catch(() => "");
+      const full2 = await realpath4(join10(root, path)).catch(() => "");
       if (!full2.startsWith(root + sep2)) continue;
       const s = await lstat3(full2);
       if (!s.isFile()) continue;
@@ -22535,7 +22556,7 @@ async function* frames(from, hello = false) {
 import { execFile as execFile7 } from "node:child_process";
 import { createHash as createHash7 } from "node:crypto";
 import { connect as connect2 } from "node:net";
-import { appendFileSync, existsSync as existsSync8, watch as watch2, lstatSync as lstatSync5, mkdirSync as mkdirSync5, readdirSync as readdirSync7, readFileSync as readFileSync8, readlinkSync as readlinkSync5, realpathSync as realpathSync2, renameSync as renameSync2, rmdirSync, rmSync as rmSync2, statfsSync as statfsSync2, statSync as statSync4, utimesSync as utimesSync3, writeFileSync as writeFileSync5 } from "node:fs";
+import { appendFileSync, existsSync as existsSync9, watch as watch2, lstatSync as lstatSync5, mkdirSync as mkdirSync5, readdirSync as readdirSync7, readFileSync as readFileSync8, readlinkSync as readlinkSync5, realpathSync as realpathSync2, renameSync as renameSync2, rmdirSync, rmSync as rmSync2, statfsSync as statfsSync2, statSync as statSync4, utimesSync as utimesSync3, writeFileSync as writeFileSync5 } from "node:fs";
 import { dirname as dirname9, join as join15 } from "node:path";
 import { setTimeout as wait2 } from "node:timers/promises";
 import { networkInterfaces } from "node:os";
@@ -22603,9 +22624,9 @@ function lays(b, home2, root, work, pack2) {
 }
 
 // packages/runner/src/engines.ts
-import { spawn as spawn3 } from "node:child_process";
+import { spawn as spawn4 } from "node:child_process";
 import { createHash as createHash6, randomUUID as randomUUID3 } from "node:crypto";
-import { chmodSync, existsSync as existsSync6, mkdirSync as mkdirSync3, readdirSync as readdirSync4, renameSync, statfsSync, statSync, symlinkSync as symlinkSync3, utimesSync, writeFileSync as writeFileSync3 } from "node:fs";
+import { chmodSync, existsSync as existsSync7, mkdirSync as mkdirSync3, readdirSync as readdirSync4, renameSync, statfsSync, statSync, symlinkSync as symlinkSync3, utimesSync, writeFileSync as writeFileSync3 } from "node:fs";
 import { join as join12 } from "node:path";
 var ENGINES = ["chromium-shell", "chromium", "firefox", "webkit"];
 var WEEK = 7 * 24 * 36e5;
@@ -22638,7 +22659,7 @@ function tells(folder, deep = 0) {
 }
 async function make(at, name, version2, own4, signal) {
   const key2 = nameOf2(name, version2), to = join12(at, key2);
-  if (existsSync6(join12(to, "ready"))) {
+  if (existsSync7(join12(to, "ready"))) {
     utimesSync(to, /* @__PURE__ */ new Date(), /* @__PURE__ */ new Date());
     return to;
   }
@@ -22656,13 +22677,13 @@ async function make(at, name, version2, own4, signal) {
   try {
     for (const d of [work, home2]) mkdirSync3(d, { recursive: true, mode: 448 });
     writeFileSync3(join12(next, "a.tgz"), data);
-    await ends(spawn3("/usr/bin/tar", ["-xzf", "../a.tgz"], { cwd: work, stdio: "ignore", signal }), "Playwright couldn’t be unpacked there");
+    await ends(spawn4("/usr/bin/tar", ["-xzf", "../a.tgz"], { cwd: work, stdio: "ignore", signal }), "Playwright couldn’t be unpacked there");
     const shut = await box(work, { folder: next, signal, note: () => {
     }, keys: {}, headers: {}, files: [], own: own4 }, void 0, void 0, { place: next });
     try {
       const engine2 = name.replace("-shell", ""), line = shut.wrap(`cd package; exec node cli.js install ${name === "chromium-shell" ? "--only-shell " : ""}${engine2}`);
       if ("shell" in line) throw new Error("this computer has no lock for it");
-      await ends(spawn3(line.program, line.args, { cwd: shut.at, env: { ...shut.env, PLAYWRIGHT_BROWSERS_PATH: join12(shut.home, "ms") }, stdio: "ignore", signal }), `${engine2} couldn’t be fetched there`);
+      await ends(spawn4(line.program, line.args, { cwd: shut.at, env: { ...shut.env, PLAYWRIGHT_BROWSERS_PATH: join12(shut.home, "ms") }, stdio: "ignore", signal }), `${engine2} couldn’t be fetched there`);
     } finally {
       await shut.close();
     }
@@ -22680,7 +22701,7 @@ async function make(at, name, version2, own4, signal) {
 }
 async function fetches(at, name, version2, own4, signal, node3) {
   const to = join12(at, packOf(name, version2)), its = join12("node_modules", name);
-  if (existsSync6(join12(to, "ready"))) {
+  if (existsSync7(join12(to, "ready"))) {
     utimesSync(to, /* @__PURE__ */ new Date(), /* @__PURE__ */ new Date());
     return join12(to, its);
   }
@@ -22694,7 +22715,7 @@ async function fetches(at, name, version2, own4, signal, node3) {
     try {
       const line = shut.wrap(`exec npm install --no-audit --no-fund --no-package-lock --ignore-scripts '${name}@${version2}'`);
       if ("shell" in line) throw new Error("this computer has no lock for it");
-      await ends(spawn3(line.program, line.args, { cwd: shut.at, env: shut.env, stdio: "ignore", signal }), `${name} ${version2} couldn’t be installed there`);
+      await ends(spawn4(line.program, line.args, { cwd: shut.at, env: shut.env, stdio: "ignore", signal }), `${name} ${version2} couldn’t be installed there`);
     } finally {
       await shut.close();
     }
@@ -22723,15 +22744,15 @@ function hasEngines(home2, from) {
   for (const f of from) {
     const ms2 = join12(f, "ms"), to = join12(home2, "Library/Caches/ms-playwright");
     mkdirSync3(to, { recursive: true });
-    for (const n of existsSync6(ms2) ? readdirSync4(ms2) : []) if (!n.startsWith(".") && !existsSync6(join12(to, n))) symlinkSync3(join12(ms2, n), join12(to, n));
+    for (const n of existsSync7(ms2) ? readdirSync4(ms2) : []) if (!n.startsWith(".") && !existsSync7(join12(to, n))) symlinkSync3(join12(ms2, n), join12(to, n));
   }
 }
 async function clearsEngines(at) {
-  for (const n of existsSync6(at) ? readdirSync4(at) : []) if (Date.now() - statSync(join12(at, n)).mtimeMs > (n.startsWith(".") ? FETCH * 2 : WEEK)) await gone(join12(at, n));
+  for (const n of existsSync7(at) ? readdirSync4(at) : []) if (Date.now() - statSync(join12(at, n)).mtimeMs > (n.startsWith(".") ? FETCH * 2 : WEEK)) await gone(join12(at, n));
 }
 
 // packages/runner/src/kin.ts
-import { existsSync as existsSync7, lstatSync as lstatSync4, mkdirSync as mkdirSync4, readdirSync as readdirSync5, readFileSync as readFileSync5, readlinkSync as readlinkSync3, statSync as statSync2, symlinkSync as symlinkSync4, utimesSync as utimesSync2, writeFileSync as writeFileSync4 } from "node:fs";
+import { existsSync as existsSync8, lstatSync as lstatSync4, mkdirSync as mkdirSync4, readdirSync as readdirSync5, readFileSync as readFileSync5, readlinkSync as readlinkSync3, statSync as statSync2, symlinkSync as symlinkSync4, utimesSync as utimesSync2, writeFileSync as writeFileSync4 } from "node:fs";
 import { join as join13 } from "node:path";
 import { setImmediate as breath2, setTimeout as wait } from "node:timers/promises";
 var hour = (at) => {
@@ -22776,7 +22797,7 @@ var coming = /* @__PURE__ */ new Map();
 async function beginsWith(at, name, kin, stop) {
   await Promise.race([coming.get(kin), coming.has(kin) && wait(6e5, void 0, { signal: stop, ref: false }).catch(() => {
   })]);
-  const all2 = readdirSync5(at).filter((n) => n !== name && of(join13(at, n)) === kin && existsSync7(join13(at, n, "laid"))).sort((a, b) => hour(join13(at, b)) - hour(join13(at, a)));
+  const all2 = readdirSync5(at).filter((n) => n !== name && of(join13(at, n)) === kin && existsSync8(join13(at, n, "laid"))).sort((a, b) => hour(join13(at, b)) - hour(join13(at, a)));
   if (all2.length && await copies(join13(at, all2[0], "work"), join13(at, name, "work")).catch(() => 0) || coming.has(kin)) return () => {
   };
   let there = () => {
@@ -23242,13 +23263,13 @@ var isOthers = (place3) => {
   }
 };
 async function clearsLive(at) {
-  for (const n of existsSync8(at) ? readdirSync7(at) : []) if (!taken2.has(n) && !isOthers(join15(at, n)) && Date.now() - statSync4(join15(at, n)).mtimeMs > WEEK2) await gone(join15(at, n));
+  for (const n of existsSync9(at) ? readdirSync7(at) : []) if (!taken2.has(n) && !isOthers(join15(at, n)) && Date.now() - statSync4(join15(at, n)).mtimeMs > WEEK2) await gone(join15(at, n));
 }
 async function sameNode(version2, at, signal) {
   const mine2 = process.versions.node, name = `node-v${version2}-${process.platform}-${process.arch}`, to = join15(at, name);
   if (version2.split(".")[0] === mine2.split(".")[0]) return;
   if (process.platform !== "darwin" || !/^\d+\.\d+\.\d+$/.test(version2)) throw new Error(`it has Node ${mine2.split(".")[0]}, and this laptop has ${version2.split(".")[0]}`);
-  if (existsSync8(join15(to, "bin/node"))) return to;
+  if (existsSync9(join15(to, "bin/node"))) return to;
   const get = async (file3) => {
     const r = await fetch(`https://nodejs.org/dist/v${version2}/${file3}`, { signal });
     if (!r.ok) throw new Error(`Node ${version2} couldn’t be fetched there: nodejs.org said ${r.status}`);
@@ -23268,7 +23289,7 @@ async function sameNode(version2, at, signal) {
 }
 var opensChrome = () => {
   try {
-    return process.platform === "darwin" && existsSync8("/Applications/Google Chrome.app") && statSync4("/dev/console").uid === process.getuid();
+    return process.platform === "darwin" && existsSync9("/Applications/Google Chrome.app") && statSync4("/dev/console").uid === process.getuid();
   } catch {
     return false;
   }
@@ -23286,7 +23307,7 @@ async function live(s, first, all2, { at, own: own4, places, packs, browsers }) 
   const place3 = join15(at, name), work = join15(place3, "work"), stamp = join15(place3, "ready"), making2 = join15(place3, "making"), as = process.platform === "linux" ? placeFor(back) : void 0;
   const over = new AbortController(), runs = /* @__PURE__ */ new Map(), waits = /* @__PURE__ */ new Set(), slots = /* @__PURE__ */ new Set(), left2 = [];
   let isThere3 = () => {
-  }, heard2 = Date.now(), listens3 = false, traces = false, node3, fresh = !existsSync8(work);
+  }, heard2 = Date.now(), listens3 = false, traces = false, node3, fresh = !existsSync9(work);
   let bytes = 0;
   const beats = setInterval(() => {
     if (s.bytesRead !== bytes) {
@@ -23336,7 +23357,7 @@ async function live(s, first, all2, { at, own: own4, places, packs, browsers }) 
     }
   };
   const hasNoGit = () => {
-    if (!back || held.has(HEAD) && existsSync8(join15(work, HEAD))) return;
+    if (!back || held.has(HEAD) && existsSync9(join15(work, HEAD))) return;
     rmSync2(join15(work, ".git"), { recursive: true, force: true });
     mkdirSync5(join15(work, ".git"), { mode: 448 });
     writeFileSync5(join15(work, HEAD), "ref: refs/heads/main\n", { mode: 384, flag: "wx" });
@@ -23605,7 +23626,7 @@ async function live(s, first, all2, { at, own: own4, places, packs, browsers }) 
     try {
       await gone(folder);
       mkdirSync5(folder, { recursive: true, mode: 448 });
-      const shut = await box(work, tools, void 0, as, { place: folder, ...node3 && { first: node3 }, ...existsSync8(browsers) && { reads: browsers } });
+      const shut = await box(work, tools, void 0, as, { place: folder, ...node3 && { first: node3 }, ...existsSync9(browsers) && { reads: browsers } });
       const web = own4.whole && process.platform === "darwin" ? await listens2(shut.port + WEB, ["127.0.0.1"], (c) => hands(c)).catch(async (e) => {
         await shut.close();
         throw e;
@@ -23723,9 +23744,9 @@ async function live(s, first, all2, { at, own: own4, places, packs, browsers }) 
     if (statfsSync2(at).bavail * statfsSync2(at).bsize < ROOM4) throw new Error("its disk is full");
     await clearsLive(at);
     await clearsEngines(browsers);
-    if (process.platform === "darwin" && existsSync8(join15(place3, "runs"))) await endAll(realpathSync2(join15(place3, "runs")));
+    if (process.platform === "darwin" && existsSync9(join15(place3, "runs"))) await endAll(realpathSync2(join15(place3, "runs")));
     await gone(join15(place3, "runs"));
-    if (existsSync8(making2)) {
+    if (existsSync9(making2)) {
       await gone(work);
       fresh = true;
       rmSync2(making2, { force: true });
@@ -23740,7 +23761,7 @@ async function live(s, first, all2, { at, own: own4, places, packs, browsers }) 
     listens3 = true;
     heard2 = Date.now();
     agreed = laid = state();
-    await say(s, { state: [...agreed], ready: existsSync8(stamp) ? readFileSync8(stamp, "utf8") : "", ...opensChrome() && { chrome: true } });
+    await say(s, { state: [...agreed], ready: existsSync9(stamp) ? readFileSync8(stamp, "utf8") : "", ...opensChrome() && { chrome: true } });
     for await (const { head, body } of all2) {
       heard2 = Date.now();
       if (head.net) {
@@ -23858,7 +23879,7 @@ async function job() {
   let s = await dial();
   if (!s) {
     const log = openSync3(join17(own3, "log"), "a", 384);
-    const c = spawn4(process.execPath, [file2, "serve"], { cwd: own3, detached: true, stdio: ["ignore", log, log] });
+    const c = spawn5(process.execPath, [file2, "serve"], { cwd: own3, detached: true, stdio: ["ignore", log, log] });
     let died = false;
     c.once("exit", () => {
       died = true;
@@ -23911,7 +23932,7 @@ async function has(server) {
   }
 }
 async function clears(all2) {
-  for (const n of existsSync9(all2) ? readdirSync9(all2) : []) {
+  for (const n of existsSync10(all2) ? readdirSync9(all2) : []) {
     const s = n !== mine && await dial(doorOf(n));
     if (s) {
       s.destroy();
