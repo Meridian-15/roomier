@@ -21748,12 +21748,13 @@ var init_macs = __esm({
 });
 
 // packages/contract/src/unit.ts
-var unitBes, publicKey, wayTos, OURS_AT_MOST, UnitDown, names, UnitLook, UnitCopy, UnitIs, UnitHello, NewSshKey;
+var unitBes, macVersion, publicKey, wayTos, OURS_AT_MOST, UnitDown, names, UnitLook, UnitCopy, UnitIs, UnitHello, NewSshKey;
 var init_unit = __esm({
   "packages/contract/src/unit.ts"() {
     init_zod();
     init_macs();
     unitBes = ["rest", "ready", "open", "shut"];
+    macVersion = external_exports.string().max(12).regex(/^\d{2}(\.\d{1,2}){0,2}$/);
     publicKey = external_exports.string().max(800).regex(/^(ssh-ed25519|ecdsa-sha2-nistp(256|384|521)|ssh-rsa|sk-ssh-ed25519@openssh\.com|sk-ecdsa-sha2-nistp256@openssh\.com) [A-Za-z0-9+/=]+( [\w.@+ -]{0,100})?$/, "This is no public key for SSH. It begins with ssh-ed25519.");
     wayTos = ["ssh", "steady", "screen"];
     OURS_AT_MOST = 3 * 36e5;
@@ -21774,6 +21775,10 @@ var init_unit = __esm({
         copy: external_exports.literal(true).optional(),
         /** Its customer gets this Mac itself: a user of their own who is no administrator, with home and Homebrew on disks of their own. After them both disks go, everything else of theirs too, and after the start that follows it says how much is left (`had`). Only to one that `can` do so. */
         whole: external_exports.literal(true).optional(),
+        /** rest: it takes this macOS of Apple's now, and starts anew for that by itself. Each wish is one try. It has fulfilled it once it is on that one, or once it says why not (`newer` in its answer). Only to one that `can` do so. */
+        newer: macVersion.optional(),
+        /** newer: also when it is on that one already. It puts the same one on once more, to show that it comes back from that by itself. */
+        newerAgain: external_exports.literal(true).optional(),
         /** rest: whoever had this Mac itself last. It says how much is left of them (`had` in its answer), also when it does not know them any more. */
         had: external_exports.string().max(60).optional(),
         /** ready, open: over at this moment, at most `OURS_AT_MOST` from now. It rests then by itself, also when it hears nothing of us, and also after a start. Milliseconds. */
@@ -21787,6 +21792,13 @@ var init_unit = __esm({
       external_exports.object({ say: external_exports.literal("bring"), way: external_exports.string(), to: external_exports.enum(wayTos) }),
       /** Its customer wants it to start anew, or an owner does while nobody has it. `at`: when they pressed. Each is done once, however often it is heard. */
       external_exports.object({ say: external_exports.literal("anew"), at: external_exports.number().int() }),
+      /** The password of its administrator, once, from an owner who typed it: with it the Mac makes the one who may take Apple's newer macOS. Nobody keeps it. */
+      external_exports.object({
+        say: external_exports.literal("keeper"),
+        password: external_exports.string().min(1).max(200),
+        /** Comes back with a no, so that the no to an earlier one is never taken for it. */
+        ask: external_exports.string().min(1).max(40)
+      }),
       /** It belongs to another site of ours from now on, which gave these letters for it. Only heard while nobody has it (packages/mac/src/moves.ts). */
       external_exports.object({ say: external_exports.literal("moves"), site: external_exports.string().max(200).regex(/^https?:\/\/[\w.:-]+$/), word: external_exports.string().regex(/^[0-9a-z]{8}$/) })
     ]);
@@ -21842,6 +21854,15 @@ var init_unit = __esm({
         left: external_exports.number().int().nonnegative(),
         /** Where each of them lies and why it does not go, as far as macOS itself gave it its name. Never a name of theirs. */
         what: names.optional()
+      }).strict().optional(),
+      /** Apple's newer macOS: which one it takes and how far it is, or why it did not. Without `to`: why it cannot take any. */
+      newer: external_exports.object({
+        to: macVersion.optional(),
+        does: external_exports.enum(["loads", "puts"]).optional(),
+        percent: external_exports.number().min(0).max(100).optional(),
+        why: external_exports.string().max(300).optional(),
+        /** Which password the no is about. */
+        ask: external_exports.string().max(40).optional()
       }).strict().optional(),
       /** open: what answers in the home it stands in. Nothing else on it is looked at while somebody has it. */
       home: names.optional(),
@@ -22085,7 +22106,7 @@ while (@ARGV) { my ($a, $b) = splice @ARGV, 0, 2; lay($a, $b) }`;
 });
 
 // packages/runner/src/page.ts
-var Cannot, Refused;
+var Cannot, Refused, acts;
 var init_page = __esm({
   "packages/runner/src/page.ts"() {
     "use strict";
@@ -22103,6 +22124,7 @@ var init_page = __esm({
         this.name = "Refused";
       }
     };
+    acts = /* @__PURE__ */ new Set(["keep", "isKept", "dots", "mark", "value", "focus", "typing", "choose"]);
   }
 });
 
@@ -22306,16 +22328,16 @@ import { execFile as execFile3 } from "node:child_process";
 import { readdirSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { dirname as dirname2, join as join3 } from "node:path";
-function onMac({ work, home: home2, node: node3, port, env: env2, said: said2, shut, apart: apart2, whole: whole2 }) {
-  const beside = dirname2(home2), others2 = apart2 ? apart2.others() : whole2 ? DOORS.filter((p) => p !== port) : [];
+function onMac({ work, home: home2, node: node3, port, env: env2, said: said2, shut, apart: apart2, whole: whole2, reads: reads2 }) {
+  const beside = dirname2(home2), others2 = apart2 ? apart2.others() : whole2 ? DOORS.filter((p) => p !== port).flatMap((p) => [p, p + WEB]) : [];
   const q = (p) => JSON.stringify(p), all = (paths) => paths.map((p) => `(subpath ${q(p)})`).join(""), mine = all([work, home2, ...apart2?.own ? OWN.map((d) => join3(apart2.own, d)) : []]);
   const theirs2 = all([dirname2(homedir()), place2, "/Users", "/private/var/folders", "/private/tmp", "/private/var/tmp", "/Volumes", "/Library/Keychains", "/opt/homebrew/var", "/usr/local/var"]);
   const profile = `(version 1)(allow default)(deny network*)(allow network-outbound (remote ip "localhost:${apart2 || whole2 ? "*" : port}"))${shuts(others2)}(allow network-bind network-inbound (local ip "localhost:*"))
 (deny file-write*)(allow file-write* ${mine}(literal "/dev/null")(literal "/dev/tty")(literal "/dev/stdout")(literal "/dev/stderr")(regex #"^/dev/fd/"))
-(deny file-read* file-link ${theirs2})(allow file-read-metadata ${theirs2})(allow file-read* file-link ${mine})${node3 ? `(allow file-read* ${all([`${node3}/bin`, `${node3}/lib/node_modules/npm`])})` : ""}${apart2 ? "" : `(deny file-read-data (literal ${q(beside)}))(allow file-read-data (literal ${q(join3(beside, MARK))}))`}
-(deny process-info* (target others))(deny signal (target others))(deny appleevent-send)(deny job-creation)(deny lsopen)(deny user-preference-read)
+(deny file-read* file-link ${theirs2})(allow file-read-metadata ${theirs2})(allow file-read* file-link ${mine})${reads2 ? `(allow file-read* ${all([reads2])})` : ""}${node3 ? `(allow file-read* ${all([`${node3}/bin`, `${node3}/lib/node_modules/npm`])})` : ""}${apart2 ? "" : `(deny file-read-data (literal ${q(beside)}))(allow file-read-data (literal ${q(join3(beside, MARK))}))`}
+(deny process-info*)(allow process-info* (target self)(target same-sandbox))(deny signal)(allow signal (target self)(target same-sandbox))(deny appleevent-send)(deny job-creation)(deny lsopen)(deny user-preference-read)
 (deny mach-lookup)(allow mach-lookup ${SERVICES.map((n2) => `(global-name ${q(n2)})`).join("")}(global-name-regex #"^[A-Za-z.]+\\.MachPortRendezvousServer\\.[0-9]+$"))`;
-  const vars = { ...env2({ home: home2, port, temporary: home2, path: "/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin", node: node3 }), LANG: "en_US.UTF-8" };
+  const vars = { ...env2({ home: home2, port, temporary: home2, path: "/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin", node: node3 }), LANG: "en_US.UTF-8", MAC_CHROMIUM_TMPDIR: home2 };
   if (apart2) return { env: { PATH: "/usr/bin:/bin" }, said: said2, wrap: (line2) => apart2.starts(vars, "/usr/bin/sandbox-exec", "-p", profile, "/bin/sh", "-c", line2), end: (how2) => apart2.end(how2), close: shut, ends: () => apart2.end() };
   writeFileSync(join3(beside, MARK), "");
   return { env: vars, said: said2, wrap: (line2) => ({ program: "/usr/bin/sandbox-exec", args: ["-p", profile, "/bin/sh", "-c", line2] }), ends: () => endAll(beside), close: async () => {
@@ -22344,7 +22366,7 @@ async function endAll(folder) {
   }
   throw new Cannot("Something of the project would not end on that computer.", true);
 }
-var SERVICES, MARK, DOORS, shuts, says, UNDER;
+var SERVICES, MARK, DOORS, WEB, shuts, says, UNDER;
 var init_box_mac = __esm({
   "packages/runner/src/box-mac.ts"() {
     "use strict";
@@ -22353,6 +22375,7 @@ var init_box_mac = __esm({
     SERVICES = ["com.apple.system.opendirectoryd.libinfo", "com.apple.system.opendirectoryd.membership", "com.apple.trustd", "com.apple.trustd.agent", "com.apple.TrustEvaluationAgent", "com.apple.system.logger", "com.apple.logd", "com.apple.system.notification_center", "com.apple.diagnosticd"];
     MARK = ".lock";
     DOORS = Array.from({ length: 32 }, (_, i) => 47810 + i);
+    WEB = 100;
     shuts = (ports) => {
       const other = (i) => `(allow network-outbound (literal "/dev/null/${i}"))`;
       return ports.length ? other(0) + ports.map((p, i) => `(deny network-outbound (remote ip "localhost:${p}"))${other(i + 1)}`).join("") : "";
@@ -25323,7 +25346,7 @@ var init_lock = __esm({
 import { existsSync as existsSync5 } from "node:fs";
 import { mkdir as mkdir5, realpath } from "node:fs/promises";
 import { dirname as dirname5, join as join9 } from "node:path";
-async function box(folder, tools, apart2, as2, { place: place4, first } = {}) {
+async function box(folder, tools, apart2, as2, { place: place4, first, reads: reads2 } = {}) {
   if (!canBox()) throw new Refused("Commands are off on this computer: it can’t sandbox them safely.");
   const laid = apart2 && await apart2.fill(folder, existsSync5(join9(tools.folder, "home")) ? join9(tools.folder, "home") : void 0), work = laid?.work ?? await realpath(folder), home2 = laid?.home ?? join9(place4 ?? dirname5(work), "home"), node3 = first ?? besideNode();
   if (!laid) await mkdir5(home2, { recursive: true });
@@ -25369,8 +25392,8 @@ ${no2.join("\n")}` : "";
   };
   const browsers = atHand(tools.own.cloud);
   if (browsers.length) await lay(home2);
-  const room = { work, ...as2 && { as: as2 }, home: await realpath(home2), node: node3, browsers, port: way2.port, shut: way2.close, said: said2, env: env2, apart: apart2, whole: tools.own.whole };
-  return { ...await (process.platform === "darwin" ? onMac(room) : onLinux(room)), at: work, home: home2, alone: way2.shutAll };
+  const room = { work, ...as2 && { as: as2 }, home: await realpath(home2), node: node3, browsers, port: way2.port, shut: way2.close, said: said2, env: env2, apart: apart2, whole: tools.own.whole, ...reads2 && { reads: await realpath(reads2) } };
+  return { ...await (process.platform === "darwin" ? onMac(room) : onLinux(room)), at: work, home: home2, port: way2.port, alone: way2.shutAll };
 }
 async function oneOf(ports, opens) {
   const from = Math.floor(Math.random() * ports.length);
@@ -25470,7 +25493,7 @@ async function ask3(url2, method, body, signal, most2 = 6e4) {
     throw new Cannot(`Safari didn’t answer. ${error62.name === "TimeoutError" ? "It hung for a minute." : ""}`.trim(), true);
   }
   const got = await answer.json().catch(() => null), value = got?.value;
-  if (!answer.ok || value && typeof value === "object" && typeof value.error === "string" && "message" in value && "stacktrace" in value) throw new DriverError(value?.error ?? "unknown error", value?.message ?? `It answered ${answer.status}.`);
+  if (!answer.ok || value && typeof value === "object" && typeof value.error === "string" && "message" in value && "stacktrace" in value) throw new DriverError(value?.error ?? "unknown error", value?.message ?? `It answered ${answer.status}.`, `${method} ${new URL(url2).pathname.replace(/^\/session\/[^/]+/, "") || "/session"}`);
   return got?.value;
 }
 async function session(driver, capabilities, signal) {
@@ -25495,7 +25518,8 @@ async function session(driver, capabilities, signal) {
             });
             return ask3(base2 + path, method, body, signal);
           }
-          if (error62.code === "invalid session id" || error62.code === "no such window") throw new Cannot("The Safari window of this job was closed.", true);
+          if (error62.code === "no such window") throw new Gone();
+          if (error62.code === "invalid session id") throw new Cannot("The Safari window of this job was closed.", true);
           throw error62;
         }
       }).finally(() => {
@@ -25534,17 +25558,25 @@ function keyActions(key2) {
   if (values.some((v) => v === void 0)) return;
   return [...values.map((value) => ({ type: "keyDown", value })), ...values.reverse().map((value) => ({ type: "keyUp", value }))];
 }
-var DriverError, DRIVER, pause4, letters;
+var DriverError, Gone, DRIVER, pause4, letters;
 var init_webdriver = __esm({
   "packages/runner/src/webdriver.ts"() {
     "use strict";
     init_page();
     DriverError = class extends Error {
       code;
-      constructor(code3, message) {
-        super(message);
+      /** Safari said no and not why. It does that while a new tab takes its place in front, and a moment later the same question is answered. */
+      mute;
+      constructor(code3, message, asked3 = "") {
+        super(message.trim() || `Safari said no${asked3 && ` to ${asked3}`}, and not why.`);
         this.name = "DriverError";
         this.code = code3;
+        this.mute = !message.trim();
+      }
+    };
+    Gone = class extends Cannot {
+      constructor() {
+        super("The Safari window of this job was closed.", true);
       }
     };
     DRIVER = "/usr/bin/safaridriver";
@@ -26199,8 +26231,22 @@ function safariPage(s2, { phone: phone2, guard, calm: calm2, broken: broken2 }) 
   const to = (x, y, duration3 = 0) => ({ type: "pointerMove", duration: duration3, x: Math.round(x), y: Math.round(y), origin: "viewport" });
   const down = (button = 0) => ({ type: "pointerDown", button }), up2 = (button = 0) => ({ type: "pointerUp", button }), wait = (duration3) => ({ type: "pause", duration: duration3 });
   const execute = (script) => s2.send("POST", "/execute/sync", { script, args: [] });
-  const between2 = (error62) => error62 instanceof DriverError && /javascript error|stale|unknown error|no such (frame|execution)|script timeout/.test(error62.code) && /unload|navigat|context|destroy|frame|page|cancel/i.test(error62.message);
+  const between2 = (error62) => error62 instanceof DriverError && (error62.mute || /javascript error|stale|unknown error|no such (frame|execution)|script timeout/.test(error62.code) && /unload|navigat|context|destroy|frame|page|cancel/i.test(error62.message));
+  async function still(what, stays = false) {
+    try {
+      return await what();
+    } catch (error62) {
+      if (stays || !(error62 instanceof Gone)) throw error62;
+      await follow();
+      return what();
+    }
+  }
+  let kept2 = false;
   async function ask4(name, ...args) {
+    kept2 = name === "keep" || kept2 && name !== "isKept" && acts.has(name);
+    return still(() => asked3(name, args), acts.has(name));
+  }
+  async function asked3(name, args) {
     for (let i = 0; ; i++) {
       try {
         const got = await execute(`return ${ask(name, args)}`);
@@ -26214,17 +26260,43 @@ function safariPage(s2, { phone: phone2, guard, calm: calm2, broken: broken2 }) 
     }
   }
   let hide2 = (v) => v;
-  const address = async () => {
+  const address = () => still(async () => {
     const url2 = await s2.send("GET", "/url");
     await guard(url2);
     return url2;
-  };
+  }, kept2);
+  let tabs = [];
   async function follow() {
     const all = await s2.send("GET", "/window/handles").catch(() => []), now2 = await s2.send("GET", "/window").catch(() => "");
-    if (all.length && (!now2 || all.length > tabs) && all.at(-1) !== now2) await s2.send("POST", "/window", { handle: all.at(-1) });
-    tabs = all.length || tabs;
+    if (!all.length) return;
+    const were = [.../* @__PURE__ */ new Set([...tabs, now2])].filter((t2) => all.includes(t2)), came = all.filter((t2) => !were.includes(t2));
+    tabs = [...were, ...came];
+    const to2 = came.at(-1) ?? (all.includes(now2) ? now2 : tabs.at(-1));
+    if (to2 === now2) return;
+    for (let i = 0; ; i++) try {
+      await s2.send("POST", "/window", { handle: to2 });
+      await execute("return true");
+      return;
+    } catch (error62) {
+      if (!(error62 instanceof DriverError || error62 instanceof Cannot) || i > 40) throw error62;
+      if (!(await s2.send("GET", "/window/handles").catch(() => [])).includes(to2)) return follow();
+      await pause5(50);
+    }
   }
-  let tabs = 1;
+  async function once3(press) {
+    try {
+      await press();
+    } catch (error62) {
+      if (kept2 || !(error62 instanceof Gone || error62 instanceof DriverError && error62.mute)) throw error62;
+      for (let i = 0; ; i++) {
+        const now2 = await s2.send("GET", "/window").catch(() => ""), all = await s2.send("GET", "/window/handles").catch(() => []);
+        if (all.length && !all.includes(now2)) break;
+        if (!all.length || i > 20) throw error62;
+        await pause5(50);
+      }
+    }
+    await follow();
+  }
   const secrets = [];
   let heard2 = "";
   const tell2 = async (name, args, idle) => {
@@ -26249,7 +26321,19 @@ function safariPage(s2, { phone: phone2, guard, calm: calm2, broken: broken2 }) 
   }
   async function shot(idle) {
     const take = async () => Buffer.from(await s2.send("GET", "/screenshot", void 0, idle && !secrets.length), "base64");
-    if (!secrets.length) return take();
+    const behind2 = (error62) => !idle && (error62 instanceof Gone || error62 instanceof DriverError && error62.mute);
+    const change = async () => {
+      await follow();
+      await address();
+      await pause5(50);
+      await address();
+    };
+    if (!secrets.length) for (let i = 0; ; i++) try {
+      return await take();
+    } catch (error62) {
+      if (!behind2(error62) || i > 20) throw error62;
+      await change();
+    }
     for (let i = 0; i < 24; i++) try {
       await look3(idle);
       const before = heard2, some = places.length > 0;
@@ -26261,8 +26345,9 @@ function safariPage(s2, { phone: phone2, guard, calm: calm2, broken: broken2 }) 
       if (!open5) return data;
       if (idle) break;
     } catch (error62) {
-      if (idle || !between2(error62)) throw error62;
-      await pause5(40);
+      if (idle || !between2(error62) && !behind2(error62)) throw error62;
+      if (behind2(error62)) await change();
+      else await pause5(40);
     }
     throw new DriverError("unknown error", "The page kept showing a secret in new places, so we couldn’t take a picture with it covered.");
   }
@@ -26300,7 +26385,7 @@ function safariPage(s2, { phone: phone2, guard, calm: calm2, broken: broken2 }) 
       await pause5(50);
     },
     address,
-    title: () => s2.send("GET", "/title"),
+    title: () => still(() => s2.send("GET", "/title")),
     ask: ask4,
     async begin(code3) {
       begin3.push(code3);
@@ -26320,9 +26405,8 @@ function safariPage(s2, { phone: phone2, guard, calm: calm2, broken: broken2 }) 
     },
     async click(x, y, { twice, right }) {
       if (phone2 && right) throw new Stuck("A phone has no right button.");
-      const once3 = phone2 ? [down(), wait(40), up2()] : [down(right ? 2 : 0), wait(30), up2(right ? 2 : 0)];
-      await pointer(phone2 ? "touch" : "mouse", [to(x, y), ...once3, ...twice ? [wait(60), ...once3] : []]);
-      await follow();
+      const press = phone2 ? [down(), wait(40), up2()] : [down(right ? 2 : 0), wait(30), up2(right ? 2 : 0)];
+      await once3(() => pointer(phone2 ? "touch" : "mouse", [to(x, y), ...press, ...twice ? [wait(60), ...press] : []]));
     },
     async move(x, y) {
       if (phone2) throw new Stuck("A phone has no pointer, so nothing can be pointed at without pressing it.");
@@ -26358,14 +26442,11 @@ function safariPage(s2, { phone: phone2, guard, calm: calm2, broken: broken2 }) 
     async press(key2) {
       const actions = keyActions(key2);
       if (!actions) throw new Stuck(`There’s no key called “${key2}”. Use names like Enter, Escape, Tab, ArrowDown, Control+K.`);
-      try {
-        await s2.send("POST", "/actions", { actions: [{ type: "key", id: "keys", actions }] });
-      } catch (error62) {
+      await once3(() => s2.send("POST", "/actions", { actions: [{ type: "key", id: "keys", actions }] }).catch(async (error62) => {
         const field = phone2 && error62 instanceof DriverError ? Object.values(await s2.send("GET", "/element/active").catch(() => ({})))[0] : void 0;
         if (!field) throw error62;
         await s2.send("POST", `/element/${field}/value`, { text: actions.filter((a) => a.type === "keyDown").map((a) => a.value).join("") });
-      }
-      await follow();
+      }));
     },
     async size(width, height) {
       if (phone2) throw new Stuck("You can’t resize the window on an iPhone.");
@@ -26406,6 +26487,10 @@ function safariPage(s2, { phone: phone2, guard, calm: calm2, broken: broken2 }) 
               came = true;
             }
           } catch (error62) {
+            if (error62 instanceof Gone) {
+              await pause5(100);
+              continue;
+            }
             if (error62 instanceof Cannot) return;
             if (!(error62 instanceof DriverError)) return;
           }
@@ -26690,6 +26775,7 @@ var quietWorker = `(() => { const C = window.ServiceWorkerContainer; if (!C) ret
 } })()`;
 function page(first, touch, end, phone2) {
   let tab = first;
+  const tabs = [first];
   const coming = /* @__PURE__ */ new Map();
   let left2;
   const framesThere = async (name) => {
@@ -26772,23 +26858,48 @@ function page(first, touch, end, phone2) {
     });
     t2.on("popup", (p) => {
       watch2(p);
+      tabs.push(p);
       tab = p;
     });
     t2.on("close", () => {
-      if (t2 !== first && tab === t2) tab = first;
+      const at = tabs.indexOf(t2);
+      if (at >= 0) tabs.splice(at, 1);
+      if (tab === t2) tab = tabs.at(-1) ?? t2;
     });
   };
   watch2(first);
   let hide2 = (v) => v;
   const values = /* @__PURE__ */ new Set();
-  async function patient(what) {
-    for (let i = 0; ; i++) try {
-      return await what();
+  const wentOn = async (t2, error62) => {
+    const text4 = String(error62.message);
+    if (!closedOff.test(text4) || /crash/i.test(text4)) return false;
+    for (let i = 0; tab === t2 && i < 20; i++) await pause3(25);
+    return tab !== t2 && t2.isClosed() && !tab.isClosed() && first.context().browser()?.isConnected() !== false;
+  };
+  let kept2 = false;
+  const once3 = async (press) => {
+    const t2 = tab;
+    try {
+      await press();
     } catch (error62) {
-      const text4 = String(error62.message);
-      if (closedOff.test(text4)) throw new Cannot(/crash/i.test(text4) ? "The browser crashed on this page." : "The browser was closed.", true);
-      if (i > 60 || !between.test(text4)) throw error62;
-      await pause3(50);
+      if (kept2 || !await wentOn(t2, error62)) throw error62;
+    }
+  };
+  async function patient(what, moves = false) {
+    for (let i = 0; ; i++) {
+      const t2 = tab;
+      try {
+        return await what();
+      } catch (error62) {
+        const text4 = String(error62.message);
+        if (moves && await wentOn(t2, error62)) {
+          moves = false;
+          continue;
+        }
+        if (closedOff.test(text4)) throw new Cannot(/crash/i.test(text4) ? "The browser crashed on this page." : "The browser was closed.", true);
+        if (i > 60 || !between.test(text4)) throw error62;
+        await pause3(50);
+      }
     }
   }
   return {
@@ -26806,17 +26917,20 @@ function page(first, touch, end, phone2) {
       await patient(() => tab.goBack({ waitUntil: "commit", timeout: 15e3 }));
     },
     address: async () => tab.url(),
-    title: () => patient(() => tab.title()),
-    ask: (name, ...args) => patient(async () => {
-      const code3 = ask(name, args);
-      for (let i = 0; i < 40; i++) {
-        const got = await unlessLeft(tab.evaluate(code3));
-        if ("is" in got) return settle2(got.is, hide2);
-        await unlessLeft(tab.evaluate(kitSource));
-        for (const b of begin3) await unlessLeft(tab.evaluate(b));
-      }
-      throw new Cannot("The page wouldn’t let us look at it.");
-    }),
+    title: () => patient(() => tab.title(), true),
+    ask: (name, ...args) => {
+      kept2 = name === "keep" || kept2 && name !== "isKept" && acts.has(name);
+      return patient(async () => {
+        const code3 = ask(name, args);
+        for (let i = 0; i < 40; i++) {
+          const got = await unlessLeft(tab.evaluate(code3));
+          if ("is" in got) return settle2(got.is, hide2);
+          await unlessLeft(tab.evaluate(kitSource));
+          for (const b of begin3) await unlessLeft(tab.evaluate(b));
+        }
+        throw new Cannot("The page wouldn’t let us look at it.");
+      }, !acts.has(name));
+    },
     async begin(code3) {
       begin3.push(code3);
       await first.context().addInitScript(code3);
@@ -26831,8 +26945,7 @@ function page(first, touch, end, phone2) {
     run: (code3) => patient(() => tab.evaluate(code3)),
     async click(px, py, { twice, right }) {
       const tap = touch && !twice && !right, [x, y] = await inWindow(px, py, tap);
-      if (tap) await tab.touchscreen.tap(x, y);
-      else await tab.mouse.click(x, y, { button: right ? "right" : "left", clickCount: twice ? 2 : 1, delay: 30 });
+      await once3(() => tap ? tab.touchscreen.tap(x, y) : tab.mouse.click(x, y, { button: right ? "right" : "left", clickCount: twice ? 2 : 1, delay: 30 }));
     },
     move: async (x, y) => tab.mouse.move(...await inWindow(x, y), { steps: 6 }),
     async drag(from, to) {
@@ -26900,12 +27013,12 @@ function page(first, touch, end, phone2) {
         });
       }
     },
-    press: (key2) => tab.keyboard.press(key2),
+    press: (key2) => once3(() => tab.keyboard.press(key2)),
     size: (width, height) => tab.setViewportSize({ width, height }),
     picture: ({ whole: whole2, small: small4 } = {}) => patient(async () => {
       const long2 = whole2 ? await tooLong() : {};
       return { type: small4 ? "jpg" : "png", data: await veil2.safe(tab, (masks) => tab.screenshot({ ...masks, type: small4 ? "jpeg" : "png", ...small4 && { quality: 82 }, fullPage: !!whole2, timeout: 2e4, caret: "initial", scale: "device", ...long2 })) };
-    }),
+    }, true),
     async film(on) {
       const size3 = tab.viewportSize(), k = Math.min(2, 1920 / Math.max(size3.width, size3.height)), one = tab, { add: add2, end: end2 } = veil2.film(on);
       await one.screencast.start({ size: { width: Math.round(size3.width * k), height: Math.round(size3.height * k) }, quality: 92, onFrame: (f) => {
@@ -28833,6 +28946,12 @@ function begin2(line2, { folder, first, ...options } = {}) {
     get memory() {
       return looks.memory;
     },
+    get busy() {
+      return looks.busy;
+    },
+    get pids() {
+      return looks.pids;
+    },
     async end() {
       const [seen] = await Promise.all([looks.end(), over]), inside4 = [...told.matchAll(/^busy ([\d.]+)$/gm)].at(-1), exact = inside4 ? +inside4[1] : ended(told);
       const strays = seen.strays, largest = Math.max(0, ...[...told.matchAll(/^\s*(\d+)\s+maximum resident set size/gm)].map((m) => +m[1] / 2 ** 20)), alone3 = !seen.memory && largest > 0;
@@ -28891,6 +29010,9 @@ var Family = class {
     this.memory = Math.max(this.memory, memory);
     this.#most = Math.max(this.#most, now2);
   }
+  get pids() {
+    return [...this.#alive];
+  }
   /** Strays that ran at the last look. */
   get lost() {
     return [...this.#strays].filter((pid) => this.#alive.has(pid));
@@ -28913,6 +29035,10 @@ function watch(pid, folder) {
   const family = new Family(pid), { stop, look: look3 } = process.platform === "linux" ? watchLinux(family) : process.platform === "darwin" ? watchMac(family, folder) : blind;
   return { get memory() {
     return family.memory;
+  }, get busy() {
+    return family.busy;
+  }, get pids() {
+    return family.pids;
   }, look: look3, async end() {
     await stop();
     return { busy: family.busy, memory: family.memory, strays: family.strays, shut: family.shut };
@@ -29345,17 +29471,48 @@ async function arrives(input2, work, tools, kept2, here) {
 init_src();
 import { closeSync as closeSync3, constants as constants5, createReadStream as createReadStream2, createWriteStream, fstatSync as fstatSync2 } from "node:fs";
 import { lstat as lstat2, mkdir as mkdir7, open as open4, readdir as readdir4, readlink as readlink2, realpath as realpath2, stat, writeFile as writeFile3 } from "node:fs/promises";
-import { randomUUID as randomUUID2 } from "node:crypto";
+import { createHash as createHash6, randomUUID as randomUUID2 } from "node:crypto";
 import { join as join14 } from "node:path";
 import { Readable } from "node:stream";
 import { pipeline as pipeline2 } from "node:stream/promises";
-import { createGzip } from "node:zlib";
+import { createGzip, gzipSync } from "node:zlib";
+
+// packages/runner/src/git.ts
+var GIT = ".git-way";
+var ASKED = "git.invalid";
+var TEST = "ROOMIER_TEST_FILE";
+var git = String.raw`#!/bin/sh
+me=${"${0%/*}"}; home=${"${me%/*}"}; set -f; old=$IFS; IFS=:; way=
+for d in $PATH; do [ "$d" = "$me" ] || way=${"${way:+$way:}${d:-.}"}; done
+IFS=$old; set +f; PATH=$way; export PATH
+real() { exec git "$@"; }
+[ -z "${"${GIT_DIR-}"}" ] || real "$@"
+if [ "${"${1-}"}" = -C ]; then cd "$2" 2>/dev/null || real "$@"; shift 2; fi
+at=$(pwd -P); root=; read -r root <"$home/.root" 2>/dev/null
+case ${"${1-}"} in ""|clone|version|--version|-v|help|--help|-h|--exec-path*) real "$@";; esac
+# Made anew right here it would be the project's own.
+if [ "$1" = init ]; then dir=; word=; for w in "$@"; do [ -z "$word" ] || { word=; continue; }; case $w in init|-q|--*) ;; -b) word=1;; *) dir=1;; esac; done; [ "$at" != "$root" ] || [ "$dir" ] && real "$@"; fi
+case $at/ in "$home"/.beside/*) ;; "$root"/*) up=$at; while [ "$up" != "$root" ]; do [ ! -e "$up/.git" ] || real "$@"; up=${"${up%/*}"}; done; [ ! -e "$root/.git/objects" ] || real "$@"
+  way=; read -r way <"$home/.way" 2>/dev/null
+  if [ "$way" ]; then
+    out=$home/.git-said-$$; is=$(printf '%s\0' "$root" "${'${at#"$root"}'}" "$@" | curl -qsS -m 20 -x "http://127.0.0.1:$way" --data-binary @- -o "$out" -w '%{http_code}' http://${ASKED}/ 2>/dev/null)
+    case $is in 200|201) cat "$out"; rm -f "$out"; exit $((is - 200));; esac; rm -f "$out"
+  fi;;
+*) real "$@";; esac
+is=$(printf '%s' "$*" | tr -d '\000-\037\177"\\' | cut -c1-120)
+{ case ${"${ROOMIER_TEST_FILE-}"} in ""|*[\\\"]*) ;; *) printf 'by "[\\"git\\",\\"%s\\",\\"%s\\"]"\n' "$is" "$ROOMIER_TEST_FILE";; esac; printf 'git "%s"\n' "$is"; } >>"$home/.asked" 2>/dev/null
+real "$@"
+`;
 
 // packages/runner/src/asks.ts
 var asks = String.raw`'use strict'
 const { appendFileSync: write } = require('node:fs'), { syncBuiltinESMExports } = require('node:module'), { fileURLToPath } = require('node:url')
 const to = __dirname + '/.asked', told = new Set()
-const note = (kind, what) => { const line = kind + ' ' + JSON.stringify(what); if (told.has(line) || told.size > 5000) return; told.add(line); try { write(to, line + '\n') } catch {} }
+// Node gives each test file a program of its own. So which of them it was that asked can be told, and only that one has to stay (parts.ts). Not for what every program asks.
+const test = process.env.NODE_TEST_CONTEXT && process.argv[1], EVERY = /^(npm_|NODE_|TERM|CI$|DEBUG|COLOR|NO_|FORCE_|LANG|LC_|HOME$|TMP|TEMP|USER|SHELL$|TZ$|WT_|CI_|XDG_)/
+const note = (kind, what) => { const line = kind + ' ' + JSON.stringify(what); if (told.has(line) || told.size > 5000) return; told.add(line); const by = test && !(kind === 'env' && EVERY.test(what)) && told.size < 300 ? 'by ' + JSON.stringify(JSON.stringify([kind, what, test])) + '\n' : ''; try { write(to, by + line + '\n') } catch {} }
+// So that whatever it starts can say it too (git.ts).
+if (test) process.env.${TEST} = test
 const watched = new WeakSet()
 const watch = env => {
   if (!env || typeof env !== 'object' || watched.has(env)) return env
@@ -29371,7 +29528,7 @@ let env = watch(process.env)
 Object.defineProperty(process, 'env', { get: () => env, set(v) { env = watch(v) }, enumerable: true, configurable: true })
 globalThis[Symbol.for('roomier.watch')] = watch
 
-// Which system it is: only when the project itself asks. Its packages ask all the time, and were put in for this one.
+// Which system it is, and which processor: only when the project itself asks. Its packages ask all the time, and were put in for this one.
 const asker = () => {
   const was = Error.stackTraceLimit; Error.stackTraceLimit = 6
   const lines = (new Error().stack ?? '').split('\n').slice(1).filter(l => !l.includes(__filename)); Error.stackTraceLimit = was
@@ -29381,15 +29538,50 @@ const asker = () => {
   return /\/node_modules\/(?!\.)/.test(path) ? undefined : path
 }
 let sure = 0
-const system = () => { if (sure > 20000) return; sure++; const by = asker(); if (by) note('system', by) }
-for (const name of ['platform', 'arch']) { const is = process[name]; Object.defineProperty(process, name, { get() { system(); return is }, set(v) { Object.defineProperty(process, name, { value: v, writable: true, enumerable: true, configurable: true }) }, enumerable: true, configurable: true }) }
+const system = name => { if (sure > 20000) return; sure++; const by = asker(); if (by) note(/^(arch|machine)$/.test(name) ? 'arch' : 'system', by) }
+for (const name of ['platform', 'arch']) { const is = process[name]; Object.defineProperty(process, name, { get() { system(name); return is }, set(v) { Object.defineProperty(process, name, { value: v, writable: true, enumerable: true, configurable: true }) }, enumerable: true, configurable: true }) }
 const os = require('node:os')
-for (const name of ['platform', 'type', 'arch', 'release', 'version', 'machine']) { const is = os[name]; os[name] = Object.assign(function () { system(); return is() }, is) }
+for (const name of ['platform', 'type', 'arch', 'release', 'version', 'machine']) { const is = os[name]; os[name] = Object.assign(function () { system(name); return is() }, is) }
 
 // Names it wants to reach. What goes through the proxy is heard at the door, this is for the rest.
 const dns = require('node:dns'), local = h => !h || /^(localhost|.*\.localhost|[\d.]+|.*:.*)$/i.test(h) || h === os.hostname()
 for (const [on, name] of [[dns, 'lookup'], [dns.promises, 'lookup'], [dns, 'resolve'], [dns.promises, 'resolve']]) { const is = on[name]; on[name] = Object.assign(function (host, ...rest) { if (typeof host === 'string' && !local(host)) note('host', host); return is.call(this, host, ...rest) }, is) }
+
+// A script that stands outside of any project came with nothing but what it imports (beside.ts). What else it looks for of the laptop's, in vain, is told by name: there it may lie.
+let beside = false; try { beside = require('node:fs').statSync(__dirname + '/.beside').isDirectory() } catch {}
+if (beside) {
+  const fs = require('node:fs'), { resolve } = require('node:path'), base = __dirname + '/.beside/'
+  const full = p => { try { return typeof p === 'string' ? resolve(p) : Buffer.isBuffer(p) ? resolve(p.toString()) : p && p.href ? fileURLToPath(p) : undefined } catch {} }
+  const place = f => f && /^\/(Users|home|Volumes|tmp|var|private\/(tmp|var))\//.test(f), there = f => { try { real(f); return true } catch { return false } }, real = fs.lstatSync
+  const miss = (p, e) => { const f = full(p); if (place(f) && (!e || /^(ENOENT|EACCES|EPERM|ENOTDIR)$/.test(e.code))) note('file', f) }
+  // Whoever adds to a file, or takes one away, hears nothing when there is none.
+  const adds = (name, a) => /^(appendFile|rm|unlink)/.test(name) || /^(open|createWriteStream|writeFile)/.test(name) && /^a/.test(String(a[1]?.flags ?? a[1]?.flag ?? (typeof a[1] === 'string' && name.startsWith('open') ? a[1] : '')))
+  const before = (name, a) => { const f = full(a[0]); if (/^(readdir|opendir|glob)/.test(name)) { if (f && (f + '/').startsWith(base)) note('list', f) } else if (adds(name, a) && !there(f)) miss(a[0]) }
+  const names = ['access', 'stat', 'lstat', 'open', 'readFile', 'readdir', 'opendir', 'realpath', 'readlink', 'copyFile', 'cp', 'rename', 'appendFile', 'rm', 'unlink', 'truncate', 'utimes', 'chmod', 'writeFile']
+  for (const name of names) {
+    const sync = fs[name + 'Sync'], back = fs[name], later = fs.promises[name]
+    if (sync) fs[name + 'Sync'] = Object.assign(function (...a) { before(name, a); try { const is = sync.apply(this, a); if (is === undefined && /stat$/.test(name)) miss(a[0]); return is } catch (e) { miss(a[0], e); throw e } }, sync)
+    if (back) fs[name] = Object.assign(function (...a) { before(name, a); const cb = a.at(-1); if (typeof cb === 'function') a[a.length - 1] = function (e, ...rest) { if (e) miss(a[0], e); return cb.call(this, e, ...rest) }; return back.apply(this, a) }, back)
+    if (later) fs.promises[name] = Object.assign(function (...a) { before(name, a); return later.apply(this, a).catch(e => { miss(a[0], e); throw e }) }, later)
+  }
+  for (const name of ['existsSync', 'exists']) { const is = fs[name]; fs[name] = Object.assign(function (p, ...rest) { if (!there(full(p))) miss(p); return is.call(this, p, ...rest) }, is) }
+  for (const name of ['createReadStream', 'createWriteStream']) { const is = fs[name]; fs[name] = Object.assign(function (...a) { before(name, a); return is.apply(this, a).on('error', e => miss(a[0], e)) }, is) }
+}
 syncBuiltinESMExports()
+
+// Where this command has a way for its browsers (live.ts), they are told so. Firefox and Safari's engine hear it from nobody but Playwright, and a page without its pictures would be a wrong answer nobody notices.
+let out; try { out = +require('node:fs').readFileSync(__dirname + '/.way', 'utf8') } catch {}
+if (out) globalThis[Symbol.for('roomier.way')] = all => {
+  for (const name of ['chromium', 'firefox', 'webkit']) for (const [how, at] of [['launch', 0], ['launchServer', 0], ['launchPersistentContext', 1]]) {
+    const type = all?.[name], is = type?.[how]; if (typeof is !== 'function') continue
+    type[how] = function (...given) {
+      const own = given[at]?.proxy ?? (this._defaultLaunchOptions ?? this._playwright?._defaultLaunchOptions)?.proxy
+      if (!own) { while (given.length < at) given.push(undefined); given[at] = { ...given[at], proxy: { server: 'http://127.0.0.1:' + out, bypass: 'localhost,127.0.0.1,[::1]' } } }
+      // They need somebody's desktop, and a command that was sent has none.
+      return Promise.resolve(is.apply(this, given)).catch(e => { if (name !== 'chromium' && /SIGABRT|SIGILL|SIGTRAP|Abort trap|Illegal instruction/.test(String(e?.message))) note('desktop', name); throw e })
+    }
+  }
+}
 
 // Jest gives each test file a copy of the settings, made before we could see it asked.
 try {
@@ -29399,6 +29591,7 @@ try {
       const mended = text.replace('newProcess.env = createProcessEnv()', "newProcess.env = globalThis[Symbol.for('roomier.watch')](createProcessEnv())")
       if (mended !== text) text = mended; else if (/createProcessEnv/.test(text)) note('blind', 'jest')
     }
+    if (out && /[\\/]playwright-core[\\/]index\.js$/.test(name)) text += "\n;globalThis[Symbol.for('roomier.way')](module.exports)"
     return is.call(this, text, name, ...rest)
   }
 } catch { note('blind', 'node') }
@@ -29422,6 +29615,8 @@ function inPlace(path) {
 // packages/runner/src/back.ts
 var MOST6 = 1e8;
 var FILES2 = 2e4;
+var COPIED = 5e9;
+var SMALL = 1e3;
 var TAKEN = /^\/(usr|bin|sbin|lib|lib64|etc|opt|proc|dev|run|sys|boot|root)(\/|$)|^\/home\/agent(\/|$)/;
 var placeFor = (at) => /^\/[^/\0]+\/[^/\0]/.test(at) && !TAKEN.test(at) && !at.split("/").some((p) => p === ".." || p === ".") ? at.replace(/\/+$/, "") : `/roomier-work/${randomUUID2()}`;
 async function see(folder) {
@@ -29446,6 +29641,8 @@ async function listens(home2) {
   await mkdir7(home2, { recursive: true });
   await writeFile3(join14(home2, ".asks.cjs"), asks);
   await writeFile3(join14(home2, ".asked"), "");
+  await mkdir7(join14(home2, GIT), { recursive: true });
+  await writeFile3(join14(home2, GIT, "git"), git, { mode: 493 });
 }
 async function heard(home2) {
   try {
@@ -29461,6 +29658,15 @@ async function heard(home2) {
     return 'blind "gone"';
   }
 }
+var asksOf = async (home2) => [...new Set((await heard(home2)).split("\n").filter(Boolean))].flatMap((l) => {
+  const i = l.indexOf(" ");
+  try {
+    return [[l.slice(0, i), String(JSON.parse(l.slice(i + 1)))]];
+  } catch {
+    return [];
+  }
+});
+var CHANGED = "A file changed while it was being read.";
 async function* whole(path, size3) {
   const file3 = inPlace(path);
   let n2 = 0;
@@ -29472,9 +29678,9 @@ async function* whole(path, size3) {
   } finally {
     closeSync3(file3);
   }
-  if (n2 !== size3) throw new Error("A file changed while it was being read.");
+  if (n2 !== size3) throw new Error(CHANGED);
 }
-async function bringing({ env: env2 }, { work, home: home2, root: root2, alone: alone3, room }, tools) {
+async function bringing({ env: env2 }, { work, home: home2, root: root2, alone: alone3, room, beside, lies }, tools) {
   if (room) await room.opens();
   else await listens(home2);
   home2 = await realpath2(home2);
@@ -29483,59 +29689,74 @@ async function bringing({ env: env2 }, { work, home: home2, root: root2, alone: 
   return {
     line(run3) {
       const { NODE_OPTIONS = "", ...rest2 } = env2, unset = OURS.filter((n2) => !(n2 in rest2));
-      return `unset ${unset.join(" ") || "_"}; ${Object.entries(rest2).map(([k, v]) => `export ${k}=${quoted2(v)}; `).join("")}export NODE_OPTIONS="--require=$HOME/.asks.cjs "${quoted2(NODE_OPTIONS)}
+      return `unset ${unset.join(" ") || "_"}; ${Object.entries(rest2).map(([k, v]) => `export ${k}=${quoted2(v)}; `).join("")}export NODE_OPTIONS="--require=$HOME/.asks.cjs "${quoted2(NODE_OPTIONS)}; pwd -P >"$HOME/.root"; export PATH="$HOME/${GIT}:$PATH"
 ${run3}`;
     },
     tap(piece, n2) {
       held += piece.length;
       if (held <= MOST6) said2.push([n2, piece]);
     },
+    asks: async () => ({ asked: await asksOf(home2), hosts: [...hosts] }),
     async end(folder, code3) {
-      if (!(await lstat2(folder)).isDirectory()) throw new Error("The folder of the job is gone.");
-      folder = await realpath2(folder);
-      const after = await see(folder), files = [], gone2 = [...before.keys()].filter((p) => !after.has(p));
-      let size3 = held;
-      for (const [path, is] of after) if (before.get(path) !== is) {
-        const s2 = await lstat2(join14(folder, path));
-        if (s2.isSymbolicLink()) {
-          files.push({ path, mode: 511, size: 0, link: await readlink2(join14(folder, path)) });
-          continue;
-        }
-        files.push({ path, mode: s2.mode & 511, size: s2.size });
-        size3 += s2.size;
+      for (let i = 0; ; i++) try {
+        return await ends(folder, code3);
+      } catch (e) {
+        if (i >= 4 || e.code !== "ENOENT" && e.message !== CHANGED) throw e;
       }
-      const over = size3 > MOST6 || files.length + gone2.length > FILES2;
-      const asked3 = [...new Set((await heard(home2)).split("\n").filter(Boolean))].flatMap((l) => {
-        const i = l.indexOf(" ");
-        try {
-          return [[l.slice(0, i), String(JSON.parse(l.slice(i + 1)))]];
-        } catch {
-          return [];
-        }
-      });
-      const all = {
-        root: root2,
-        code: code3,
-        system: process.platform,
-        arch: process.arch,
-        node: process.version,
-        hosts: [...hosts],
-        asked: asked3,
-        said: over ? [] : said2.map(([n2, b]) => [n2, b.toString("base64")]),
-        files: over ? [] : files,
-        gone: over ? [] : gone2,
-        ...over && { over: true }
-      };
-      const head = Buffer.from(JSON.stringify(all)), length = Buffer.alloc(4), to = join14(tools.folder, backFile);
-      length.writeUInt32BE(head.length);
-      await pipeline2(Readable.from((async function* () {
-        yield length;
-        yield head;
-        for (const f of all.files) if (f.link === void 0 && f.size) yield* whole(join14(folder, f.path), f.size);
-      })()), createGzip({ level: 4 }), createWriteStream(to, { mode: 384 }));
-      tools.files.push({ name: backFile, type: "application/gzip", size: (await stat(to)).size });
     }
   };
+  async function ends(folder, code3) {
+    if (!(await lstat2(folder)).isDirectory()) throw new Error("The folder of the job is gone.");
+    folder = await realpath2(folder);
+    const after = await see(folder), files = [], gone2 = [...before.keys()].filter((p) => !after.has(p));
+    const has = lies?.();
+    let size3 = held, copied = 0;
+    for (const [path, is] of after) if (before.get(path) !== is) {
+      const s2 = await lstat2(join14(folder, path));
+      if (s2.isSymbolicLink()) {
+        files.push({ path, mode: 511, size: 0, link: await readlink2(join14(folder, path)) });
+        continue;
+      }
+      let like, hash2 = "";
+      if (has?.size && s2.size >= SMALL) {
+        const all2 = createHash6("sha256");
+        for await (const piece of whole(join14(folder, path), s2.size)) all2.update(piece);
+        like = has.get(hash2 = all2.digest("hex"));
+      }
+      files.push({ path, mode: s2.mode & 511, size: s2.size, ...like !== void 0 && { like: { path: like, hash: hash2 } } });
+      if (like === void 0) size3 += s2.size;
+      else copied += s2.size;
+    }
+    const made2 = beside?.made() ?? [];
+    for (const f of made2) size3 += f.size;
+    const over = size3 > MOST6 || copied > COPIED || files.length + made2.length + gone2.length > FILES2;
+    const asked3 = await asksOf(home2);
+    const all = {
+      root: root2,
+      code: code3,
+      system: process.platform,
+      arch: process.arch,
+      node: process.version,
+      hosts: [...hosts],
+      asked: asked3,
+      said: over ? [] : said2.map(([n2, b]) => [n2, b.toString("base64")]),
+      files: over ? [] : files,
+      gone: over ? [] : gone2,
+      ...beside && { beside: { at: beside.base, files: over ? [] : made2.map(({ at: _, ...f }) => f) } },
+      ...over && { over: true }
+    };
+    const head = Buffer.from(JSON.stringify(all)), length = Buffer.alloc(4), to = join14(tools.folder, backFile);
+    length.writeUInt32BE(head.length);
+    await pipeline2(Readable.from((async function* () {
+      yield length;
+      yield head;
+      for (const f of all.files) if (f.link === void 0 && !f.like && f.size) yield* whole(join14(folder, f.path), f.size);
+      if (!over) {
+        for (const f of made2) if (f.size) yield* whole(f.at, f.size);
+      }
+    })()), createGzip({ level: 4 }), createWriteStream(to, { mode: 384 }));
+    tools.files.push({ name: backFile, type: "application/gzip", size: (await stat(to)).size });
+  }
 }
 
 // packages/runner/src/command.ts
@@ -29695,15 +29916,16 @@ var gitLine = (repo, ref) => {
   if (u.protocol !== "https:" || u.username || u.password) throw new Refused("Only public https Git URLs work here.");
   if (ref !== void 0 && (ref.startsWith("-") || !/^[\w./@+-]+$/.test(ref))) throw new Refused("That isn’t a valid branch, tag or commit.");
   const q = (s2) => `'${s2.replace(/'/g, `'\\''`)}'`;
-  const git = "git -c core.hooksPath=/dev/null -c protocol.file.allow=never -c protocol.ext.allow=never";
-  return `${git} init -q . && ${git} remote add origin ${q(u.href)} && ${git} fetch -q --depth 1 origin ${q(ref ?? "HEAD")} && ${git} checkout -q FETCH_HEAD`;
+  const git2 = "git -c core.hooksPath=/dev/null -c protocol.file.allow=never -c protocol.ext.allow=never";
+  return `${git2} init -q . && ${git2} remote add origin ${q(u.href)} && ${git2} fetch -q --depth 1 origin ${q(ref ?? "HEAD")} && ${git2} checkout -q FETCH_HEAD`;
 };
 function plainEnv() {
   const out = { CI: "1", TERM: "dumb", NO_COLOR: "1" };
   for (const name of ["PATH", "HOME", "USER", "LOGNAME", "SHELL", "LANG", "LC_ALL", "TMPDIR", "TZ", "SYSTEMROOT", "DEVELOPER_DIR"]) if (process.env[name]) out[name] = process.env[name];
   return out;
 }
-async function run2(line2, { cwd, env: env2, tools, hide: hide2, count, tap, end: endThere }) {
+var WAITS = 0.15;
+async function run2(line2, { cwd, env: env2, tools, hide: hide2, count, tap, still, turn, end: endThere }) {
   const { signal } = tools;
   signal.throwIfAborted();
   if ("program" in line2 && !isThere2(line2.program, cwd, env2.PATH)) throw new Cannot(`There’s no program ${line2.program} on this machine.`);
@@ -29719,8 +29941,8 @@ async function run2(line2, { cwd, env: env2, tools, hide: hide2, count, tap, end
     clearTimeout(soon);
     soon = void 0;
     next2 = performance.now() + NOTES;
-    const ended2 = Math.max(out.lastIndexOf("\n"), out.lastIndexOf("\r")) + 1, last2 = hide2(sure(out.slice(Math.max(0, ended2 - 12e3), ended2))).trimEnd().split(/[\r\n]/).at(-1)?.trim();
-    if (last2) tools.note(last2.slice(0, 300));
+    const ended2 = Math.max(out.lastIndexOf("\n"), out.lastIndexOf("\r")) + 1, last3 = hide2(sure(out.slice(Math.max(0, ended2 - 12e3), ended2))).trimEnd().split(/[\r\n]/).at(-1)?.trim();
+    if (last3) tools.note(last3.slice(0, 300));
   };
   const add2 = (piece) => {
     out += piece;
@@ -29739,11 +29961,28 @@ async function run2(line2, { cwd, env: env2, tools, hide: hide2, count, tap, end
       stop();
     }, UNPACKS);
   };
+  if (counted) turn?.may(() => counted.pids);
+  let moved = { at: start2, busy: 0 }, rests = 0, last2 = start2;
+  const looks = still && counted && setInterval(() => {
+    const now2 = performance.now(), { busy } = counted, all2 = (now2 - start2 - rests) / 1e3;
+    if (turn?.back) {
+      rests += now2 - last2;
+      moved = { at: now2, busy };
+    }
+    last2 = now2;
+    if (busy > moved.busy + 0.5) moved = { at: now2, busy };
+    if (now2 - moved.at > still.after * 1e3 || all2 > still.after * 2 && busy < all2 * WAITS) {
+      clearInterval(looks);
+      still.on();
+    }
+  }, 500);
   child.stdout.on("data", (d) => {
+    moved.at = performance.now();
     tap?.(d, 1);
     add2(text4.out.decode(d, { stream: true }));
   });
   child.stderr.on("data", (d) => {
+    moved.at = performance.now();
     tap?.(d, 2);
     add2(text4.err.decode(d, { stream: true }));
   });
@@ -29790,6 +30029,7 @@ ${stuck}
     return { code: code3, out: out.slice(-MOST7), cut: cut2 || out.length > MOST7, ...used && { used } };
   } finally {
     signal.removeEventListener("abort", stop);
+    clearInterval(looks);
     clearTimeout(hard);
     clearTimeout(quiet);
     clearTimeout(soon);

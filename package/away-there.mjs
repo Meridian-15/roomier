@@ -1,18 +1,18 @@
 var __defProp = Object.defineProperty;
-var __export = (target, all) => {
-  for (var name in all)
-    __defProp(target, name, { get: all[name], enumerable: true });
+var __export = (target, all2) => {
+  for (var name in all2)
+    __defProp(target, name, { get: all2[name], enumerable: true });
 };
 
 // packages/runner/src/there.ts
-import { spawn as spawn3 } from "node:child_process";
-import { randomUUID as randomUUID3 } from "node:crypto";
-import { chmodSync, existsSync as existsSync7, mkdirSync as mkdirSync3, openSync as openSync3, readFileSync as readFileSync6, realpathSync as realpathSync3, rmSync as rmSync3 } from "node:fs";
+import { spawn as spawn4 } from "node:child_process";
+import { randomUUID as randomUUID4 } from "node:crypto";
+import { chmodSync as chmodSync2, existsSync as existsSync9, linkSync, mkdirSync as mkdirSync6, openSync as openSync3, readdirSync as readdirSync9, readFileSync as readFileSync9, realpathSync as realpathSync3, rmSync as rmSync3, statfsSync as statfsSync3, statSync as statSync6 } from "node:fs";
 import { mkdir as mkdir7, writeFile as writeFile4 } from "node:fs/promises";
-import { connect as connect2, createServer as createServer2 } from "node:net";
-import { availableParallelism as availableParallelism2, freemem, loadavg as loadavg2, totalmem } from "node:os";
-import { basename as basename2, join as join12 } from "node:path";
-import { setTimeout as wait } from "node:timers/promises";
+import { connect as connect3, createServer as createServer3 } from "node:net";
+import { availableParallelism as availableParallelism3, freemem, loadavg as loadavg3, totalmem as totalmem2 } from "node:os";
+import { basename as basename3, join as join17 } from "node:path";
+import { setTimeout as wait3 } from "node:timers/promises";
 
 // packages/contract/src/brand.ts
 var brand = {
@@ -1444,7 +1444,7 @@ function defineLazyInternal(inst, key2, compute) {
     }
   });
 }
-function installLazyProp(inst, key2, make, enumerable) {
+function installLazyProp(inst, key2, make2, enumerable) {
   const proto = claim(inst, key2);
   if (!proto)
     return;
@@ -1453,7 +1453,7 @@ function installLazyProp(inst, key2, make, enumerable) {
     get() {
       const desc = { configurable: true, writable: true, enumerable, value: void 0 };
       Object.defineProperty(this, key2, desc);
-      desc.value = make(this);
+      desc.value = make2(this);
       Object.defineProperty(this, key2, desc);
       return desc.value;
     },
@@ -1635,12 +1635,12 @@ var $ZodError = $constructor("$ZodError", initializer);
 var $ZodRealError = $constructor("$ZodError", initializer, void 0, {
   Parent: Error
 });
-function node(obj, key2, make) {
+function node(obj, key2, make2) {
   if (!Object.prototype.hasOwnProperty.call(obj, key2)) {
     if (key2 === "__proto__") {
-      Object.defineProperty(obj, key2, { value: make(), writable: true, enumerable: true, configurable: true });
+      Object.defineProperty(obj, key2, { value: make2(), writable: true, enumerable: true, configurable: true });
     } else {
-      obj[key2] = make();
+      obj[key2] = make2();
     }
   }
   return obj[key2];
@@ -3990,15 +3990,15 @@ var $ZodIntersection = /* @__PURE__ */ $constructor("$ZodIntersection", (inst, d
   $ZodType.init(inst, def);
   inst._zod.parse = (payload, ctx) => {
     const input2 = payload.value;
-    const left = def.left._zod.run({ value: input2, issues: [] }, ctx);
+    const left2 = def.left._zod.run({ value: input2, issues: [] }, ctx);
     const right = def.right._zod.run({ value: input2, issues: [] }, ctx);
-    const async = left instanceof Promise || right instanceof Promise;
+    const async = left2 instanceof Promise || right instanceof Promise;
     if (async) {
-      return Promise.all([left, right]).then(([left2, right2]) => {
-        return handleIntersectionResults(payload, left2, right2);
+      return Promise.all([left2, right]).then(([left3, right2]) => {
+        return handleIntersectionResults(payload, left3, right2);
       });
     }
-    return handleIntersectionResults(payload, left, right);
+    return handleIntersectionResults(payload, left2, right);
   };
 });
 function mergeValues(a, b) {
@@ -4049,7 +4049,7 @@ function mergeValues(a, b) {
   }
   return { valid: false, mergeErrorPath: [] };
 }
-function handleIntersectionResults(result, left, right) {
+function handleIntersectionResults(result, left2, right) {
   const unrecKeys = /* @__PURE__ */ new Map();
   let unrecIssue;
   const keyIssues = /* @__PURE__ */ new Map();
@@ -4073,7 +4073,7 @@ function handleIntersectionResults(result, left, right) {
     }
     return true;
   };
-  for (const iss of left.issues) {
+  for (const iss of left2.issues) {
     if (!collect(iss, "l"))
       result.issues.push(iss);
   }
@@ -4091,7 +4091,7 @@ function handleIntersectionResults(result, left, right) {
         result.issues.push(keyIssues.get(k));
     }
   }
-  const merged = mergeValues(left.value, right.value);
+  const merged = mergeValues(left2.value, right.value);
   if (!merged.valid) {
     if (aborted(result))
       return result;
@@ -4771,19 +4771,19 @@ var $ZodPipe = /* @__PURE__ */ $constructor("$ZodPipe", (inst, def) => {
       }
       return handlePipeResult(right, def.in, ctx);
     }
-    const left = def.in._zod.run(payload, ctx);
-    if (left instanceof Promise) {
-      return left.then((left2) => handlePipeResult(left2, def.out, ctx));
+    const left2 = def.in._zod.run(payload, ctx);
+    if (left2 instanceof Promise) {
+      return left2.then((left3) => handlePipeResult(left3, def.out, ctx));
     }
-    return handlePipeResult(left, def.out, ctx);
+    return handlePipeResult(left2, def.out, ctx);
   };
 });
-function handlePipeResult(left, next, ctx) {
-  if (left.issues.some((iss) => iss.code !== "unrecognized_keys")) {
-    left.aborted = true;
-    return left;
+function handlePipeResult(left2, next, ctx) {
+  if (left2.issues.some((iss) => iss.code !== "unrecognized_keys")) {
+    left2.aborted = true;
+    return left2;
   }
-  return next._zod.run({ value: left.value, issues: left.issues }, ctx);
+  return next._zod.run({ value: left2.value, issues: left2.issues }, ctx);
 }
 var $ZodCodec = /* @__PURE__ */ $constructor("$ZodCodec", (inst, def) => {
   $ZodType.init(inst, def);
@@ -4794,11 +4794,11 @@ var $ZodCodec = /* @__PURE__ */ $constructor("$ZodCodec", (inst, def) => {
   inst._zod.parse = (payload, ctx) => {
     const direction = ctx.direction || "forward";
     if (direction === "forward") {
-      const left = def.in._zod.run(payload, ctx);
-      if (left instanceof Promise) {
-        return left.then((left2) => handleCodecAResult(left2, def, ctx));
+      const left2 = def.in._zod.run(payload, ctx);
+      if (left2 instanceof Promise) {
+        return left2.then((left3) => handleCodecAResult(left3, def, ctx));
       }
-      return handleCodecAResult(left, def, ctx);
+      return handleCodecAResult(left2, def, ctx);
     } else {
       const right = def.out._zod.run(payload, ctx);
       if (right instanceof Promise) {
@@ -4828,12 +4828,12 @@ function handleCodecAResult(result, def, ctx) {
     return handleCodecTxResult(result, transformed, def.in, ctx);
   }
 }
-function handleCodecTxResult(left, value, nextSchema, ctx) {
-  if (left.issues.length) {
-    left.aborted = true;
-    return left;
+function handleCodecTxResult(left2, value, nextSchema, ctx) {
+  if (left2.issues.length) {
+    left2.aborted = true;
+    return left2;
   }
-  return nextSchema._zod.run({ value, issues: left.issues }, ctx);
+  return nextSchema._zod.run({ value, issues: left2.issues }, ctx);
 }
 var $ZodPreprocess = /* @__PURE__ */ $constructor("$ZodPreprocess", (inst, def) => {
   $ZodPipe.init(inst, def);
@@ -15326,10 +15326,10 @@ function _discriminatedUnion(Class2, discriminator, options, params) {
   });
 }
 // @__NO_SIDE_EFFECTS__
-function _intersection(Class2, left, right) {
+function _intersection(Class2, left2, right) {
   return new Class2({
     type: "intersection",
-    left,
+    left: left2,
     right
   });
 }
@@ -17221,12 +17221,12 @@ __export(checks_exports2, {
 
 // node_modules/zod/v4/classic/errors.js
 var _installedErrorProtos = /* @__PURE__ */ new WeakSet([Object.prototype, Error.prototype]);
-function _lazyMethod(proto, key2, make) {
+function _lazyMethod(proto, key2, make2) {
   Object.defineProperty(proto, key2, {
     configurable: true,
     enumerable: false,
     get() {
-      const value = make(this);
+      const value = make2(this);
       Object.defineProperty(this, key2, { value, configurable: true, writable: true });
       return value;
     },
@@ -18209,10 +18209,10 @@ var ZodIntersection = /* @__PURE__ */ $constructor("ZodIntersection", (inst, def
   ZodType.init(inst, def);
   inst._zod.processJSONSchema = (ctx, json2, params) => intersectionProcessor(inst, ctx, json2, params);
 });
-function intersection(left, right) {
+function intersection(left2, right) {
   return new ZodIntersection({
     type: "intersection",
-    left,
+    left: left2,
     right
   });
 }
@@ -19977,9 +19977,9 @@ var Read = class {
     const way = [];
     let less = 0;
     const text3 = this.text.replace(find, (...a) => {
-      const piece = a[0], at = a.find((x) => typeof x === "number"), is = to(piece);
-      way.push(at - less, at - less + is.length, at, at + piece.length);
-      less += piece.length - is.length;
+      const piece2 = a[0], at = a.find((x) => typeof x === "number"), is = to(piece2);
+      way.push(at - less, at - less + is.length, at, at + piece2.length);
+      less += piece2.length - is.length;
       return is;
     });
     if (way.length) {
@@ -20006,40 +20006,40 @@ var Read = class {
 };
 var decode3 = (s) => new TextDecoder().decode(Uint8Array.from(s.match(/%(?:25)*[0-9a-f]{2}/gi), (x) => parseInt(x.slice(-2), 16)));
 var meant = (s) => {
-  const read2 = new Read(s).turn(/(?:%(?:25)*[0-9a-f]{2})+/gi, decode3).turn(/(?:\\{1,8}u[0-9a-f]{4})+/gi, (x) => x.match(/[0-9a-f]{4}/gi).map((c) => String.fromCharCode(parseInt(c, 16))).join("")).turn(/&(?:amp;)*(?:#\d{1,7}|#x[0-9a-f]{1,6}|[a-z]{2,8});/gi, (x) => {
+  const read3 = new Read(s).turn(/(?:%(?:25)*[0-9a-f]{2})+/gi, decode3).turn(/(?:\\{1,8}u[0-9a-f]{4})+/gi, (x) => x.match(/[0-9a-f]{4}/gi).map((c) => String.fromCharCode(parseInt(c, 16))).join("")).turn(/&(?:amp;)*(?:#\d{1,7}|#x[0-9a-f]{1,6}|[a-z]{2,8});/gi, (x) => {
     const [, n, h, name] = /(?:#(\d+)|#x([0-9a-f]+)|([a-z]+));$/i.exec(x), code = n ? +n : h ? parseInt(h, 16) : 0;
     return name ? named2[name.toLowerCase()] ?? x : code <= 1114111 ? String.fromCodePoint(code) : x;
   }).turn(/(?:[\s\u00ad\u200b+]|<br ?\/?>|\\+[nrt]?)+/gi, () => "");
-  read2.text = small(read2.text).replace(/["“”‘’]/g, "'");
-  return read2;
+  read3.text = small(read3.text).replace(/["“”‘’]/g, "'");
+  return read3;
 };
 var coded = (s) => {
-  const read2 = new Read(s).turn(/(?:\s|\\{1,8}[nr])+/g, () => "");
-  read2.text = read2.text.replace(/-/g, "+").replace(/_/g, "/");
-  return read2;
+  const read3 = new Read(s).turn(/(?:\s|\\{1,8}[nr])+/g, () => "");
+  read3.text = read3.text.replace(/-/g, "+").replace(/_/g, "/");
+  return read3;
 };
 var rare = (s) => {
-  const all = s.replace(/\s/g, "");
-  return all.length >= 12 || all.length >= 6 && [new RegExp("\\p{L}", "u"), new RegExp("\\p{N}", "u"), /[^\p{L}\p{N}]/u].filter((r) => r.test(all)).length > 1;
+  const all2 = s.replace(/\s/g, "");
+  return all2.length >= 12 || all2.length >= 6 && [new RegExp("\\p{L}", "u"), new RegExp("\\p{N}", "u"), /[^\p{L}\p{N}]/u].filter((r) => r.test(all2)).length > 1;
 };
 var alone = (s) => new RegExp(String.raw`(?:(?<![\p{L}\p{N}_.\/\\-])|(?<=%[0-9a-f]{2}|\\[nrt]))(?:${[.../* @__PURE__ */ new Set([s, encodeURIComponent(s), s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;"), JSON.stringify(s).slice(1, -1)])].map((f) => f.replace(/[\\^$.*+?()[\]{}|/]/g, "\\$&").replace(/\s+/g, "(?:\\s|%20|\\+){1,9}")).join("|")})(?![\p{L}\p{N}_\/-]|\.[\p{L}\p{N}])`, "giu");
 var PIECE = 1 << 20;
 var BESIDE = 1 << 16;
 function lists(secrets) {
-  const all = [...new Set(secrets.map((s) => s.trim()).filter((s) => s.length > 2).flatMap((s) => [s, ...s.split(/\r?\n/).map((l) => l.trim()).filter((l) => l.length >= 16)]))], long = all.filter(rare);
+  const all2 = [...new Set(secrets.map((s) => s.trim()).filter((s) => s.length > 2).flatMap((s) => [s, ...s.split(/\r?\n/).map((l) => l.trim()).filter((l) => l.length >= 16)]))], long = all2.filter(rare);
   const same = [...new Set(long.flatMap((s) => [meant(s).text, utf8(s).map(hex3).join("")]))].filter((s) => s.length > 5);
   const in64 = [...new Set(long.flatMap((s) => {
     const b = utf8(s);
     return [0, 1, 2].map((n) => base643([...Array(n).fill(0), ...b]).slice(Math.ceil(n * 4 / 3), Math.floor((n + b.length) * 4 / 3)));
   }))].filter((s) => s.length > 6);
-  return { all, long, same, in64 };
+  return { all: all2, long, same, in64 };
 }
 function grown(secrets) {
   const { same, in64 } = lists(secrets);
   if (!same.length && !in64.length) return (text3) => text3;
-  const from = (read2, what) => Math.min(...what.map((w) => {
-    const t = read2.text, begins = w.slice(0, 4);
-    for (let i = t.indexOf(begins, Math.max(0, t.length - w.length + 1)); i >= 0; i = t.indexOf(begins, i + 1)) if (w.startsWith(t.slice(i))) return read2.at(i, false);
+  const from = (read3, what) => Math.min(...what.map((w) => {
+    const t = read3.text, begins = w.slice(0, 4);
+    for (let i = t.indexOf(begins, Math.max(0, t.length - w.length + 1)); i >= 0; i = t.indexOf(begins, i + 1)) if (w.startsWith(t.slice(i))) return read3.at(i, false);
     return Infinity;
   }));
   return (text3) => {
@@ -20048,15 +20048,15 @@ function grown(secrets) {
   };
 }
 function hider(secrets, { everyday = true } = {}) {
-  const { all, long, same, in64 } = lists(secrets), plain2 = long.map(small);
-  const words3 = everyday ? all.filter((s) => !rare(s)).sort((a, b) => b.length - a.length).map(alone) : [];
+  const { all: all2, long, same, in64 } = lists(secrets), plain2 = long.map(small);
+  const words3 = everyday ? all2.filter((s) => !rare(s)).sort((a, b) => b.length - a.length).map(alone) : [];
   const places = (s) => {
     const out = [], find = (text4, what, place3) => {
       for (const w of what) for (let i = text4.indexOf(w); i >= 0; i = text4.indexOf(w, i + w.length)) out.push(place3(i, i + w.length));
     };
     find(small(s), plain2, (a, b) => [a, b]);
-    const read2 = meant(s), code = coded(s);
-    find(read2.text, same, (a, b) => [read2.at(a, false), read2.at(b - 1, true)]);
+    const read3 = meant(s), code = coded(s);
+    find(read3.text, same, (a, b) => [read3.at(a, false), read3.at(b - 1, true)]);
     find(code.text, in64, (a, b) => {
       const to = code.at(b - 1, true);
       return [code.at(a, false), to + /^[\w+/-]{0,2}={0,2}/.exec(s.slice(to, to + 4))[0].length];
@@ -20080,29 +20080,29 @@ function hider(secrets, { everyday = true } = {}) {
     return out;
   };
   const into = (v) => typeof v === "string" ? text3(v) : Array.isArray(v) ? v.map(into) : v && typeof v === "object" && !ArrayBuffer.isView(v) ? Object.fromEntries(Object.entries(v).map(([k, x]) => [text3(k), into(x)])) : v;
-  return (value) => all.length ? into(value) : value;
+  return (value) => all2.length ? into(value) : value;
 }
 
 // packages/contract/src/ready.ts
 var locks = ["pnpm-lock.yaml", "yarn.lock", "bun.lock", "bun.lockb", "package-lock.json", "npm-shrinkwrap.json", "uv.lock", "poetry.lock", "Pipfile.lock", "requirements.txt"];
-function node2(read2, run2) {
-  const text3 = read2("package.json"), named3 = /"packageManager"\s*:\s*"(\w+)@(\d[\w.-]*)/.exec(text3 ?? ""), word = /^\w+/.exec(run2)?.[0];
+function node2(read3, run2) {
+  const text3 = read3("package.json"), named3 = /"packageManager"\s*:\s*"(\w+)@(\d[\w.-]*)/.exec(text3 ?? ""), word = /^\w+/.exec(run2)?.[0];
   const ways = {
     npm() {
-      const because = locks.slice(4, 6).find((name) => read2(name) !== void 0);
+      const because = locks.slice(4, 6).find((name) => read3(name) !== void 0);
       return because ? { line: "npm ci", because } : void 0;
     },
     pnpm() {
-      const lock = read2("pnpm-lock.yaml"), wrote = Number(/^lockfileVersion:\s*['"]?(\d+)/m.exec(lock ?? "")?.[1] ?? 9);
+      const lock = read3("pnpm-lock.yaml"), wrote = Number(/^lockfileVersion:\s*['"]?(\d+)/m.exec(lock ?? "")?.[1] ?? 9);
       return lock === void 0 ? void 0 : { line: `npm i -g pnpm@${named3?.[1] === "pnpm" ? named3[2] : wrote >= 9 ? 10 : wrote >= 6 ? 8 : 7} && pnpm install --frozen-lockfile`, because: "pnpm-lock.yaml" };
     },
     yarn() {
-      const lock = read2("yarn.lock"), wrote = Number(/^__metadata:\s+version:\s*(\d+)/m.exec(lock ?? "")?.[1] ?? 0), own4 = named3?.[1] === "yarn" ? named3[2] : /^yarnPath:.*yarn-(\d[\w.-]*?)\.c?js/m.exec(read2(".yarnrc.yml") ?? "")?.[1];
+      const lock = read3("yarn.lock"), wrote = Number(/^__metadata:\s+version:\s*(\d+)/m.exec(lock ?? "")?.[1] ?? 0), own4 = named3?.[1] === "yarn" ? named3[2] : /^yarnPath:.*yarn-(\d[\w.-]*?)\.c?js/m.exec(read3(".yarnrc.yml") ?? "")?.[1];
       if (lock === void 0) return void 0;
       return { line: wrote ? `npm i -g @yarnpkg/cli-dist@${own4 ?? (wrote >= 8 ? 4 : 3)} && yarn install --immutable` : `npm i -g yarn@1 && yarn install --frozen-lockfile`, because: "yarn.lock" };
     },
     bun() {
-      const because = locks.slice(2, 4).find((name) => read2(name) !== void 0);
+      const because = locks.slice(2, 4).find((name) => read3(name) !== void 0);
       return because ? { line: `npm i -g bun${named3?.[1] === "bun" ? `@${named3[2]}` : ""} && bun install --frozen-lockfile`, because } : void 0;
     }
   };
@@ -20112,16 +20112,16 @@ function node2(read2, run2) {
   }
   return text3 && /"(dev|optional|peer)?dependencies"\s*:\s*\{\s*"/i.test(text3) ? { line: "npm install", because: "package.json" } : void 0;
 }
-function python(read2) {
-  if (read2("uv.lock") !== void 0) return { line: "pip install uv && uv sync --frozen", because: "uv.lock" };
-  if (read2("poetry.lock") !== void 0) return { line: "pip install poetry && poetry install", because: "poetry.lock" };
-  if (read2("Pipfile.lock") !== void 0) return { line: "pip install pipenv && pipenv sync --dev", because: "Pipfile.lock" };
-  const lists2 = ["requirements.txt", "requirements-dev.txt", "requirements-test.txt", "dev-requirements.txt", "test-requirements.txt"].filter((name) => read2(name) !== void 0);
+function python(read3) {
+  if (read3("uv.lock") !== void 0) return { line: "pip install uv && uv sync --frozen", because: "uv.lock" };
+  if (read3("poetry.lock") !== void 0) return { line: "pip install poetry && poetry install", because: "poetry.lock" };
+  if (read3("Pipfile.lock") !== void 0) return { line: "pip install pipenv && pipenv sync --dev", because: "Pipfile.lock" };
+  const lists2 = ["requirements.txt", "requirements-dev.txt", "requirements-test.txt", "dev-requirements.txt", "test-requirements.txt"].filter((name) => read3(name) !== void 0);
   return lists2.length ? { line: `pip install ${lists2.map((l) => `-r ${l}`).join(" ")}`, because: lists2.join(" and ") } : void 0;
 }
-function getsReady(read2, run2) {
+function getsReady(read3, run2) {
   if (/\b(npm (ci|i|install)|(pnpm|bun) (i|install)|yarn install|pip3? install|uv (sync|pip)|poetry install|pipenv (install|sync))\b|^\s*yarn\s*(&&|;|$)/.test(run2)) return void 0;
-  const js = node2(read2, run2.trim()), py = python(read2);
+  const js = node2(read3, run2.trim()), py = python(read3);
   if (js && py) return /^\s*(npm|npx|node|pnpm|yarn|bun|bunx)\b/.test(run2) ? js : /^\s*(python3?|pytest|uv|poetry|pipenv|tox|pip3?)\b/.test(run2) ? py : { line: `${js.line} && ${py.line}`, because: `${js.because} and ${py.because}` };
   return js ?? py;
 }
@@ -20168,20 +20168,21 @@ var OWN = ["0", "C", "T", "X"];
 var SERVICES = ["com.apple.system.opendirectoryd.libinfo", "com.apple.system.opendirectoryd.membership", "com.apple.trustd", "com.apple.trustd.agent", "com.apple.TrustEvaluationAgent", "com.apple.system.logger", "com.apple.logd", "com.apple.system.notification_center", "com.apple.diagnosticd"];
 var MARK = ".lock";
 var DOORS = Array.from({ length: 32 }, (_, i) => 47810 + i);
+var WEB = 100;
 var shuts = (ports) => {
   const other = (i) => `(allow network-outbound (literal "/dev/null/${i}"))`;
   return ports.length ? other(0) + ports.map((p, i) => `(deny network-outbound (remote ip "localhost:${p}"))${other(i + 1)}`).join("") : "";
 };
-function onMac({ work, home: home2, node: node3, port, env: env2, said, shut, apart, whole: whole2 }) {
-  const beside = dirname(home2), others = apart ? apart.others() : whole2 ? DOORS.filter((p) => p !== port) : [];
-  const q = (p) => JSON.stringify(p), all = (paths) => paths.map((p) => `(subpath ${q(p)})`).join(""), mine = all([work, home2, ...apart?.own ? OWN.map((d) => join(apart.own, d)) : []]);
-  const theirs = all([dirname(homedir()), place, "/Users", "/private/var/folders", "/private/tmp", "/private/var/tmp", "/Volumes", "/Library/Keychains", "/opt/homebrew/var", "/usr/local/var"]);
+function onMac({ work, home: home2, node: node3, port, env: env2, said, shut, apart, whole: whole2, reads }) {
+  const beside = dirname(home2), others = apart ? apart.others() : whole2 ? DOORS.filter((p) => p !== port).flatMap((p) => [p, p + WEB]) : [];
+  const q = (p) => JSON.stringify(p), all2 = (paths) => paths.map((p) => `(subpath ${q(p)})`).join(""), mine2 = all2([work, home2, ...apart?.own ? OWN.map((d) => join(apart.own, d)) : []]);
+  const theirs = all2([dirname(homedir()), place, "/Users", "/private/var/folders", "/private/tmp", "/private/var/tmp", "/Volumes", "/Library/Keychains", "/opt/homebrew/var", "/usr/local/var"]);
   const profile = `(version 1)(allow default)(deny network*)(allow network-outbound (remote ip "localhost:${apart || whole2 ? "*" : port}"))${shuts(others)}(allow network-bind network-inbound (local ip "localhost:*"))
-(deny file-write*)(allow file-write* ${mine}(literal "/dev/null")(literal "/dev/tty")(literal "/dev/stdout")(literal "/dev/stderr")(regex #"^/dev/fd/"))
-(deny file-read* file-link ${theirs})(allow file-read-metadata ${theirs})(allow file-read* file-link ${mine})${node3 ? `(allow file-read* ${all([`${node3}/bin`, `${node3}/lib/node_modules/npm`])})` : ""}${apart ? "" : `(deny file-read-data (literal ${q(beside)}))(allow file-read-data (literal ${q(join(beside, MARK))}))`}
-(deny process-info* (target others))(deny signal (target others))(deny appleevent-send)(deny job-creation)(deny lsopen)(deny user-preference-read)
+(deny file-write*)(allow file-write* ${mine2}(literal "/dev/null")(literal "/dev/tty")(literal "/dev/stdout")(literal "/dev/stderr")(regex #"^/dev/fd/"))
+(deny file-read* file-link ${theirs})(allow file-read-metadata ${theirs})(allow file-read* file-link ${mine2})${reads ? `(allow file-read* ${all2([reads])})` : ""}${node3 ? `(allow file-read* ${all2([`${node3}/bin`, `${node3}/lib/node_modules/npm`])})` : ""}${apart ? "" : `(deny file-read-data (literal ${q(beside)}))(allow file-read-data (literal ${q(join(beside, MARK))}))`}
+(deny process-info*)(allow process-info* (target self)(target same-sandbox))(deny signal)(allow signal (target self)(target same-sandbox))(deny appleevent-send)(deny job-creation)(deny lsopen)(deny user-preference-read)
 (deny mach-lookup)(allow mach-lookup ${SERVICES.map((n) => `(global-name ${q(n)})`).join("")}(global-name-regex #"^[A-Za-z.]+\\.MachPortRendezvousServer\\.[0-9]+$"))`;
-  const vars = { ...env2({ home: home2, port, temporary: home2, path: "/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin", node: node3 }), LANG: "en_US.UTF-8" };
+  const vars = { ...env2({ home: home2, port, temporary: home2, path: "/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin", node: node3 }), LANG: "en_US.UTF-8", MAC_CHROMIUM_TMPDIR: home2 };
   if (apart) return { env: { PATH: "/usr/bin:/bin" }, said, wrap: (line) => apart.starts(vars, "/usr/bin/sandbox-exec", "-p", profile, "/bin/sh", "-c", line), end: (how2) => apart.end(how2), close: shut, ends: () => apart.end() };
   writeFileSync(join(beside, MARK), "");
   return { env: vars, said, wrap: (line) => ({ program: "/usr/bin/sandbox-exec", args: ["-p", profile, "/bin/sh", "-c", line] }), ends: () => endAll(beside), close: async () => {
@@ -20194,17 +20195,17 @@ var UNDER = `ObjC.bindFunction('sandbox_check', ['int', ['int', 'string', 'int',
 function run(all) { const cut = all.indexOf('of'), can = (pid, p) => $.sandbox_check(pid, 'file-read-data', 0x40000001, p, p, p, p, p, p) === 0, pids = all.slice(cut + 1).map(Number)
 return 'asked ' + pids.filter(pid => all.slice(0, cut).some(f => can(pid, f + '/${MARK}') && !can(pid, f))).join(' ') }`;
 async function endAll(folder) {
-  const has = (at) => {
+  const has2 = (at) => {
     try {
       return readdirSync(at).includes(MARK);
     } catch {
       return false;
     }
-  }, folders = [folder, ...has(folder) ? [] : readdirSync(folder).map((n) => join(folder, n))].filter(has);
-  if (!folders.length) return;
+  }, folders2 = [folder, ...has2(folder) ? [] : readdirSync(folder).map((n) => join(folder, n))].filter(has2);
+  if (!folders2.length) return;
   for (let i = 0; i < 40; i++) {
     const pids = (await says("/bin/ps", ["-U", String(process.getuid()), "-o", "pid="])).split("\n").map(Number).filter((p) => p && p !== process.pid);
-    const said = /^asked ?([\d ]*)$/m.exec(await says("/usr/bin/osascript", ["-l", "JavaScript", "-e", UNDER, ...folders, "of", ...pids.map(String)]));
+    const said = /^asked ?([\d ]*)$/m.exec(await says("/usr/bin/osascript", ["-l", "JavaScript", "-e", UNDER, ...folders2, "of", ...pids.map(String)]));
     if (said && !said[1].trim()) return;
     for (const how2 of ["SIGSTOP", "SIGKILL"]) for (const p of said?.[1].trim().split(" ").map(Number) ?? []) try {
       process.kill(p, how2);
@@ -20294,8 +20295,8 @@ function eight(ip) {
   let s = ip.split("%")[0];
   const v4 = /(\d+)\.(\d+)\.(\d+)\.(\d+)$/.exec(s);
   if (v4) s = s.slice(0, v4.index) + (+v4[1] << 8 | +v4[2]).toString(16) + ":" + (+v4[3] << 8 | +v4[4]).toString(16);
-  const [a, b] = s.split("::"), left = a ? a.split(":") : [], right = b ? b.split(":") : [];
-  return [...left, ...Array(b === void 0 ? 0 : 8 - left.length - right.length).fill("0"), ...right].map((x) => parseInt(x, 16));
+  const [a, b] = s.split("::"), left2 = a ? a.split(":") : [], right = b ? b.split(":") : [];
+  return [...left2, ...Array(b === void 0 ? 0 : 8 - left2.length - right.length).fill("0"), ...right].map((x) => parseInt(x, 16));
 }
 function wrapped(ip) {
   const n = eight(ip);
@@ -20364,8 +20365,8 @@ function joined(a, b) {
 var pipeWith = (first, socket) => {
   const d = new Duplex({ read() {
     socket.resume();
-  }, write(piece, _, done) {
-    socket.write(piece, () => done());
+  }, write(piece2, _, done) {
+    socket.write(piece2, () => done());
   }, final(done) {
     socket.end(() => done());
   }, destroy(error62, done) {
@@ -20373,8 +20374,8 @@ var pipeWith = (first, socket) => {
     done(error62);
   } });
   d.push(first);
-  socket.on("data", (piece) => {
-    if (!d.push(piece)) socket.pause();
+  socket.on("data", (piece2) => {
+    if (!d.push(piece2)) socket.pause();
   });
   socket.on("end", () => d.push(null));
   socket.on("close", () => d.destroy());
@@ -20398,10 +20399,10 @@ async function bringBack(tunnel, url2, req, res, lines, wrong, went) {
   try {
     const answer = await tunnel.send({ method: req.method ?? "GET", url: url2, headers: lines, body: parts2.length ? Buffer.concat(parts2) : void 0, signal: gone2.signal });
     res.writeHead(answer.status, answer.headers.filter(([k]) => !hop.test(k) && !/^content-length$/i.test(k)).flat());
-    if (answer.body) for await (const piece of answer.body) {
-      went?.add(0, piece.length);
+    if (answer.body) for await (const piece2 of answer.body) {
+      went?.add(0, piece2.length);
       if (went?.full) throw new Closed(went.full);
-      if (!res.write(piece)) await new Promise((done) => {
+      if (!res.write(piece2)) await new Promise((done) => {
         res.once("drain", done);
         res.once("close", done);
       });
@@ -20429,15 +20430,15 @@ ${sub ? `Sec-WebSocket-Protocol: ${sub}\r
 }
 async function door({ allow = [], tunnel, headers, names = ask, behindWall = false, went, port: at = 0 } = {}) {
   const goals = /* @__PURE__ */ new WeakMap(), open4 = /* @__PURE__ */ new Set();
-  const told = [], broken2 = [], hosts = /* @__PURE__ */ new Set();
+  const told2 = [], broken2 = [], hosts = /* @__PURE__ */ new Set();
   const wrong = (host, error62) => {
-    const list = error62 instanceof Closed ? told : broken2;
+    const list = error62 instanceof Closed ? told2 : broken2;
     const code = error62.code ?? "", text3 = error62.message;
     const never2 = error62 instanceof Unknown ? "name" : /CERT|TLS|SSL|ALTNAME/i.test(code + text3) ? "certificate" : void 0;
     const why = error62 instanceof Closed || error62 instanceof Unknown ? text3 : code === "ECONNREFUSED" ? `${host} is there, but nothing answers.` : never2 ? `The certificate of ${host} isn’t valid: ${text3.split(/[;\n]/)[0]}.` : /TIMEDOUT|timeout/i.test(code + text3) ? `${host} didn’t answer in time.` : `${host} dropped the connection: ${text3}`;
     if (list.length < 200) list.push({ host, why, ...never2 && { never: never2 } });
   };
-  const mine = (g) => !!tunnel && (originOf(g) === tunnel.origin || isLocal(g.host) && isLocal(new URL(tunnel.origin).hostname) && String(g.port) === (new URL(tunnel.origin).port || (g.protocol === "https:" ? "443" : "80")));
+  const mine2 = (g) => !!tunnel && (originOf(g) === tunnel.origin || isLocal(g.host) && isLocal(new URL(tunnel.origin).hostname) && String(g.port) === (new URL(tunnel.origin).port || (g.protocol === "https:" ? "443" : "80")));
   const looksIn = !!headers?.origin.startsWith("https:") || !!tunnel?.origin.startsWith("https:");
   let alone2, still = [];
   const lead = (host, port2) => {
@@ -20506,7 +20507,7 @@ async function door({ allow = [], tunnel, headers, names = ask, behindWall = fal
       lines.push([k, v]);
     }
     try {
-      if (mine(g)) return await through(g, path, req, res, lines);
+      if (mine2(g)) return await through(g, path, req, res, lines);
       const list = await lead(g.host, g.port);
       hosts.add(g.host);
       const flat = {};
@@ -20547,7 +20548,7 @@ async function door({ allow = [], tunnel, headers, names = ask, behindWall = fal
         return void socket.destroy();
       }
     }
-    if (mine(g)) return hold(req, socket);
+    if (mine2(g)) return hold(req, socket);
     try {
       const raw = await call(g), out = g.protocol === "https:" ? secure({ socket: raw, servername: isIP2(g.host) ? void 0 : g.host, ALPNProtocols: ["http/1.1"] }) : raw;
       const lines = pairs(req.rawHeaders).filter(([k]) => !/^proxy-/i.test(k));
@@ -20614,8 +20615,8 @@ ${lines.map(([k, v]) => `${k}: ${v}`).join("\r\n")}\r
       if (!at2) return void socket.end("HTTP/1.1 400 Bad Request\r\n\r\n");
       const g = { protocol: "http:", host: bare(at2[1]), port: +at2[2] };
       try {
-        if (looksIn || mine(g) || mine({ ...g, protocol: "https:" })) {
-          if (!mine(g) && !mine({ ...g, protocol: "https:" })) await lead(g.host, g.port);
+        if (looksIn || mine2(g) || mine2({ ...g, protocol: "https:" })) {
+          if (!mine2(g) && !mine2({ ...g, protocol: "https:" })) await lead(g.host, g.port);
           socket.write("HTTP/1.1 200 OK\r\n\r\n");
           const first = head.length ? head : await new Promise((done) => {
             socket.once("data", done);
@@ -20648,7 +20649,7 @@ content-length: 0\r
     throw error62.code === "EADDRINUSE" ? new Cannot(`Another program on that computer uses port ${at}, and projects need it to reach the internet.`) : error62;
   });
   const port = server.address().port;
-  return { url: `http://127.0.0.1:${port}`, port, closed: told, broken: broken2, hosts, shutAll(but) {
+  return { url: `http://127.0.0.1:${port}`, port, closed: told2, broken: broken2, hosts, shutAll(but) {
     still = but;
     if (!alone2) {
       alone2 = /* @__PURE__ */ new Set();
@@ -20728,8 +20729,8 @@ async function onLinux({ work, as = "/work", home: home2, node: node3, browsers,
   };
 }
 async function carry(path, port) {
-  const { connect: connect3, createServer: createServer3 } = await import("node:net");
-  const server = createServer3((s) => joined(s, connect3(port, "127.0.0.1")));
+  const { connect: connect4, createServer: createServer4 } = await import("node:net");
+  const server = createServer4((s) => joined(s, connect4(port, "127.0.0.1")));
   await new Promise((yes, no2) => {
     server.once("error", no2);
     server.listen(path, yes);
@@ -20759,11 +20760,12 @@ import { createHash as createHash3 } from "node:crypto";
 var thing = (sort, bytes) => sort + createHash3("sha256").update(bytes).digest("hex");
 var HELD = "<<<<<<< This file stays on the laptop it lies on, for it can hold a secret. Nothing of it is here.\n";
 var isHeld = thing("-", HELD);
+var isOutput = (path) => /(^|\/)(\.next|\.output|\.vercel|\.vinxi|\.nuxt\/(dev|dist|cache)|\.svelte-kit\/output)(\/|$)/.test(path);
 function nameOf(state) {
-  const all = createHash3("sha256").update("state 1\n");
-  for (const path of [...state.keys()].sort((a, b) => a < b ? -1 : 1)) all.update(`${JSON.stringify(path)} ${state.get(path)}
+  const all2 = createHash3("sha256").update("state 1\n");
+  for (const path of [...state.keys()].sort((a, b) => a < b ? -1 : 1)) all2.update(`${JSON.stringify(path)} ${state.get(path)}
 `);
-  return all.digest("hex");
+  return all2.digest("hex");
 }
 var isName = (s) => /^[0-9a-f]{64}$/.test(s);
 var key = "roomier.head";
@@ -20785,9 +20787,9 @@ var PACKAGES = 12;
 var MOST = 5e9;
 var FREE = 2e10;
 var isThere = (path) => access(path, constants.F_OK).then(() => true, () => false);
-async function readState(folder, known, apart = true) {
+async function readState(folder, known2, apart = true) {
   const state = /* @__PURE__ */ new Map(), made = [], brings = /* @__PURE__ */ new Set();
-  for (const path of known.keys()) for (let i = path.indexOf("node_modules/"); i >= 0; i = path.indexOf("node_modules/", i + 1)) if (!i || path[i - 1] === "/") brings.add(path.slice(0, i + 12));
+  for (const path of known2.keys()) for (let i = path.indexOf("node_modules/"); i >= 0; i = path.indexOf("node_modules/", i + 1)) if (!i || path[i - 1] === "/") brings.add(path.slice(0, i + 12));
   const files = [];
   const walk = async (at) => {
     for (const e of await readdir(join3(folder, at), { withFileTypes: true })) {
@@ -20796,7 +20798,7 @@ async function readState(folder, known, apart = true) {
         if (typeof apart === "object" ? apart.includes(path) : apart && e.name === "node_modules" && !brings.has(path)) made.push(path);
         else await walk(path);
       } else if (e.isSymbolicLink()) state.set(path, thing("l", (await readlink(join3(folder, path))).replaceAll(windows ? "\\" : "/", "/")));
-      else if (e.isFile()) files.push({ path, runs: windows ? known.get(path)?.[0] === "x" : ((await lstat(join3(folder, path))).mode & 64) > 0 });
+      else if (e.isFile()) files.push({ path, runs: windows ? known2.get(path)?.[0] === "x" : ((await lstat(join3(folder, path))).mode & 64) > 0 });
       else state.set(path, "something else");
     }
   };
@@ -20841,26 +20843,26 @@ async function whatItNeeds(state, name, work, before, run2) {
   for (const path of ["package.json", "package-lock.json", "npm-shrinkwrap.json"]) if (state.get(path)?.[0] === "-") top.set(path, await text3(path));
   if (before !== "npm ci" || getsReady((p) => top.get(p), run2)?.line !== "npm ci" && !top.has("package-lock.json") && !top.has("npm-shrinkwrap.json")) return;
   if ([...state.keys()].some((p) => /(^|\/)node_modules(\/|$)/.test(p))) return;
-  let all = false;
+  let all2 = false;
   try {
     const lock = JSON.parse(top.get("npm-shrinkwrap.json") ?? top.get("package-lock.json"));
     if (!lock.packages) return;
     for (const [at, p] of Object.entries(lock.packages)) {
       if (p.link || !/(^|\/)node_modules\//.test(at)) continue;
       const called = p.name ?? at.split("node_modules/").at(-1);
-      if (!p.inBundle && (!p.integrity || !/^https:\/\//.test(p.resolved ?? ""))) all = true;
-      if (p.hasInstallScript && !(calm.has(called) && p.resolved?.startsWith(`https://registry.npmjs.org/${called}/-/`))) all = true;
+      if (!p.inBundle && (!p.integrity || !/^https:\/\//.test(p.resolved ?? ""))) all2 = true;
+      if (p.hasInstallScript && !(calm.has(called) && p.resolved?.startsWith(`https://registry.npmjs.org/${called}/-/`))) all2 = true;
     }
     for (const path of state.keys()) if (/(^|\/)package\.json$/.test(path)) {
       const scripts = JSON.parse(await text3(path))?.scripts;
-      if (scripts && HOOKS.some((h) => scripts[h])) all = true;
+      if (scripts && HOOKS.some((h) => scripts[h])) all2 = true;
     }
-    if ([...state.keys()].some((p) => /(^|\/)(\.npmrc|binding\.gyp)$/.test(p))) all = true;
+    if ([...state.keys()].some((p) => /(^|\/)(\.npmrc|binding\.gyp)$/.test(p))) all2 = true;
   } catch {
     return;
   }
   const hash2 = createHash4("sha256").update(JSON.stringify(["packages 1", platform(), process.arch, process.version, before]));
-  if (all) hash2.update(name);
+  if (all2) hash2.update(name);
   else for (const path of [...state.keys()].filter((p) => says2.test(p)).sort()) hash2.update(`${JSON.stringify(path)} ${state.get(path)}
 `);
   return hash2.digest("hex");
@@ -20879,7 +20881,7 @@ async function kept({ at, root, atOnce, most = MOST, called = "this computer", d
   const goesWith = /* @__PURE__ */ new Map();
   const S = (name) => join3(at, `state-${name}`), P = (needs) => join3(at, `packages-${needs}`);
   const weighs = (from, packages) => (sizes.get(`state-${from}`) ?? 0) + (packages ? sizes.get(`packages-${packages}`) ?? 0 : 0);
-  const all = () => [...sizes.values()].reduce((a, b) => a + b, 0) + rooms.reduce((n, r) => n + r.bytes, 0);
+  const all2 = () => [...sizes.values()].reduce((a, b) => a + b, 0) + rooms.reduce((n, r) => n + r.bytes, 0);
   let closed2 = false, busy = Promise.resolve();
   const place3 = async () => {
     await mkdir(at, { recursive: true, mode: 448 });
@@ -20932,7 +20934,7 @@ async function kept({ at, root, atOnce, most = MOST, called = "this computer", d
     going.add(p);
     return p;
   };
-  const away = async (path, wait2 = false) => {
+  const away = async (path, wait4 = false) => {
     const to = join3(root, `.away-${randomUUID()}`);
     try {
       await mkdir(root, { recursive: true, mode: 448 });
@@ -20941,28 +20943,28 @@ async function kept({ at, root, atOnce, most = MOST, called = "this computer", d
       return gone(path);
     }
     const going2 = later(gone(to));
-    if (wait2) await going2;
+    if (wait4) await going2;
   };
   const put = async (name, fill2) => {
     if (!await place3().then(() => true, () => false)) return false;
-    const making2 = join3(at, `making-${randomUUID()}`);
+    const making3 = join3(at, `making-${randomUUID()}`);
     try {
-      await mkdir(making2, { mode: 448 });
-      const whole2 = await fill2(making2), size = await weigh(making2);
+      await mkdir(making3, { mode: 448 });
+      const whole2 = await fill2(making3), size = await weigh(making3);
       if (size > most / 3) throw new Error("Too big to keep.");
-      await writeFile(join3(making2, "size"), String(size));
-      const file3 = await open2(join3(making2, "whole.json"), "wx");
+      await writeFile(join3(making3, "size"), String(size));
+      const file3 = await open2(join3(making3, "whole.json"), "wx");
       try {
         await file3.writeFile(whole2);
       } finally {
         await file3.close();
       }
-      await rename(making2, join3(at, name));
+      await rename(making3, join3(at, name));
       used.set(name, Date.now());
       sizes.set(name, size);
       return true;
     } catch {
-      await rm(making2, { recursive: true, force: true }).catch(() => {
+      await rm(making3, { recursive: true, force: true }).catch(() => {
       });
       return isThere(join3(at, name));
     }
@@ -20974,33 +20976,33 @@ async function kept({ at, root, atOnce, most = MOST, called = "this computer", d
       return await work();
     } finally {
       for (const n of names) {
-        const left = inUse.get(n) - 1;
-        if (left) inUse.set(n, left);
+        const left2 = inUse.get(n) - 1;
+        if (left2) inUse.set(n, left2);
         else inUse.delete(n);
       }
     }
   };
   const makeWay = async (only) => {
-    const short = async () => only === "all" || await low(), over = async () => all() > most || await short(), wait2 = await short();
-    while (rooms.length && await over()) await away(rooms.shift().at, wait2);
-    const list = [...[...packs.keys()].map((n) => `packages-${n}`), ...only === "packages" || coming ? [] : [...states.keys()].map((n) => `state-${n}`)].sort((a, b) => (used.get(a) ?? 0) - (used.get(b) ?? 0));
+    const short = async () => only === "all" || await low(), over = async () => all2() > most || await short(), wait4 = await short();
+    while (rooms.length && await over()) await away(rooms.shift().at, wait4);
+    const list = [...[...packs.keys()].map((n) => `packages-${n}`), ...only === "packages" || coming2 ? [] : [...states.keys()].map((n) => `state-${n}`)].sort((a, b) => (used.get(a) ?? 0) - (used.get(b) ?? 0));
     for (const path of list) {
-      const [, sort, name] = /^(\w+)-(.*)$/.exec(path), of = sort === "state" ? states : packs;
-      if (inUse.has(path) || !of.has(name) || !(await short() || of.size > 1 && (of.size > (sort === "state" ? STATES : PACKAGES) || Date.now() - (used.get(path) ?? 0) > AGE || all() > most))) continue;
-      of.delete(name);
+      const [, sort, name] = /^(\w+)-(.*)$/.exec(path), of2 = sort === "state" ? states : packs;
+      if (inUse.has(path) || !of2.has(name) || !(await short() || of2.size > 1 && (of2.size > (sort === "state" ? STATES : PACKAGES) || Date.now() - (used.get(path) ?? 0) > AGE || all2() > most))) continue;
+      of2.delete(name);
       used.delete(path);
       sizes.delete(path);
       for (const r of rooms.filter((r2) => r2.from === name || r2.packages === name)) {
         rooms.splice(rooms.indexOf(r), 1);
-        await away(r.at, wait2);
+        await away(r.at, wait4);
       }
       if (sort === "state") on();
-      await away(join3(at, path), wait2);
+      await away(join3(at, path), wait4);
     }
   };
-  let coming = 0;
-  let making = Promise.resolve();
-  const tidy = (only) => making = making.then(() => makeWay(only)).catch(() => {
+  let coming2 = 0;
+  let making2 = Promise.resolve();
+  const tidy = (only) => making2 = making2.then(() => makeWay(only)).catch(() => {
   });
   const orMakeWay = async (work) => {
     try {
@@ -21021,15 +21023,15 @@ async function kept({ at, root, atOnce, most = MOST, called = "this computer", d
   const makeReady = (from) => {
     busy = busy.then(async () => {
       for (; ; ) {
-        const packages = goesWith.get(from), has = rooms.filter((r) => r.from === from && r.packages === packages).length;
-        if (closed2 || has >= atOnce || !states.has(from) || packages && !packs.has(packages)) return;
+        const packages = goesWith.get(from), has2 = rooms.filter((r) => r.from === from && r.packages === packages).length;
+        if (closed2 || has2 >= atOnce || !states.has(from) || packages && !packs.has(packages)) return;
         for (const r of rooms.filter((r2) => r2.from === from && r2.packages !== packages)) {
           rooms.splice(rooms.indexOf(r), 1);
           await away(r.at);
         }
         while (rooms.length >= atOnce * 2) await away(rooms.shift().at);
         const bytes = weighs(from, packages);
-        if (all() + bytes > most || !await roomy()) return;
+        if (all2() + bytes > most || !await roomy()) return;
         const to = join3(root, `.ready-${randomUUID()}`);
         try {
           await using([`state-${from}`, `packages-${packages}`], () => fill(join3(to, "work"), join3(to, "home"), from, packages, true));
@@ -21114,10 +21116,10 @@ async function kept({ at, root, atOnce, most = MOST, called = "this computer", d
       if (rooms.length || states.size || packs.size) await tidy(only);
     },
     comes() {
-      coming++;
+      coming2++;
       let over = false;
       return () => {
-        if (!over) coming--;
+        if (!over) coming2--;
         over = true;
       };
     },
@@ -21188,7 +21190,7 @@ function tried() {
 
 // packages/runner/src/box.ts
 var certificates = ["NODE_EXTRA_CA_CERTS", "SSL_CERT_FILE", "CURL_CA_BUNDLE", "REQUESTS_CA_BUNDLE", "PIP_CERT", "GIT_SSL_CAINFO", "CARGO_HTTP_CAINFO"];
-async function box(folder, tools, apart, as, { place: place3, first } = {}) {
+async function box(folder, tools, apart, as, { place: place3, first, reads } = {}) {
   if (!canBox()) throw new Refused("Commands are off on this computer: it can’t sandbox them safely.");
   const laid = apart && await apart.fill(folder, existsSync4(join5(tools.folder, "home")) ? join5(tools.folder, "home") : void 0), work = laid?.work ?? await realpath(folder), home2 = laid?.home ?? join5(place3 ?? dirname4(work), "home"), node3 = first ?? besideNode();
   if (!laid) await mkdir3(home2, { recursive: true });
@@ -21234,8 +21236,8 @@ ${no2.join("\n")}` : "";
   };
   const browsers = atHand(tools.own.cloud);
   if (browsers.length) await lay(home2);
-  const room = { work, ...as && { as }, home: await realpath(home2), node: node3, browsers, port: way.port, shut: way.close, said, env: env2, apart, whole: tools.own.whole };
-  return { ...await (process.platform === "darwin" ? onMac(room) : onLinux(room)), at: work, home: home2, alone: way.shutAll };
+  const room = { work, ...as && { as }, home: await realpath(home2), node: node3, browsers, port: way.port, shut: way.close, said, env: env2, apart, whole: tools.own.whole, ...reads && { reads: await realpath(reads) } };
+  return { ...await (process.platform === "darwin" ? onMac(room) : onLinux(room)), at: work, home: home2, port: way.port, alone: way.shutAll };
 }
 async function oneOf(ports, opens) {
   const from = Math.floor(Math.random() * ports.length);
@@ -21251,7 +21253,7 @@ function besideNode() {
   return !seen.some((p) => at === p || at.startsWith(p + "/")) && existsSync4(join5(at, "lib/node_modules/npm/bin/npm-cli.js")) ? at : void 0;
 }
 var freePort = async () => {
-  const { createServer: createServer3 } = await import("node:net"), s = createServer3();
+  const { createServer: createServer4 } = await import("node:net"), s = createServer4();
   await new Promise((yes, no2) => {
     s.once("error", no2);
     s.listen(0, "127.0.0.1", yes);
@@ -21267,8 +21269,8 @@ import { delimiter, join as join6, resolve } from "node:path";
 var LEASH = `(trap '' TERM INT HUP; read -r _ <&4; kill -KILL 0) >/dev/null 2>&1 3>&- & leash=$!; trap : TERM; trap 'kill -KILL $leash 2>/dev/null' EXIT; exec 4<&-; `;
 var leashed = (words3) => ["-c", `${LEASH}exec 5>&2 2>/dev/null; "$@" 2>&5 5>&-; exit $?`, "sh", ...words3];
 function isThere2(program, cwd, path = "") {
-  const all = program.includes("/") ? [resolve(cwd, program)] : path.split(delimiter).map((p) => join6(p, program));
-  return all.some((p) => {
+  const all2 = program.includes("/") ? [resolve(cwd, program)] : path.split(delimiter).map((p) => join6(p, program));
+  return all2.some((p) => {
     try {
       accessSync(p, constants2.X_OK);
       return true;
@@ -21293,10 +21295,10 @@ function begin(line, { folder, first, ...options } = {}) {
   if (process.platform === "win32") throw new Error("We can only measure a program on macOS and Linux.");
   const words3 = "shell" in line ? ["/bin/sh", "-c", line.shell] : [line.program, ...line.args];
   const child = spawn("/bin/sh", ["-c", (first ?? "") + ("counts" in line && line.counts ? around(ROOM) : AROUND), "sh", ...words3], { detached: true, ...options, shell: false, stdio: [...options.stdio ?? ["ignore", "pipe", "pipe"], "pipe", ...first ? ["pipe"] : []] });
-  let told = "";
+  let told2 = "";
   const pipe2 = child.stdio[3], over = new Promise((done) => {
     pipe2.on("data", (d) => {
-      told += d;
+      told2 += d;
     });
     pipe2.once("close", done);
     pipe2.once("error", () => done());
@@ -21318,9 +21320,15 @@ function begin(line, { folder, first, ...options } = {}) {
     get memory() {
       return looks.memory;
     },
+    get busy() {
+      return looks.busy;
+    },
+    get pids() {
+      return looks.pids;
+    },
     async end() {
-      const [seen] = await Promise.all([looks.end(), over]), inside2 = [...told.matchAll(/^busy ([\d.]+)$/gm)].at(-1), exact = inside2 ? +inside2[1] : ended(told);
-      const strays = seen.strays, largest = Math.max(0, ...[...told.matchAll(/^\s*(\d+)\s+maximum resident set size/gm)].map((m) => +m[1] / 2 ** 20)), alone2 = !seen.memory && largest > 0;
+      const [seen] = await Promise.all([looks.end(), over]), inside2 = [...told2.matchAll(/^busy ([\d.]+)$/gm)].at(-1), exact = inside2 ? +inside2[1] : ended(told2);
+      const strays = seen.strays, largest = Math.max(0, ...[...told2.matchAll(/^\s*(\d+)\s+maximum resident set size/gm)].map((m) => +m[1] / 2 ** 20)), alone2 = !seen.memory && largest > 0;
       const heard2 = (exact ?? 0) + (inside2 ? 0 : strays), more = exact !== void 0 && !inside2 && seen.busy > heard2 + 0.1;
       lacks = [
         exact === void 0 ? "It was cut short, so its processor time only counts what we saw until then." : more ? "Part of it ran in a separate process group that doesn’t report what it used, so we sampled its processor time. It’s at least this much." : strays && !inside2 ? "Some of its processes detached, so we sampled part of its processor time. It’s at least this much." : "",
@@ -21337,7 +21345,7 @@ function ended(text3) {
 }
 var clock = (text3) => {
   const [days, rest] = text3.includes("-") ? text3.split("-") : ["0", text3];
-  return rest.split(":").reduce((all, part) => all * 60 + Number(part), 0) + Number(days) * 86400;
+  return rest.split(":").reduce((all2, part) => all2 * 60 + Number(part), 0) + Number(days) * 86400;
 };
 var Family = class {
   memory = 0;
@@ -21353,16 +21361,16 @@ var Family = class {
   constructor(root) {
     this.#root = root;
   }
-  saw(all, ours) {
-    const by = new Map(all.map((p) => [p.pid, p])), under = Map.groupBy(all, (p) => p.parent), mine = /* @__PURE__ */ new Map();
+  saw(all2, ours) {
+    const by = new Map(all2.map((p) => [p.pid, p])), under = Map.groupBy(all2, (p) => p.parent), mine2 = /* @__PURE__ */ new Map();
     const add = (p) => {
-      if (mine.has(p.pid)) return;
-      mine.set(p.pid, p);
+      if (mine2.has(p.pid)) return;
+      mine2.set(p.pid, p);
       for (const c of under.get(p.pid) ?? []) add(c);
     };
-    for (const p of all) if (p.pid === this.#root || p.group === this.#root || this.#alive.has(p.pid) || ours.has(p.pid)) add(p);
+    for (const p of all2) if (p.pid === this.#root || p.group === this.#root || this.#alive.has(p.pid) || ours.has(p.pid)) add(p);
     let memory = 0, now = 0;
-    for (const p of mine.values()) {
+    for (const p of mine2.values()) {
       const held = p.memory();
       memory += held.now;
       now += p.own + p.below;
@@ -21372,9 +21380,12 @@ var Family = class {
       for (let i = 0; up && up.pid !== this.#root && up.parent > 0 && i < 1e3; i++) up = by.get(up.parent);
       if (up && up.pid !== this.#root) this.#strays.add(p.pid);
     }
-    this.#alive = new Set(mine.keys());
+    this.#alive = new Set(mine2.keys());
     this.memory = Math.max(this.memory, memory);
     this.#most = Math.max(this.#most, now);
+  }
+  get pids() {
+    return [...this.#alive];
   }
   /** Strays that ran at the last look. */
   get lost() {
@@ -21388,7 +21399,7 @@ var Family = class {
     return Math.max(this.#most, [...this.#took.values()].reduce((a, b) => a + b, 0));
   }
   get strays() {
-    return [...this.#strays].reduce((all, pid) => all + (this.#took.get(pid) ?? 0), 0);
+    return [...this.#strays].reduce((all2, pid) => all2 + (this.#took.get(pid) ?? 0), 0);
   }
 };
 var blind = { stop: async () => {
@@ -21398,6 +21409,10 @@ function watch(pid, folder) {
   const family = new Family(pid), { stop, look } = process.platform === "linux" ? watchLinux(family) : process.platform === "darwin" ? watchMac(family, folder) : blind;
   return { get memory() {
     return family.memory;
+  }, get busy() {
+    return family.busy;
+  }, get pids() {
+    return family.pids;
   }, look, async end() {
     await stop();
     return { busy: family.busy, memory: family.memory, strays: family.strays, shut: family.shut };
@@ -21461,14 +21476,14 @@ function watchMac(family, folder) {
       });
       ps.once("error", () => done());
       ps.once("close", () => {
-        const all = [];
+        const all2 = [];
         for (const l of text3.split("\n")) {
           const m = /^\s*(\d+)\s+(\d+)\s+(\d+)\s+(\S+)\s+(\S+)(.*)$/.exec(l);
           if (!m) continue;
-          all.push({ pid: +m[1], parent: +m[2], group: +m[3], own: clock(m[4]), below: 0, memory: () => ({ now: 0, most: 0 }) });
+          all2.push({ pid: +m[1], parent: +m[2], group: +m[3], own: clock(m[4]), below: 0, memory: () => ({ now: 0, most: 0 }) });
           if (folder && m[6].includes(folder) && +m[1] !== process.pid && clock(m[5]) * 1e3 <= age + 1e3) ours.add(+m[1]);
         }
-        if (all.length) family.saw(all, ours);
+        if (all2.length) family.saw(all2, ours);
         follow();
         done();
       });
@@ -21572,13 +21587,13 @@ function extras(b) {
   return out;
 }
 function parts(path) {
-  const all = path.split("/").filter((p) => p && p !== ".");
-  if (path.startsWith("/") || path.includes("\0") || all.includes("..")) throw new Refused(`The folder has a path that points outside it: ${path.slice(0, 200)}. None of it was used.`);
-  return all;
+  const all2 = path.split("/").filter((p) => p && p !== ".");
+  if (path.startsWith("/") || path.includes("\0") || all2.includes("..")) throw new Refused(`The folder has a path that points outside it: ${path.slice(0, 200)}. None of it was used.`);
+  return all2;
 }
 function staysInside(at, to) {
-  const all = to.split("/").filter((p) => p && p !== "."), up = all.findIndex((p) => p !== ".."), ups = up < 0 ? all.length : up;
-  return !!to && !to.startsWith("/") && !to.includes("\0") && ups <= at.length && !all.slice(ups).includes("..");
+  const all2 = to.split("/").filter((p) => p && p !== "."), up = all2.findIndex((p) => p !== ".."), ups = up < 0 ? all2.length : up;
+  return !!to && !to.startsWith("/") && !to.includes("\0") && ups <= at.length && !all2.slice(ups).includes("..");
 }
 async function unpack(packed, into, signal, most = { bytes: 2e9, files: 2e5 }, begins) {
   const done = { files: 0, bytes: 0, left: [], said: {} }, made = /* @__PURE__ */ new Set([""]), links = [];
@@ -21593,7 +21608,7 @@ async function unpack(packed, into, signal, most = { bytes: 2e9, files: 2e5 }, b
       return void 0;
     }
   };
-  const folders = (list) => {
+  const folders2 = (list) => {
     for (let i = 1; i <= list.length; i++) {
       const at = list.slice(0, i).join("/");
       if (made.has(at)) continue;
@@ -21611,14 +21626,14 @@ async function unpack(packed, into, signal, most = { bytes: 2e9, files: 2e5 }, b
   const twice = (path) => new Refused(`The folder has ${path.slice(0, 200)} both as a file and as a folder.`);
   const place3 = (list) => {
     const path = join7(into, ...list);
-    if (!folders(list.slice(0, -1))) throw twice(list.join("/"));
+    if (!folders2(list.slice(0, -1))) throw twice(list.join("/"));
     const was = kind(path);
     if (was?.isDirectory()) throw twice(list.join("/"));
     if (was) rmSync(path);
     one();
     return path;
   };
-  async function read2(source) {
+  async function read3(source) {
     const from = source[Symbol.asyncIterator]();
     let have = Buffer.alloc(0);
     const more = async () => {
@@ -21637,22 +21652,22 @@ async function unpack(packed, into, signal, most = { bytes: 2e9, files: 2e5 }, b
       return b;
     };
     const body = async (n, use) => {
-      for (let left = n; left > 0; ) {
+      for (let left2 = n; left2 > 0; ) {
         if (!have.length && !await more()) throw broken();
-        const b = have.subarray(0, left);
+        const b = have.subarray(0, left2);
         have = have.subarray(b.length);
-        left -= b.length;
+        left2 -= b.length;
         use?.(b);
       }
       if (n % BLOCK) await take(BLOCK - n % BLOCK);
     };
     const whole2 = async (n) => {
       if (n > 1e6) throw broken();
-      const all = [];
+      const all2 = [];
       await body(n, (b) => {
-        all.push(Buffer.from(b));
+        all2.push(Buffer.from(b));
       });
-      return Buffer.concat(all);
+      return Buffer.concat(all2);
     };
     let next = {}, begun = false;
     const begin2 = async () => {
@@ -21693,7 +21708,7 @@ async function unpack(packed, into, signal, most = { bytes: 2e9, files: 2e5 }, b
       next = {};
       const path = parts(name);
       if (sort === "5" || (sort === "0" || sort === "\0") && name.endsWith("/")) {
-        if (!folders(path)) throw twice(name);
+        if (!folders2(path)) throw twice(name);
         continue;
       }
       if (!path.length) throw broken();
@@ -21713,8 +21728,8 @@ async function unpack(packed, into, signal, most = { bytes: 2e9, files: 2e5 }, b
       if (sort !== "0" && sort !== "\0" && sort !== "7") throw new Refused(`The folder has ${name.slice(0, 200)}, which isn’t a file, a folder or a link.`);
       const file3 = openSync(place3(path), constants3.O_WRONLY | constants3.O_CREAT | constants3.O_EXCL | constants3.O_NOFOLLOW, number4(h.subarray(100, 108)) & 64 ? 493 : 420);
       try {
-        await body(size, (piece) => {
-          for (let n = 0; n < piece.length; ) n += writeSync(file3, piece, n);
+        await body(size, (piece2) => {
+          for (let n = 0; n < piece2.length; ) n += writeSync(file3, piece2, n);
         });
         if (Number.isFinite(at) && at > 0 && at < 1e11) futimesSync(file3, at, at);
       } finally {
@@ -21724,7 +21739,7 @@ async function unpack(packed, into, signal, most = { bytes: 2e9, files: 2e5 }, b
     await begin2();
     for (const { path, to } of links) {
       const parent = path.slice(0, -1), shown = `${path.join("/")} → ${to}`.slice(0, 200);
-      if (!staysInside(parent, to) || !folders(parent) || kind(join7(into, ...path))) {
+      if (!staysInside(parent, to) || !folders2(parent) || kind(join7(into, ...path))) {
         done.left.push(shown);
         continue;
       }
@@ -21733,7 +21748,7 @@ async function unpack(packed, into, signal, most = { bytes: 2e9, files: 2e5 }, b
     }
   }
   try {
-    await pipeline(createReadStream(packed), createGunzip({ chunkSize: 256 * 1024 }), read2, { signal });
+    await pipeline(createReadStream(packed), createGunzip({ chunkSize: 256 * 1024 }), read3, { signal });
   } catch (error62) {
     signal.throwIfAborted();
     throw /^Z_|ERR_STREAM_PREMATURE/.test(error62.code ?? "") ? broken() : error62;
@@ -21745,21 +21760,21 @@ async function unpack(packed, into, signal, most = { bytes: 2e9, files: 2e5 }, b
 import { mkdir as mkdir4, rm as rm2, rmdir as rmdir2 } from "node:fs/promises";
 import { dirname as dirname5, join as join8 } from "node:path";
 async function arrive(input2, work, tools, kept2) {
-  const here = kept2.comes();
+  const here2 = kept2.comes();
   try {
-    return await arrives(input2, work, tools, kept2, here);
+    return await arrives(input2, work, tools, kept2, here2);
   } finally {
-    here();
+    here2();
   }
 }
-async function arrives(input2, work, tools, kept2, here) {
+async function arrives(input2, work, tools, kept2, here2) {
   const { signal, folder } = tools, home2 = join8(folder, "home"), packed = join8(folder, "folder.tar.gz");
   if (!tools.fetchFolder) throw new Refused("This machine can’t fetch folders.");
   tools.note("Fetching the folder");
   await kept2.makeWay("packages");
   await tools.fetchFolder(input2.folder, packed);
   let head, begun;
-  const read2 = (said) => {
+  const read3 = (said) => {
     try {
       return readHead(said);
     } catch (error62) {
@@ -21767,9 +21782,9 @@ async function arrives(input2, work, tools, kept2, here) {
     }
   };
   const got = await unpack(packed, work, signal, void 0, async (said) => {
-    head = read2(said);
+    head = read3(said);
     if (!head?.from) {
-      here();
+      here2();
       return kept2.makeWay();
     }
     begun = await kept2.begin(head.from, work, home2);
@@ -21786,7 +21801,7 @@ async function arrives(input2, work, tools, kept2, here) {
     }
   });
   await rm2(packed);
-  head = read2(got.said);
+  head = read3(got.said);
   signal.throwIfAborted();
   const { state, made: there } = await readState(work, begun ? new Map([...begun.state].filter(([p]) => !head.gone?.includes(p))) : /* @__PURE__ */ new Map(), begun?.laid ?? false), name = nameOf(state);
   if (head && head.state !== name) throw new Cannot("The files that arrived aren’t the ones that were sent, so nothing ran. Send it again.");
@@ -21822,17 +21837,49 @@ async function arrives(input2, work, tools, kept2, here) {
 // packages/runner/src/back.ts
 import { closeSync as closeSync3, constants as constants5, createReadStream as createReadStream2, createWriteStream, fstatSync as fstatSync2 } from "node:fs";
 import { lstat as lstat2, mkdir as mkdir5, open as open3, readdir as readdir3, readlink as readlink2, realpath as realpath2, stat, writeFile as writeFile2 } from "node:fs/promises";
-import { randomUUID as randomUUID2 } from "node:crypto";
+import { createHash as createHash5, randomUUID as randomUUID2 } from "node:crypto";
 import { join as join9 } from "node:path";
 import { Readable } from "node:stream";
 import { pipeline as pipeline2 } from "node:stream/promises";
-import { createGzip } from "node:zlib";
+import { createGzip, gzipSync } from "node:zlib";
+
+// packages/runner/src/git.ts
+var GIT = ".git-way";
+var HEAD = ".git/HEAD";
+var ASKED = "git.invalid";
+var TEST = "ROOMIER_TEST_FILE";
+var git = String.raw`#!/bin/sh
+me=${"${0%/*}"}; home=${"${me%/*}"}; set -f; old=$IFS; IFS=:; way=
+for d in $PATH; do [ "$d" = "$me" ] || way=${"${way:+$way:}${d:-.}"}; done
+IFS=$old; set +f; PATH=$way; export PATH
+real() { exec git "$@"; }
+[ -z "${"${GIT_DIR-}"}" ] || real "$@"
+if [ "${"${1-}"}" = -C ]; then cd "$2" 2>/dev/null || real "$@"; shift 2; fi
+at=$(pwd -P); root=; read -r root <"$home/.root" 2>/dev/null
+case ${"${1-}"} in ""|clone|version|--version|-v|help|--help|-h|--exec-path*) real "$@";; esac
+# Made anew right here it would be the project's own.
+if [ "$1" = init ]; then dir=; word=; for w in "$@"; do [ -z "$word" ] || { word=; continue; }; case $w in init|-q|--*) ;; -b) word=1;; *) dir=1;; esac; done; [ "$at" != "$root" ] || [ "$dir" ] && real "$@"; fi
+case $at/ in "$home"/.beside/*) ;; "$root"/*) up=$at; while [ "$up" != "$root" ]; do [ ! -e "$up/.git" ] || real "$@"; up=${"${up%/*}"}; done; [ ! -e "$root/.git/objects" ] || real "$@"
+  way=; read -r way <"$home/.way" 2>/dev/null
+  if [ "$way" ]; then
+    out=$home/.git-said-$$; is=$(printf '%s\0' "$root" "${'${at#"$root"}'}" "$@" | curl -qsS -m 20 -x "http://127.0.0.1:$way" --data-binary @- -o "$out" -w '%{http_code}' http://${ASKED}/ 2>/dev/null)
+    case $is in 200|201) cat "$out"; rm -f "$out"; exit $((is - 200));; esac; rm -f "$out"
+  fi;;
+*) real "$@";; esac
+is=$(printf '%s' "$*" | tr -d '\000-\037\177"\\' | cut -c1-120)
+{ case ${"${ROOMIER_TEST_FILE-}"} in ""|*[\\\"]*) ;; *) printf 'by "[\\"git\\",\\"%s\\",\\"%s\\"]"\n' "$is" "$ROOMIER_TEST_FILE";; esac; printf 'git "%s"\n' "$is"; } >>"$home/.asked" 2>/dev/null
+real "$@"
+`;
 
 // packages/runner/src/asks.ts
 var asks = String.raw`'use strict'
 const { appendFileSync: write } = require('node:fs'), { syncBuiltinESMExports } = require('node:module'), { fileURLToPath } = require('node:url')
 const to = __dirname + '/.asked', told = new Set()
-const note = (kind, what) => { const line = kind + ' ' + JSON.stringify(what); if (told.has(line) || told.size > 5000) return; told.add(line); try { write(to, line + '\n') } catch {} }
+// Node gives each test file a program of its own. So which of them it was that asked can be told, and only that one has to stay (parts.ts). Not for what every program asks.
+const test = process.env.NODE_TEST_CONTEXT && process.argv[1], EVERY = /^(npm_|NODE_|TERM|CI$|DEBUG|COLOR|NO_|FORCE_|LANG|LC_|HOME$|TMP|TEMP|USER|SHELL$|TZ$|WT_|CI_|XDG_)/
+const note = (kind, what) => { const line = kind + ' ' + JSON.stringify(what); if (told.has(line) || told.size > 5000) return; told.add(line); const by = test && !(kind === 'env' && EVERY.test(what)) && told.size < 300 ? 'by ' + JSON.stringify(JSON.stringify([kind, what, test])) + '\n' : ''; try { write(to, by + line + '\n') } catch {} }
+// So that whatever it starts can say it too (git.ts).
+if (test) process.env.${TEST} = test
 const watched = new WeakSet()
 const watch = env => {
   if (!env || typeof env !== 'object' || watched.has(env)) return env
@@ -21848,7 +21895,7 @@ let env = watch(process.env)
 Object.defineProperty(process, 'env', { get: () => env, set(v) { env = watch(v) }, enumerable: true, configurable: true })
 globalThis[Symbol.for('roomier.watch')] = watch
 
-// Which system it is: only when the project itself asks. Its packages ask all the time, and were put in for this one.
+// Which system it is, and which processor: only when the project itself asks. Its packages ask all the time, and were put in for this one.
 const asker = () => {
   const was = Error.stackTraceLimit; Error.stackTraceLimit = 6
   const lines = (new Error().stack ?? '').split('\n').slice(1).filter(l => !l.includes(__filename)); Error.stackTraceLimit = was
@@ -21858,15 +21905,50 @@ const asker = () => {
   return /\/node_modules\/(?!\.)/.test(path) ? undefined : path
 }
 let sure = 0
-const system = () => { if (sure > 20000) return; sure++; const by = asker(); if (by) note('system', by) }
-for (const name of ['platform', 'arch']) { const is = process[name]; Object.defineProperty(process, name, { get() { system(); return is }, set(v) { Object.defineProperty(process, name, { value: v, writable: true, enumerable: true, configurable: true }) }, enumerable: true, configurable: true }) }
+const system = name => { if (sure > 20000) return; sure++; const by = asker(); if (by) note(/^(arch|machine)$/.test(name) ? 'arch' : 'system', by) }
+for (const name of ['platform', 'arch']) { const is = process[name]; Object.defineProperty(process, name, { get() { system(name); return is }, set(v) { Object.defineProperty(process, name, { value: v, writable: true, enumerable: true, configurable: true }) }, enumerable: true, configurable: true }) }
 const os = require('node:os')
-for (const name of ['platform', 'type', 'arch', 'release', 'version', 'machine']) { const is = os[name]; os[name] = Object.assign(function () { system(); return is() }, is) }
+for (const name of ['platform', 'type', 'arch', 'release', 'version', 'machine']) { const is = os[name]; os[name] = Object.assign(function () { system(name); return is() }, is) }
 
 // Names it wants to reach. What goes through the proxy is heard at the door, this is for the rest.
 const dns = require('node:dns'), local = h => !h || /^(localhost|.*\.localhost|[\d.]+|.*:.*)$/i.test(h) || h === os.hostname()
 for (const [on, name] of [[dns, 'lookup'], [dns.promises, 'lookup'], [dns, 'resolve'], [dns.promises, 'resolve']]) { const is = on[name]; on[name] = Object.assign(function (host, ...rest) { if (typeof host === 'string' && !local(host)) note('host', host); return is.call(this, host, ...rest) }, is) }
+
+// A script that stands outside of any project came with nothing but what it imports (beside.ts). What else it looks for of the laptop's, in vain, is told by name: there it may lie.
+let beside = false; try { beside = require('node:fs').statSync(__dirname + '/.beside').isDirectory() } catch {}
+if (beside) {
+  const fs = require('node:fs'), { resolve } = require('node:path'), base = __dirname + '/.beside/'
+  const full = p => { try { return typeof p === 'string' ? resolve(p) : Buffer.isBuffer(p) ? resolve(p.toString()) : p && p.href ? fileURLToPath(p) : undefined } catch {} }
+  const place = f => f && /^\/(Users|home|Volumes|tmp|var|private\/(tmp|var))\//.test(f), there = f => { try { real(f); return true } catch { return false } }, real = fs.lstatSync
+  const miss = (p, e) => { const f = full(p); if (place(f) && (!e || /^(ENOENT|EACCES|EPERM|ENOTDIR)$/.test(e.code))) note('file', f) }
+  // Whoever adds to a file, or takes one away, hears nothing when there is none.
+  const adds = (name, a) => /^(appendFile|rm|unlink)/.test(name) || /^(open|createWriteStream|writeFile)/.test(name) && /^a/.test(String(a[1]?.flags ?? a[1]?.flag ?? (typeof a[1] === 'string' && name.startsWith('open') ? a[1] : '')))
+  const before = (name, a) => { const f = full(a[0]); if (/^(readdir|opendir|glob)/.test(name)) { if (f && (f + '/').startsWith(base)) note('list', f) } else if (adds(name, a) && !there(f)) miss(a[0]) }
+  const names = ['access', 'stat', 'lstat', 'open', 'readFile', 'readdir', 'opendir', 'realpath', 'readlink', 'copyFile', 'cp', 'rename', 'appendFile', 'rm', 'unlink', 'truncate', 'utimes', 'chmod', 'writeFile']
+  for (const name of names) {
+    const sync = fs[name + 'Sync'], back = fs[name], later = fs.promises[name]
+    if (sync) fs[name + 'Sync'] = Object.assign(function (...a) { before(name, a); try { const is = sync.apply(this, a); if (is === undefined && /stat$/.test(name)) miss(a[0]); return is } catch (e) { miss(a[0], e); throw e } }, sync)
+    if (back) fs[name] = Object.assign(function (...a) { before(name, a); const cb = a.at(-1); if (typeof cb === 'function') a[a.length - 1] = function (e, ...rest) { if (e) miss(a[0], e); return cb.call(this, e, ...rest) }; return back.apply(this, a) }, back)
+    if (later) fs.promises[name] = Object.assign(function (...a) { before(name, a); return later.apply(this, a).catch(e => { miss(a[0], e); throw e }) }, later)
+  }
+  for (const name of ['existsSync', 'exists']) { const is = fs[name]; fs[name] = Object.assign(function (p, ...rest) { if (!there(full(p))) miss(p); return is.call(this, p, ...rest) }, is) }
+  for (const name of ['createReadStream', 'createWriteStream']) { const is = fs[name]; fs[name] = Object.assign(function (...a) { before(name, a); return is.apply(this, a).on('error', e => miss(a[0], e)) }, is) }
+}
 syncBuiltinESMExports()
+
+// Where this command has a way for its browsers (live.ts), they are told so. Firefox and Safari's engine hear it from nobody but Playwright, and a page without its pictures would be a wrong answer nobody notices.
+let out; try { out = +require('node:fs').readFileSync(__dirname + '/.way', 'utf8') } catch {}
+if (out) globalThis[Symbol.for('roomier.way')] = all => {
+  for (const name of ['chromium', 'firefox', 'webkit']) for (const [how, at] of [['launch', 0], ['launchServer', 0], ['launchPersistentContext', 1]]) {
+    const type = all?.[name], is = type?.[how]; if (typeof is !== 'function') continue
+    type[how] = function (...given) {
+      const own = given[at]?.proxy ?? (this._defaultLaunchOptions ?? this._playwright?._defaultLaunchOptions)?.proxy
+      if (!own) { while (given.length < at) given.push(undefined); given[at] = { ...given[at], proxy: { server: 'http://127.0.0.1:' + out, bypass: 'localhost,127.0.0.1,[::1]' } } }
+      // They need somebody's desktop, and a command that was sent has none.
+      return Promise.resolve(is.apply(this, given)).catch(e => { if (name !== 'chromium' && /SIGABRT|SIGILL|SIGTRAP|Abort trap|Illegal instruction/.test(String(e?.message))) note('desktop', name); throw e })
+    }
+  }
+}
 
 // Jest gives each test file a copy of the settings, made before we could see it asked.
 try {
@@ -21876,6 +21958,7 @@ try {
       const mended = text.replace('newProcess.env = createProcessEnv()', "newProcess.env = globalThis[Symbol.for('roomier.watch')](createProcessEnv())")
       if (mended !== text) text = mended; else if (/createProcessEnv/.test(text)) note('blind', 'jest')
     }
+    if (out && /[\\/]playwright-core[\\/]index\.js$/.test(name)) text += "\n;globalThis[Symbol.for('roomier.way')](module.exports)"
     return is.call(this, text, name, ...rest)
   }
 } catch { note('blind', 'node') }
@@ -21903,11 +21986,11 @@ function readInPlace(path) {
     closeSync2(file3);
   }
 }
-function setInPlace(path, mode, read2, changed) {
+function setInPlace(path, mode, read3, changed) {
   const file3 = inPlace(path);
   try {
     fchmodSync(file3, mode);
-    futimesSync2(file3, read2, changed);
+    futimesSync2(file3, read3, changed);
   } finally {
     closeSync2(file3);
   }
@@ -21916,6 +21999,8 @@ function setInPlace(path, mode, read2, changed) {
 // packages/runner/src/back.ts
 var MOST2 = 1e8;
 var FILES = 2e4;
+var COPIED = 5e9;
+var SMALL = 1e3;
 var TAKEN = /^\/(usr|bin|sbin|lib|lib64|etc|opt|proc|dev|run|sys|boot|root)(\/|$)|^\/home\/agent(\/|$)/;
 var placeFor = (at) => /^\/[^/\0]+\/[^/\0]/.test(at) && !TAKEN.test(at) && !at.split("/").some((p) => p === ".." || p === ".") ? at.replace(/\/+$/, "") : `/roomier-work/${randomUUID2()}`;
 async function see(folder) {
@@ -21940,6 +22025,8 @@ async function listens(home2) {
   await mkdir5(home2, { recursive: true });
   await writeFile2(join9(home2, ".asks.cjs"), asks);
   await writeFile2(join9(home2, ".asked"), "");
+  await mkdir5(join9(home2, GIT), { recursive: true });
+  await writeFile2(join9(home2, GIT, "git"), git, { mode: 493 });
 }
 async function heard(home2) {
   try {
@@ -21955,20 +22042,29 @@ async function heard(home2) {
     return 'blind "gone"';
   }
 }
+var asksOf = async (home2) => [...new Set((await heard(home2)).split("\n").filter(Boolean))].flatMap((l) => {
+  const i = l.indexOf(" ");
+  try {
+    return [[l.slice(0, i), String(JSON.parse(l.slice(i + 1)))]];
+  } catch {
+    return [];
+  }
+});
+var CHANGED = "A file changed while it was being read.";
 async function* whole(path, size) {
   const file3 = inPlace(path);
   let n = 0;
   try {
-    if (fstatSync2(file3).size === size) for await (const piece of createReadStream2("", { fd: file3, autoClose: false })) {
-      n += piece.length;
-      if (n <= size) yield piece;
+    if (fstatSync2(file3).size === size) for await (const piece2 of createReadStream2("", { fd: file3, autoClose: false })) {
+      n += piece2.length;
+      if (n <= size) yield piece2;
     }
   } finally {
     closeSync3(file3);
   }
-  if (n !== size) throw new Error("A file changed while it was being read.");
+  if (n !== size) throw new Error(CHANGED);
 }
-async function bringing({ env: env2 }, { work, home: home2, root, alone: alone2, room }, tools) {
+async function bringing({ env: env2 }, { work, home: home2, root, alone: alone2, room, beside, lies }, tools) {
   if (room) await room.opens();
   else await listens(home2);
   home2 = await realpath2(home2);
@@ -21977,59 +22073,79 @@ async function bringing({ env: env2 }, { work, home: home2, root, alone: alone2,
   return {
     line(run2) {
       const { NODE_OPTIONS = "", ...rest } = env2, unset = OURS.filter((n) => !(n in rest));
-      return `unset ${unset.join(" ") || "_"}; ${Object.entries(rest).map(([k, v]) => `export ${k}=${quoted(v)}; `).join("")}export NODE_OPTIONS="--require=$HOME/.asks.cjs "${quoted(NODE_OPTIONS)}
+      return `unset ${unset.join(" ") || "_"}; ${Object.entries(rest).map(([k, v]) => `export ${k}=${quoted(v)}; `).join("")}export NODE_OPTIONS="--require=$HOME/.asks.cjs "${quoted(NODE_OPTIONS)}; pwd -P >"$HOME/.root"; export PATH="$HOME/${GIT}:$PATH"
 ${run2}`;
     },
-    tap(piece, n) {
-      held += piece.length;
-      if (held <= MOST2) said.push([n, piece]);
+    tap(piece2, n) {
+      held += piece2.length;
+      if (held <= MOST2) said.push([n, piece2]);
     },
+    asks: async () => ({ asked: await asksOf(home2), hosts: [...hosts] }),
     async end(folder, code) {
-      if (!(await lstat2(folder)).isDirectory()) throw new Error("The folder of the job is gone.");
-      folder = await realpath2(folder);
-      const after = await see(folder), files = [], gone2 = [...before.keys()].filter((p) => !after.has(p));
-      let size = held;
-      for (const [path, is] of after) if (before.get(path) !== is) {
-        const s = await lstat2(join9(folder, path));
-        if (s.isSymbolicLink()) {
-          files.push({ path, mode: 511, size: 0, link: await readlink2(join9(folder, path)) });
-          continue;
-        }
-        files.push({ path, mode: s.mode & 511, size: s.size });
-        size += s.size;
+      for (let i = 0; ; i++) try {
+        return await ends2(folder, code);
+      } catch (e) {
+        if (i >= 4 || e.code !== "ENOENT" && e.message !== CHANGED) throw e;
       }
-      const over = size > MOST2 || files.length + gone2.length > FILES;
-      const asked3 = [...new Set((await heard(home2)).split("\n").filter(Boolean))].flatMap((l) => {
-        const i = l.indexOf(" ");
-        try {
-          return [[l.slice(0, i), String(JSON.parse(l.slice(i + 1)))]];
-        } catch {
-          return [];
-        }
-      });
-      const all = {
-        root,
-        code,
-        system: process.platform,
-        arch: process.arch,
-        node: process.version,
-        hosts: [...hosts],
-        asked: asked3,
-        said: over ? [] : said.map(([n, b]) => [n, b.toString("base64")]),
-        files: over ? [] : files,
-        gone: over ? [] : gone2,
-        ...over && { over: true }
-      };
-      const head = Buffer.from(JSON.stringify(all)), length = Buffer.alloc(4), to = join9(tools.folder, backFile);
-      length.writeUInt32BE(head.length);
-      await pipeline2(Readable.from((async function* () {
-        yield length;
-        yield head;
-        for (const f of all.files) if (f.link === void 0 && f.size) yield* whole(join9(folder, f.path), f.size);
-      })()), createGzip({ level: 4 }), createWriteStream(to, { mode: 384 }));
-      tools.files.push({ name: backFile, type: "application/gzip", size: (await stat(to)).size });
     }
   };
+  async function ends2(folder, code) {
+    if (!(await lstat2(folder)).isDirectory()) throw new Error("The folder of the job is gone.");
+    folder = await realpath2(folder);
+    const after = await see(folder), files = [], gone2 = [...before.keys()].filter((p) => !after.has(p));
+    const has2 = lies?.();
+    let size = held, copied = 0;
+    for (const [path, is] of after) if (before.get(path) !== is) {
+      const s = await lstat2(join9(folder, path));
+      if (s.isSymbolicLink()) {
+        files.push({ path, mode: 511, size: 0, link: await readlink2(join9(folder, path)) });
+        continue;
+      }
+      let like, hash2 = "";
+      if (has2?.size && s.size >= SMALL) {
+        const all3 = createHash5("sha256");
+        for await (const piece2 of whole(join9(folder, path), s.size)) all3.update(piece2);
+        like = has2.get(hash2 = all3.digest("hex"));
+      }
+      files.push({ path, mode: s.mode & 511, size: s.size, ...like !== void 0 && { like: { path: like, hash: hash2 } } });
+      if (like === void 0) size += s.size;
+      else copied += s.size;
+    }
+    const made = beside?.made() ?? [];
+    for (const f of made) size += f.size;
+    const over = size > MOST2 || copied > COPIED || files.length + made.length + gone2.length > FILES;
+    const asked3 = await asksOf(home2);
+    const all2 = {
+      root,
+      code,
+      system: process.platform,
+      arch: process.arch,
+      node: process.version,
+      hosts: [...hosts],
+      asked: asked3,
+      said: over ? [] : said.map(([n, b]) => [n, b.toString("base64")]),
+      files: over ? [] : files,
+      gone: over ? [] : gone2,
+      ...beside && { beside: { at: beside.base, files: over ? [] : made.map(({ at: _, ...f }) => f) } },
+      ...over && { over: true }
+    };
+    const head = Buffer.from(JSON.stringify(all2)), length = Buffer.alloc(4), to = join9(tools.folder, backFile);
+    length.writeUInt32BE(head.length);
+    await pipeline2(Readable.from((async function* () {
+      yield length;
+      yield head;
+      for (const f of all2.files) if (f.link === void 0 && !f.like && f.size) yield* whole(join9(folder, f.path), f.size);
+      if (!over) {
+        for (const f of made) if (f.size) yield* whole(f.at, f.size);
+      }
+    })()), createGzip({ level: 4 }), createWriteStream(to, { mode: 384 }));
+    tools.files.push({ name: backFile, type: "application/gzip", size: (await stat(to)).size });
+  }
+}
+function slice(root, files, parts2) {
+  const head = Buffer.from(JSON.stringify({ root, code: 0, system: process.platform, arch: process.arch, node: process.version, hosts: [], asked: [], said: [], files, gone: [] })), length = Buffer.alloc(4);
+  length.writeUInt32BE(head.length);
+  return gzipSync(Buffer.concat([length, head, ...parts2]));
 }
 
 // packages/runner/src/command.ts
@@ -22063,13 +22179,13 @@ async function command(input2, tools) {
       await bring(over, input2.keep ?? [], tools, hide2);
       return over;
     };
-    let left = "";
+    let left2 = "";
     const say2 = (result2, more = "") => {
-      const said = [more, result2.code && process.platform !== "linux" ? taken(result2.out) : "", own4.room && result2.code ? noDesktop(result2.out) : "", left, came?.tight ?? "", result2.code && wantsRoot(result2.out) && atHand(own4.cloud).length ? noRoot : "", shut?.said() ?? ""].map((s) => s.trim()).filter(Boolean).join("\n");
+      const said = [more, result2.code && process.platform !== "linux" ? taken(result2.out) : "", own4.room && result2.code ? noDesktop(result2.out) : "", left2, came?.tight ?? "", result2.code && wantsRoot(result2.out) && atHand(own4.cloud).length ? noRoot : "", shut?.said() ?? ""].map((s) => s.trim()).filter(Boolean).join("\n");
       return said ? { ...result2, out: (result2.out + (result2.out.endsWith("\n") || !result2.out ? "" : "\n") + said + "\n").slice(-MOST3) } : result2;
     };
     try {
-      if (came) left = notSent(came.left);
+      if (came) left2 = notSent(came.left);
       else if (input2.folder) {
         if (!tools.fetchFolder) throw new Refused("This machine can’t fetch folders.");
         tools.note("Fetching the folder");
@@ -22078,7 +22194,7 @@ async function command(input2, tools) {
         const got = await unpack(packed, work, signal);
         if (sent && readHead(got.said)?.from) throw new Cannot("Only what changed was sent, and nothing of this project may be kept here. Send it again: then all of it goes.");
         await rm3(packed);
-        left = notSent(got.left);
+        left2 = notSent(got.left);
       }
       if (input2.repo) {
         tools.note("Fetching the repository");
@@ -22090,7 +22206,7 @@ async function command(input2, tools) {
       if (back && own4.room) await listens(join10(tools.folder, "home"));
       shut ??= await place3();
       const found = input2.repo && input2.before === void 0 ? getsReady(looksInto(work), input2.run) : void 0, before = input2.before ?? found?.line;
-      if (found) left = `Setup was “${found.line}”, because it found ${found.because}.`;
+      if (found) left2 = `Setup was “${found.line}”, because it found ${found.because}.`;
       const there = ready ?? await came?.has(before);
       if (before && !there) {
         const got = await go(before);
@@ -22107,9 +22223,9 @@ async function command(input2, tools) {
       }
       if (own4.whole) await itsBrowsers(shut.home);
       const began = (performance.now() - start) / 1e3;
-      const all = back && await bringing(back, { work: shut.at, home: shut.home, root: as ?? shut.at, alone: shut.alone, room: own4.room }, tools);
-      const { used, ...result2 } = await go(all ? all.line(input2.run) : input2.run, true, all?.tap), over = await fetch2();
-      await all?.end(over, result2.code);
+      const all2 = back && await bringing(back, { work: shut.at, home: shut.home, root: as ?? shut.at, alone: shut.alone, room: own4.room }, tools);
+      const { used, ...result2 } = await go(all2 ? all2.line(input2.run) : input2.run, true, all2?.tap), over = await fetch2();
+      await all2?.end(over, result2.code);
       return say2({ ...result2, ...used && { used: { ...used, ready: began, load } } });
     } finally {
       await shut?.close();
@@ -22146,7 +22262,7 @@ function taken(out) {
   return `${port ? `Port ${port}` : "A port it wanted"} is in use on that computer, by another project or a program of its owner. Projects there share one set of ports. $FREE_PORT holds a free one: have your server and its tests use it, for example “PORT=$FREE_PORT npm test”, or run it again later.`;
 }
 var noDesktop = (out) => /\/(?:firefox|webkit)-\d+\//.test(out) && /SIGABRT|SIGILL|SIGTRAP|Abort trap|Illegal instruction/.test(out) ? "Firefox and WebKit can’t start for a project that is sent to a Mac: they need somebody’s desktop, and it runs in an account that has none. Playwright’s Chrome works there: “npx playwright test --browser=chromium”, or --project with the name of your Chrome project." : "";
-var notSent = (left) => left.length ? `Not sent with the folder: ${left.length === 1 ? "a link that points" : `${left.length} links that point`} outside it (${left.slice(0, 3).join(", ")}).` : "";
+var notSent = (left2) => left2.length ? `Not sent with the folder: ${left2.length === 1 ? "a link that points" : `${left2.length} links that point`} outside it (${left2.slice(0, 3).join(", ")}).` : "";
 function words2(line) {
   const out = [];
   let word = "", any2 = false, quote = "";
@@ -22188,15 +22304,16 @@ var gitLine = (repo, ref) => {
   if (u.protocol !== "https:" || u.username || u.password) throw new Refused("Only public https Git URLs work here.");
   if (ref !== void 0 && (ref.startsWith("-") || !/^[\w./@+-]+$/.test(ref))) throw new Refused("That isn’t a valid branch, tag or commit.");
   const q = (s) => `'${s.replace(/'/g, `'\\''`)}'`;
-  const git = "git -c core.hooksPath=/dev/null -c protocol.file.allow=never -c protocol.ext.allow=never";
-  return `${git} init -q . && ${git} remote add origin ${q(u.href)} && ${git} fetch -q --depth 1 origin ${q(ref ?? "HEAD")} && ${git} checkout -q FETCH_HEAD`;
+  const git2 = "git -c core.hooksPath=/dev/null -c protocol.file.allow=never -c protocol.ext.allow=never";
+  return `${git2} init -q . && ${git2} remote add origin ${q(u.href)} && ${git2} fetch -q --depth 1 origin ${q(ref ?? "HEAD")} && ${git2} checkout -q FETCH_HEAD`;
 };
 function plainEnv() {
   const out = { CI: "1", TERM: "dumb", NO_COLOR: "1" };
   for (const name of ["PATH", "HOME", "USER", "LOGNAME", "SHELL", "LANG", "LC_ALL", "TMPDIR", "TZ", "SYSTEMROOT", "DEVELOPER_DIR"]) if (process.env[name]) out[name] = process.env[name];
   return out;
 }
-async function run(line, { cwd, env: env2, tools, hide: hide2, count, tap, end: endThere }) {
+var WAITS = 0.15;
+async function run(line, { cwd, env: env2, tools, hide: hide2, count, tap, still, turn, end: endThere }) {
   const { signal } = tools;
   signal.throwIfAborted();
   if ("program" in line && !isThere2(line.program, cwd, env2.PATH)) throw new Cannot(`There’s no program ${line.program} on this machine.`);
@@ -22212,18 +22329,18 @@ async function run(line, { cwd, env: env2, tools, hide: hide2, count, tap, end: 
     clearTimeout(soon);
     soon = void 0;
     next = performance.now() + NOTES;
-    const ended2 = Math.max(out.lastIndexOf("\n"), out.lastIndexOf("\r")) + 1, last = hide2(sure(out.slice(Math.max(0, ended2 - 12e3), ended2))).trimEnd().split(/[\r\n]/).at(-1)?.trim();
-    if (last) tools.note(last.slice(0, 300));
+    const ended2 = Math.max(out.lastIndexOf("\n"), out.lastIndexOf("\r")) + 1, last2 = hide2(sure(out.slice(Math.max(0, ended2 - 12e3), ended2))).trimEnd().split(/[\r\n]/).at(-1)?.trim();
+    if (last2) tools.note(last2.slice(0, 300));
   };
-  const add = (piece) => {
-    out += piece;
+  const add = (piece2) => {
+    out += piece2;
     if (out.length > MOST3 * 2) {
       out = hide2(out).slice(-MOST3 * 1.5);
       cut = true;
     }
     if (!soon) {
-      const left = next - performance.now();
-      if (left > 0) soon = setTimeout(show, left);
+      const left2 = next - performance.now();
+      if (left2 > 0) soon = setTimeout(show, left2);
       else show();
     }
     clearTimeout(quiet);
@@ -22232,11 +22349,28 @@ async function run(line, { cwd, env: env2, tools, hide: hide2, count, tap, end: 
       stop();
     }, UNPACKS);
   };
+  if (counted) turn?.may(() => counted.pids);
+  let moved = { at: start, busy: 0 }, rests = 0, last = start;
+  const looks = still && counted && setInterval(() => {
+    const now = performance.now(), { busy } = counted, all3 = (now - start - rests) / 1e3;
+    if (turn?.back) {
+      rests += now - last;
+      moved = { at: now, busy };
+    }
+    last = now;
+    if (busy > moved.busy + 0.5) moved = { at: now, busy };
+    if (now - moved.at > still.after * 1e3 || all3 > still.after * 2 && busy < all3 * WAITS) {
+      clearInterval(looks);
+      still.on();
+    }
+  }, 500);
   child.stdout.on("data", (d) => {
+    moved.at = performance.now();
     tap?.(d, 1);
     add(text3.out.decode(d, { stream: true }));
   });
   child.stderr.on("data", (d) => {
+    moved.at = performance.now();
     tap?.(d, 2);
     add(text3.err.decode(d, { stream: true }));
   });
@@ -22247,14 +22381,14 @@ async function run(line, { cwd, env: env2, tools, hide: hide2, count, tap, end: 
     }
   };
   let hard, seconds = 0, done = false;
-  const sent = [], all = (how2) => {
+  const sent = [], all2 = (how2) => {
     kill(`SIG${how2}`);
     if (endThere) sent.push(endThere(how2).catch(() => {
     }));
   };
   const stop = () => {
-    all("TERM");
-    hard = setTimeout(() => all("KILL"), 3e3);
+    all2("TERM");
+    hard = setTimeout(() => all2("KILL"), 3e3);
   };
   signal.addEventListener("abort", stop, { once: true });
   try {
@@ -22264,7 +22398,7 @@ async function run(line, { cwd, env: env2, tools, hide: hide2, count, tap, end: 
         seconds = (performance.now() - start) / 1e3;
         const end = () => yes(code2 ?? 128 + ({ SIGHUP: 1, SIGINT: 2, SIGQUIT: 3, SIGABRT: 6, SIGKILL: 9, SIGSEGV: 11, SIGTERM: 15 }[how2] ?? 0));
         const late = setTimeout(() => {
-          all("KILL");
+          all2("KILL");
           setTimeout(end, 300);
         }, 300);
         child.once("close", () => {
@@ -22283,6 +22417,7 @@ ${stuck}
     return { code, out: out.slice(-MOST3), cut: cut || out.length > MOST3, ...used && { used } };
   } finally {
     signal.removeEventListener("abort", stop);
+    clearInterval(looks);
     clearTimeout(hard);
     clearTimeout(quiet);
     clearTimeout(soon);
@@ -22360,13 +22495,13 @@ async function* frames(from, hello = false) {
     held.push(d);
     size += d.length;
     if (!begun) {
-      const all = Buffer.concat(held), i = all.indexOf(HELLO);
+      const all2 = Buffer.concat(held), i = all2.indexOf(HELLO);
       if (i < 0) {
-        if (all.length > 1e6) throw new Error("Somebody else answers on this line.");
-        held = [all];
+        if (all2.length > 1e6) throw new Error("Somebody else answers on this line.");
+        held = [all2];
         continue;
       }
-      held = [all.subarray(i + HELLO.length)];
+      held = [all2.subarray(i + HELLO.length)];
       size = held[0].length;
       begun = true;
     }
@@ -22397,77 +22532,820 @@ async function* frames(from, hello = false) {
 }
 
 // packages/runner/src/live.ts
-import { execFile as execFile4 } from "node:child_process";
-import { createHash as createHash5 } from "node:crypto";
-import { existsSync as existsSync6, lstatSync as lstatSync3, mkdirSync as mkdirSync2, readdirSync as readdirSync3, readFileSync as readFileSync5, readlinkSync as readlinkSync2, realpathSync as realpathSync2, renameSync, rmdirSync, rmSync as rmSync2, statfsSync, statSync, utimesSync, writeFileSync as writeFileSync2 } from "node:fs";
-import { dirname as dirname8, join as join11 } from "node:path";
+import { execFile as execFile7 } from "node:child_process";
+import { createHash as createHash7 } from "node:crypto";
+import { connect as connect2 } from "node:net";
+import { appendFileSync, existsSync as existsSync8, watch as watch2, lstatSync as lstatSync5, mkdirSync as mkdirSync5, readdirSync as readdirSync7, readFileSync as readFileSync8, readlinkSync as readlinkSync5, realpathSync as realpathSync2, renameSync as renameSync2, rmdirSync, rmSync as rmSync2, statfsSync as statfsSync2, statSync as statSync4, utimesSync as utimesSync3, writeFileSync as writeFileSync5 } from "node:fs";
+import { dirname as dirname9, join as join15 } from "node:path";
+import { setTimeout as wait2 } from "node:timers/promises";
+import { networkInterfaces } from "node:os";
 import { promisify } from "node:util";
+
+// packages/runner/src/beside.ts
+import { lstatSync as lstatSync3, mkdirSync as mkdirSync2, readdirSync as readdirSync3, readlinkSync as readlinkSync2, symlinkSync as symlinkSync2, writeFileSync as writeFileSync2 } from "node:fs";
+import { dirname as dirname8, join as join11 } from "node:path";
+var BASE = ".beside";
+function renames(pairs2) {
+  const by = new Map(pairs2.filter(([from]) => from.length > 1)), all2 = [...by.keys()].sort((a, b) => b.length - a.length).map((f) => f.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+  const is = all2.length ? new RegExp(`(?<![\\w.-])(${all2.join("|")})(?![\\w-]|\\.\\w)`, "g") : void 0;
+  return (text3) => is ? text3.replace(is, (_, from) => by.get(from)) : text3;
+}
+var turned = (data, turns) => {
+  if (data.subarray(0, 8e3).includes(0)) return data;
+  const text3 = data.toString("utf8");
+  return Buffer.from(text3).equals(data) ? Buffer.from(turns(text3)) : data;
+};
+function lays(b, home2, root, work, pack2) {
+  const base = join11(home2, BASE), place3 = (to) => {
+    const p = within(base, to);
+    if (!p) throw new Error("A file of the script leads out of its folder.");
+    return p;
+  };
+  mkdirSync2(base, { recursive: true, mode: 448 });
+  const turns = renames([...b.maps.flatMap(([names, to]) => names.map((n) => [n, place3(to)])), ...root ? [[root, work]] : []]), were = /* @__PURE__ */ new Map();
+  const looks = (at) => {
+    const l = lstatSync3(at, { bigint: true });
+    return `${l.ino} ${l.size} ${l.mtimeNs} ${l.ctimeNs} ${l.mode}`;
+  };
+  for (const to of [...b.maps.map(([, to2]) => to2), ...b.folders, ...b.at ? [b.at] : []]) mkdirSync2(place3(to), { recursive: true });
+  for (const f of b.files) {
+    const at = place3(f.to);
+    mkdirSync2(dirname8(at), { recursive: true });
+    const data = Buffer.from(f.text, "base64");
+    writeFileSync2(at, turned(data, turns), { mode: f.runs ? 493 : 420 });
+  }
+  for (const p of b.packs) {
+    const from = pack2(p.name, p.version), at = join11(place3(p.to), "node_modules", p.name);
+    if (!from) throw new Error(`${p.name} ${p.version} isn’t there`);
+    mkdirSync2(dirname8(at), { recursive: true });
+    symlinkSync2(from, at);
+  }
+  const walk = (dir, on) => {
+    for (const e of readdirSync3(join11(base, dir), { withFileTypes: true })) {
+      const path = dir ? `${dir}/${e.name}` : e.name;
+      if (e.name === "node_modules") continue;
+      if (e.isDirectory()) walk(path, on);
+      else if (e.isFile()) on(path, join11(base, path));
+      else if (e.isSymbolicLink()) throw new Error(`it left a link beside the project: ${readlinkSync2(join11(base, path)).slice(0, 80)}`);
+    }
+  };
+  walk("", (path, at) => were.set(path, looks(at)));
+  return { turns, base, ...b.at && { at: place3(b.at) }, made() {
+    const out = [];
+    walk("", (path, at) => {
+      if (were.get(path) !== looks(at)) {
+        const l = lstatSync3(at);
+        out.push({ path, at, mode: l.mode & 511, size: l.size });
+      }
+    });
+    return out;
+  } };
+}
+
+// packages/runner/src/engines.ts
+import { spawn as spawn3 } from "node:child_process";
+import { createHash as createHash6, randomUUID as randomUUID3 } from "node:crypto";
+import { chmodSync, existsSync as existsSync6, mkdirSync as mkdirSync3, readdirSync as readdirSync4, renameSync, statfsSync, statSync, symlinkSync as symlinkSync3, utimesSync, writeFileSync as writeFileSync3 } from "node:fs";
+import { join as join12 } from "node:path";
+var ENGINES = ["chromium-shell", "chromium", "firefox", "webkit"];
 var WEEK = 7 * 24 * 36e5;
-var ROOM2 = 3e9;
+var ROOM2 = 2e9;
+var FETCH = 5 * 6e4;
+var making = /* @__PURE__ */ new Map();
+var nameOf2 = (name, version2) => {
+  if (!ENGINES.includes(name) || !/^\d+\.\d+\.\d+(-[\w.]+)?$/.test(version2)) throw new Error("Which browser?");
+  return `${name}-${version2}`;
+};
+var ends = (c, what) => new Promise((yes, no2) => {
+  c.once("error", no2);
+  c.once("close", (code) => code ? no2(new Error(`${what} (${code})`)) : yes());
+});
+var told = `#!/bin/sh
+case " $* " in *" --proxy-server"*|*" --no-proxy-server"*) ;; *) [ -z "\${HTTP_PROXY-}" ] || set -- "--proxy-server=http://127.0.0.1:$((\${HTTP_PROXY##*:} + ${WEB}))" "$@";; esac
+exec "$0.real" "$@"
+`;
+function tells(folder, deep = 0) {
+  for (const e of readdirSync4(folder, { withFileTypes: true })) {
+    const at = join12(folder, e.name);
+    if (e.isDirectory()) {
+      if (deep < 7 && !/\.framework$/.test(e.name)) tells(at, deep + 1);
+    } else if (e.isFile() && /^(chrome-headless-shell|headless_shell|Chromium|Google Chrome for Testing)$/.test(e.name) && statSync(at).mode & 64) {
+      renameSync(at, `${at}.real`);
+      writeFileSync3(at, told);
+      chmodSync(at, 493);
+    }
+  }
+}
+async function make(at, name, version2, own4, signal) {
+  const key2 = nameOf2(name, version2), to = join12(at, key2);
+  if (existsSync6(join12(to, "ready"))) {
+    utimesSync(to, /* @__PURE__ */ new Date(), /* @__PURE__ */ new Date());
+    return to;
+  }
+  if (statfsSync(at).bavail * statfsSync(at).bsize < ROOM2) throw new Error("its disk is full");
+  const get = async (url2) => {
+    const r = await fetch(url2, { signal });
+    if (!r.ok) throw new Error(`Playwright ${version2} couldn’t be fetched there: ${new URL(url2).hostname} said ${r.status}`);
+    return r;
+  };
+  const { dist } = await (await get(`https://registry.npmjs.org/playwright-core/${version2}`)).json();
+  if (!dist.tarball.startsWith("https://registry.npmjs.org/")) throw new Error(`Playwright ${version2} lies in another place than all others`);
+  const data = Buffer.from(await (await get(dist.tarball)).arrayBuffer());
+  if (`sha512-${createHash6("sha512").update(data).digest("base64")}` !== dist.integrity) throw new Error(`Playwright ${version2} didn’t arrive as its maker made it`);
+  const next = join12(at, `.${key2}-${randomUUID3().slice(0, 8)}`), work = join12(next, "work"), home2 = join12(next, "home");
+  try {
+    for (const d of [work, home2]) mkdirSync3(d, { recursive: true, mode: 448 });
+    writeFileSync3(join12(next, "a.tgz"), data);
+    await ends(spawn3("/usr/bin/tar", ["-xzf", "../a.tgz"], { cwd: work, stdio: "ignore", signal }), "Playwright couldn’t be unpacked there");
+    const shut = await box(work, { folder: next, signal, note: () => {
+    }, keys: {}, headers: {}, files: [], own: own4 }, void 0, void 0, { place: next });
+    try {
+      const engine2 = name.replace("-shell", ""), line = shut.wrap(`cd package; exec node cli.js install ${name === "chromium-shell" ? "--only-shell " : ""}${engine2}`);
+      if ("shell" in line) throw new Error("this computer has no lock for it");
+      await ends(spawn3(line.program, line.args, { cwd: shut.at, env: { ...shut.env, PLAYWRIGHT_BROWSERS_PATH: join12(shut.home, "ms") }, stdio: "ignore", signal }), `${engine2} couldn’t be fetched there`);
+    } finally {
+      await shut.close();
+    }
+    renameSync(join12(home2, "ms"), join12(next, "ms"));
+    tells(join12(next, "ms"));
+    await Promise.all([gone(work), gone(home2), gone(join12(next, "a.tgz"))]);
+    writeFileSync3(join12(next, "ready"), "");
+    await gone(to);
+    renameSync(next, to);
+    return to;
+  } catch (e) {
+    await gone(next);
+    throw e;
+  }
+}
+async function fetches(at, name, version2, own4, signal, node3) {
+  const to = join12(at, packOf(name, version2)), its = join12("node_modules", name);
+  if (existsSync6(join12(to, "ready"))) {
+    utimesSync(to, /* @__PURE__ */ new Date(), /* @__PURE__ */ new Date());
+    return join12(to, its);
+  }
+  if (statfsSync(at).bavail * statfsSync(at).bsize < ROOM2) throw new Error("its disk is full");
+  const next = join12(at, `.${packOf(name, version2)}-${randomUUID3().slice(0, 8)}`), work = join12(next, "work");
+  try {
+    mkdirSync3(work, { recursive: true, mode: 448 });
+    writeFileSync3(join12(work, "package.json"), '{"private":true}');
+    const shut = await box(work, { folder: next, signal, note: () => {
+    }, keys: {}, headers: {}, files: [], own: own4 }, void 0, void 0, { place: next, ...node3 && { first: node3 } });
+    try {
+      const line = shut.wrap(`exec npm install --no-audit --no-fund --no-package-lock --ignore-scripts '${name}@${version2}'`);
+      if ("shell" in line) throw new Error("this computer has no lock for it");
+      await ends(spawn3(line.program, line.args, { cwd: shut.at, env: shut.env, stdio: "ignore", signal }), `${name} ${version2} couldn’t be installed there`);
+    } finally {
+      await shut.close();
+    }
+    renameSync(join12(work, "node_modules"), join12(next, "node_modules"));
+    await Promise.all([gone(work), gone(join12(next, "home"))]);
+    writeFileSync3(join12(next, "ready"), "");
+    await gone(to);
+    renameSync(next, to);
+    return join12(to, its);
+  } catch (e) {
+    await gone(next);
+    throw e;
+  }
+}
+var packOf = (name, version2) => {
+  if (!/^(@[a-z0-9][\w.-]*\/)?[a-z0-9][\w.-]*$/i.test(name) || !/^\d+\.\d+\.\d+[\w.+-]*$/.test(version2)) throw new Error("Which package?");
+  return `pack-${name.replace("/", "+")}-${version2}`;
+};
+var once = (key2, make2) => {
+  if (!making.has(key2)) making.set(key2, make2().finally(() => making.delete(key2)));
+  return making.get(key2);
+};
+var engine = (at, name, version2, own4) => once(nameOf2(name, version2), () => make(at, name, version2, own4, AbortSignal.timeout(FETCH)));
+var pack = async (at, name, version2, own4, node3) => once(packOf(name, version2), () => fetches(at, name, version2, own4, AbortSignal.timeout(FETCH), node3));
+function hasEngines(home2, from) {
+  for (const f of from) {
+    const ms2 = join12(f, "ms"), to = join12(home2, "Library/Caches/ms-playwright");
+    mkdirSync3(to, { recursive: true });
+    for (const n of existsSync6(ms2) ? readdirSync4(ms2) : []) if (!n.startsWith(".") && !existsSync6(join12(to, n))) symlinkSync3(join12(ms2, n), join12(to, n));
+  }
+}
+async function clearsEngines(at) {
+  for (const n of existsSync6(at) ? readdirSync4(at) : []) if (Date.now() - statSync(join12(at, n)).mtimeMs > (n.startsWith(".") ? FETCH * 2 : WEEK)) await gone(join12(at, n));
+}
+
+// packages/runner/src/kin.ts
+import { existsSync as existsSync7, lstatSync as lstatSync4, mkdirSync as mkdirSync4, readdirSync as readdirSync5, readFileSync as readFileSync5, readlinkSync as readlinkSync3, statSync as statSync2, symlinkSync as symlinkSync4, utimesSync as utimesSync2, writeFileSync as writeFileSync4 } from "node:fs";
+import { join as join13 } from "node:path";
+import { setImmediate as breath2, setTimeout as wait } from "node:timers/promises";
+var hour = (at) => {
+  try {
+    return statSync2(at).mtimeMs;
+  } catch {
+    return 0;
+  }
+};
+var of = (place3) => {
+  try {
+    return readFileSync5(join13(place3, "kin"), "utf8");
+  } catch {
+    return void 0;
+  }
+};
+async function copies(from, to) {
+  let n = 0;
+  const walk = async (dir) => {
+    mkdirSync4(join13(to, dir), { recursive: true, mode: 448 });
+    for (const e of readdirSync5(join13(from, dir), { withFileTypes: true })) {
+      const path = dir ? `${dir}/${e.name}` : e.name;
+      if (isCache(path)) continue;
+      try {
+        if (e.isDirectory()) await walk(path);
+        else if (e.isSymbolicLink()) symlinkSync4(readlinkSync3(join13(from, path)), join13(to, path));
+        else if (e.isFile()) {
+          const l = lstatSync4(join13(from, path));
+          writeFileSync4(join13(to, path), readInPlace(join13(from, path)), { mode: l.mode & 73 ? 493 : 420, flag: "wx" });
+          utimesSync2(join13(to, path), l.atime, l.mtime);
+        }
+      } catch {
+        continue;
+      }
+      if (++n % 40 === 0) await breath2();
+    }
+  };
+  await walk("");
+  return n;
+}
+var coming = /* @__PURE__ */ new Map();
+async function beginsWith(at, name, kin, stop) {
+  await Promise.race([coming.get(kin), coming.has(kin) && wait(6e5, void 0, { signal: stop, ref: false }).catch(() => {
+  })]);
+  const all2 = readdirSync5(at).filter((n) => n !== name && of(join13(at, n)) === kin && existsSync7(join13(at, n, "laid"))).sort((a, b) => hour(join13(at, b)) - hour(join13(at, a)));
+  if (all2.length && await copies(join13(at, all2[0], "work"), join13(at, name, "work")).catch(() => 0) || coming.has(kin)) return () => {
+  };
+  let there = () => {
+  };
+  const p = new Promise((done) => {
+    there = done;
+  });
+  coming.set(kin, p);
+  return () => {
+    if (coming.get(kin) === p) coming.delete(kin);
+    there();
+  };
+}
+var isKin = (place3, kin) => {
+  writeFileSync4(join13(place3, "kin"), kin);
+  writeFileSync4(join13(place3, "laid"), "");
+};
+
+// packages/runner/src/mirror.ts
+import { createServer as createServer2 } from "node:net";
+var all = /* @__PURE__ */ new Map();
+var here = /* @__PURE__ */ new Map();
+function stands(port, laptop, sent) {
+  here.set(port, { laptop, sent });
+  return () => {
+    here.delete(port);
+  };
+}
+async function listens2(port, hosts, takes) {
+  const out = [];
+  try {
+    for (const host of hosts) {
+      const s = createServer2({ allowHalfOpen: true }, (c) => {
+        c.on("error", () => {
+        });
+        takes(c);
+      });
+      await new Promise((yes, no2) => {
+        s.once("error", no2);
+        s.listen({ port, host, ipv6Only: host === "::1" }, yes);
+      });
+      out.push(s);
+    }
+    return out;
+  } catch (e) {
+    for (const s of out) s.close();
+    throw e.code === "EADDRINUSE" ? new Error(`port ${port} is in use there`) : e;
+  }
+}
+async function mirrors(port, laptop, takes, hears = () => {
+}) {
+  const its = here.get(port);
+  if (its?.laptop === laptop) {
+    const was = its.sent();
+    return () => {
+      if (was === void 0 || its.sent() !== was) hears({ wrote: true });
+    };
+  }
+  let one = all.get(port);
+  if (one && one.laptop !== laptop) throw new Error(`port ${port} is in use there`);
+  if (!one) {
+    const o = { laptop, takes: /* @__PURE__ */ new Map(), servers: listens2(port, ["127.0.0.1", "::1"], (c) => {
+      const [first] = o.takes.keys();
+      if (first) first(c);
+      else c.destroy();
+    }) };
+    o.servers.catch(() => {
+      all.delete(port);
+    });
+    all.set(port, one = o);
+  }
+  one.takes.set(takes, hears);
+  const mine2 = one, shuts2 = () => {
+    mine2.takes.delete(takes);
+    if (!mine2.takes.size && all.get(port) === mine2) {
+      all.delete(port);
+      void mine2.servers.then((l) => {
+        for (const s of l) s.close();
+      }, () => {
+      });
+    }
+  };
+  try {
+    await one.servers;
+  } catch (e) {
+    shuts2();
+    throw e;
+  }
+  return shuts2;
+}
+var touches = (port, laptop, did) => {
+  const one = all.get(port);
+  if (one?.laptop === laptop) for (const hears of one.takes.values()) hears(did);
+};
+
+// packages/runner/src/places.ts
+import { execFile as execFile5 } from "node:child_process";
+import { availableParallelism as availableParallelism2, cpus, loadavg as loadavg2, totalmem } from "node:os";
+
+// packages/runner/src/turns.ts
+import { execFile as execFile4 } from "node:child_process";
+import { setPriority } from "node:os";
+var LONG = 1e4;
+var CALM = 3;
+var TWICE = process.arch === "x64";
+var FULL = TWICE ? 0.5 : 0.85;
+var FREE2 = TWICE ? 0.3 : 0.5;
+var lower = (pids, down) => {
+  if (process.platform === "darwin") {
+    if (pids.length) execFile4("/bin/sh", ["-c", `for p; do /usr/sbin/taskpolicy ${down ? "-b" : "-B"} -p "$p"; done`, "sh", ...pids.map(String)], () => {
+    });
+  } else if (process.platform === "linux" && down) for (const p of pids) try {
+    setPriority(p, 15);
+  } catch {
+  }
+};
+function turnsFor(long = LONG, turn = lower) {
+  const all2 = /* @__PURE__ */ new Set();
+  return {
+    get firm() {
+      return [...all2].some((o) => !o.its);
+    },
+    begins() {
+      const me = { since: performance.now(), back: false, calm: 0 };
+      all2.add(me);
+      return { may(its) {
+        me.its = its;
+      }, get back() {
+        return me.back;
+      }, ends() {
+        all2.delete(me);
+      } };
+    },
+    looks(busy) {
+      const now = performance.now(), isLong = (o) => !!o.its && now - o.since > long;
+      for (const o of all2) if (isLong(o)) {
+        const waits = [...all2].some((x) => x !== o && !isLong(x));
+        if (!o.back) {
+          if (waits && busy > FULL) {
+            o.back = true;
+            o.calm = 0;
+            turn(o.its(), true);
+          }
+        } else if (waits && busy > FREE2) o.calm = 0;
+        else if (++o.calm >= CALM) {
+          o.back = false;
+          turn(o.its(), false);
+        }
+      }
+    }
+  };
+}
+
+// packages/runner/src/places.ts
+var EVERY = 2e3;
+var LINE = 1.5;
+var BUSY = 0.85;
+var TIGHT = 12;
+var ROOM3 = 0.7;
+var SPARE = 25;
+var total = () => cpus().reduce((n, { times: t }) => [n[0] + t.user + t.nice + t.sys + t.irq, n[1] + t.user + t.nice + t.sys + t.irq + t.idle], [0, 0]);
+var left = () => process.platform !== "darwin" ? Promise.resolve(process.availableMemory() / totalmem() * 100) : new Promise((done) => {
+  execFile5("/usr/sbin/sysctl", ["-n", "kern.memorystatus_level"], { timeout: 2e3 }, (no2, out) => done(no2 ? 100 : Number(out)));
+});
+function placesFor(most = Math.max(1, Math.floor(availableParallelism2() / 2)), every = EVERY, all2 = Math.max(most, availableParallelism2())) {
+  let runs = 0, was = total(), ours = false, others = 0, busy = 0, fresh = 0;
+  const waits = /* @__PURE__ */ new Set(), turns = turnsFor();
+  const looks = setInterval(() => {
+    const now = total(), time4 = now[1] - was[1];
+    busy = time4 > 0 ? (now[0] - was[0]) / time4 : 0;
+    others = !ours && !runs ? busy : 0;
+    was = now;
+    ours = false;
+    fresh = 0;
+    turns.looks(busy);
+    for (const w of [...waits]) w();
+  }, every);
+  looks.unref();
+  const one = async () => {
+    const more = runs >= most;
+    if (more && (runs >= all2 || busy + (fresh + 1) / all2 > ROOM3) || !runs && others > BUSY) return void 0;
+    runs++;
+    fresh++;
+    ours = true;
+    let over = false;
+    const turn = turns.begins(), back = Object.assign(() => {
+      if (!over) {
+        over = true;
+        runs--;
+        ours = true;
+        turn.ends();
+        for (const w of [...waits]) w();
+      }
+    }, { turn });
+    if (await left() < (more ? SPARE : TIGHT)) {
+      over = true;
+      runs--;
+      turn.ends();
+      return void 0;
+    }
+    turns.looks(busy);
+    return back;
+  };
+  return {
+    get runs() {
+      return runs;
+    },
+    async takes({ wait: wait4 = 0, gone: gone2, crowd = Infinity, long = false } = {}) {
+      const end = Date.now() + wait4;
+      if (runs && busy > BUSY && (long || turns.firm) && loadavg2()[0] / all2 > LINE * Math.max(1, crowd)) return void 0;
+      for (; ; ) {
+        const back = await one(), rest = end - Date.now();
+        if (gone2?.aborted) {
+          back?.();
+          return void 0;
+        }
+        if (back || rest <= 0) return back;
+        await new Promise((done) => {
+          const on = () => {
+            clearTimeout(t);
+            waits.delete(on);
+            gone2?.removeEventListener("abort", on);
+            done();
+          }, t = setTimeout(on, rest);
+          waits.add(on);
+          gone2?.addEventListener("abort", on, { once: true });
+        });
+      }
+    },
+    close() {
+      clearInterval(looks);
+      for (const w of [...waits]) w();
+    }
+  };
+}
+
+// packages/runner/src/serving.ts
+import { execFile as execFile6 } from "node:child_process";
+import { readdirSync as readdirSync6, readFileSync as readFileSync6, readlinkSync as readlinkSync4 } from "node:fs";
+var says3 = (program, args) => new Promise((done) => {
+  execFile6(program, args, { timeout: 3e3, maxBuffer: 16e6 }, (_, out) => done(String(out ?? "")));
+});
+var read2 = (path) => {
+  try {
+    return readFileSync6(path, "utf8");
+  } catch {
+    return "";
+  }
+};
+var link = (path) => {
+  try {
+    return readlinkSync4(path);
+  } catch {
+    return "";
+  }
+};
+async function serving() {
+  if (process.platform !== "linux") {
+    let pid = 0, all2 = "::";
+    return (await says3("/usr/sbin/lsof", ["-nP", "-iTCP", "-sTCP:LISTEN", "-a", "-u", String(process.getuid?.()), "-Fptn"])).split("\n").flatMap((l) => {
+      if (l[0] === "p") pid = +l.slice(1);
+      if (l[0] === "t") all2 = l === "tIPv4" ? "0.0.0.0" : "::";
+      const i = l.lastIndexOf(":"), port = l[0] === "n" ? +l.slice(i + 1) : 0, host = l.slice(1, i);
+      return port ? [{ port, pid, host: host === "*" ? all2 : host.replace(/^\[|\]$/g, "") }] : [];
+    });
+  }
+  const by = /* @__PURE__ */ new Map();
+  for (const f of ["tcp", "tcp6"]) for (const l of read2(`/proc/net/${f}`).split("\n").slice(1)) {
+    const w = l.trim().split(/\s+/);
+    if (w[3] === "0A") by.set(w[9], parseInt(w[1].split(":")[1], 16));
+  }
+  return readdirSync6("/proc").filter((n) => /^\d+$/.test(n)).flatMap((n) => {
+    try {
+      return readdirSync6(`/proc/${n}/fd`).flatMap((f) => {
+        const id = /^socket:\[(\d+)\]$/.exec(link(`/proc/${n}/fd/${f}`))?.[1], port = id && by.get(id);
+        return port ? [{ port, pid: +n, host: "::" }] : [];
+      });
+    } catch {
+      return [];
+    }
+  });
+}
+async function folders(pids) {
+  if (process.platform === "linux") return new Map(pids.map((p) => [p, link(`/proc/${p}/cwd`)]));
+  let pid = 0;
+  const out = /* @__PURE__ */ new Map();
+  if (pids.length) {
+    for (const l of (await says3("/usr/sbin/lsof", ["-a", "-d", "cwd", "-p", pids.join(","), "-Fpn"])).split("\n")) if (l[0] === "p") pid = +l.slice(1);
+    else if (l[0] === "n") out.set(pid, l.slice(1));
+  }
+  return out;
+}
+async function portsIn(folder) {
+  const all2 = await serving(), at = await folders([...new Set(all2.map((s) => s.pid))]), out = /* @__PURE__ */ new Map();
+  for (const s of all2) {
+    const f = at.get(s.pid);
+    if (f === folder || f?.startsWith(`${folder}/`)) out.set(s.port, [.../* @__PURE__ */ new Set([...out.get(s.port) ?? [], s.host])]);
+  }
+  return out;
+}
+
+// packages/runner/src/sees.ts
+var sees = (list, root) => String.raw`'use strict'
+const fs = require('node:fs'), Module = require('node:module'), { EventEmitter, on } = require('node:events'), { basename, dirname, relative, resolve, sep } = require('node:path'), { fileURLToPath } = require('node:url')
+const list = ${JSON.stringify(list)}, root = ${JSON.stringify(root)}, is = fs.watch, all = new Set(), inside = p => p === root || p.startsWith(root + sep)
+let ear, file, at = 0, rest = ''
+const hears = () => {
+  for (const b = Buffer.alloc(65536); ;) { let n = 0; try { n = fs.readSync(file, b, 0, b.length, at) } catch {} if (!n) break; at += n; rest += b.toString('latin1', 0, n) }
+  const lines = rest.split('\n'); rest = lines.pop()
+  for (const l of new Set(lines)) { const [how, name] = JSON.parse(Buffer.from(l, 'latin1').toString()), path = resolve(root, name); for (const w of [...all]) w.hears(how, path) }
+}
+const holds = () => { const held = [...all].some(w => w.held); if (ear) held ? ear.ref() : ear.unref() }
+class Watcher extends EventEmitter {
+  constructor(path, { recursive, encoding }) { super(); this.path = path; this.recursive = recursive; this.encoding = encoding; this.held = true }
+  hears(how, path) {
+    const name = path === this.path ? basename(path) : path.startsWith(this.path + sep) && (this.recursive || dirname(path) === this.path) ? relative(this.path, path) : undefined
+    if (name !== undefined) this.emit('change', how, this.encoding === 'buffer' ? Buffer.from(name) : name)
+  }
+  close() { if (all.delete(this)) { holds(); process.nextTick(() => this.emit('close')) } }
+  ref() { this.held = true; holds(); return this }
+  unref() { this.held = false; holds(); return this }
+}
+fs.watch = Object.assign(function (path, options, listener) {
+  if (typeof options === 'function') { listener = options; options = {} }
+  if (typeof options === 'string') options = { encoding: options }
+  options ??= {}
+  let full = resolve(path instanceof URL ? fileURLToPath(path) : String(path)); if (!inside(full)) try { full = fs.realpathSync(full) } catch {}
+  // Anything else the lock shows never changes. A single file is heard without that service.
+  const stat = fs.statSync(full, { throwIfNoEntry: false }); if (!stat || !inside(full) && !stat.isDirectory()) return is.call(this, path, options, listener)
+  if (!ear) { file = fs.openSync(list, 'r'); at = fs.fstatSync(file).size; ear = is(list, () => hears()); ear.on('error', () => {}) }
+  const w = new Watcher(full, options); if (options.persistent === false) w.held = false
+  all.add(w); holds(); if (listener) w.on('change', listener)
+  if (options.signal) { if (options.signal.aborted) process.nextTick(() => w.close()); else options.signal.addEventListener('abort', () => w.close(), { once: true }) }
+  return w
+}, is)
+fs.promises.watch = async function* (path, options = {}) {
+  const w = fs.watch(path, { ...options, ...(typeof options === 'string' && { encoding: options }), signal: undefined })
+  try { for await (const [eventType, filename] of on(w, 'change', { signal: options.signal, close: ['close'] })) yield { eventType, filename } } finally { w.close() }
+}
+Module.syncBuiltinESMExports()
+// Next answers whoever calls, and a lock can't keep a whole network from calling (macOS passes over the address). There it answers that computer alone, and the laptop opens it as it was meant: it is told by '.wide'.
+const net = require('node:net'), begins = net.Server.prototype.listen
+net.Server.prototype.listen = function (...a) {
+  if (a[0] === undefined || a[0] === null || typeof a[0] === 'function') a.splice(0, typeof a[0] === 'function' ? 0 : 1, 0)
+  const o = typeof a[0] === 'object' ? a[0] : undefined, port = o ? o.port : a[0], host = o ? o.host : typeof a[1] === 'string' ? a[1] : undefined
+  if (/^\d+$/.test(String(port)) && (!host || host === '::' || host === '0.0.0.0')) {
+    if (o) a[0] = { ...o, host: '127.0.0.1' }; else a.splice(1, typeof a[1] === 'string' ? 1 : 0, '127.0.0.1')
+    this.prependOnceListener('listening', () => { try { fs.appendFileSync(__dirname + '/.wide', this.address().port + '\n') } catch {} })
+  }
+  return begins.apply(this, a)
+}
+// A command there calls it with nobody of ours in between. So it says itself when somebody sent it something: such a command isn't run a second time on the laptop (mirror.ts).
+const sent = __dirname + '/.sent'; try { fs.appendFileSync(sent, '') } catch {}
+for (const { Server } of [require('node:http'), require('node:https')]) { const tells = Server.prototype.emit; Server.prototype.emit = function (what, asked, ...more) { if (what === 'request' && !/^(GET|HEAD|OPTIONS)$/.test(asked?.method)) try { fs.appendFileSync(sent, '.') } catch {} return tells.call(this, what, asked, ...more) } }
+// Whoever has his own way to that service asks for it in vain, and takes the one above when it isn't there.
+const loads = Module._load
+Module._load = function (name, ...more) { if (name === 'fsevents') throw Object.assign(new Error("Cannot find module 'fsevents'"), { code: 'MODULE_NOT_FOUND' }); return loads.call(this, name, ...more) }
+// The part of Next that isn't written in JavaScript listens by itself. It can look instead, and only at what it has read. Three times a second that took a fifth of a core. What it remembers of the last time it would take for what lies there now, and never look at it again.
+const opens = process.dlopen
+process.dlopen = function (module, ...more) {
+  const given = opens.call(this, module, ...more), its = module.exports
+  if (typeof its?.projectNew === 'function') module.exports = Object.assign(Object.create(its), { projectNew: (options, ...rest) => its.projectNew({ ...options, ...('isPersistentCachingEnabled' in options && { isPersistentCachingEnabled: false }), watch: { ...options.watch, pollIntervalMs: options.watch?.pollIntervalMs ?? 700 } }, ...rest.map((r, i) => i === 0 && r && typeof r === 'object' && 'persistentCaching' in r ? { ...r, persistentCaching: false } : r)) })
+  return given
+}
+process.env.TURBO_TASKS_FORCE_WATCH_MODE ??= 'nonrecursive'
+`;
+
+// packages/runner/src/wires.ts
+var MOST5 = 1e6;
+var Wires = class {
+  #all = /* @__PURE__ */ new Map();
+  #say;
+  constructor(say2) {
+    this.#say = say2;
+  }
+  add(n, s) {
+    const one = { s, out: 0, took: 0 };
+    this.#all.set(n, one);
+    s.on("data", (d) => {
+      this.#say({ net: n }, d);
+      one.out += d.length;
+      if (one.out > MOST5) s.pause();
+    });
+    s.on("end", () => this.#say({ net: n, end: true }));
+    s.on("error", () => {
+    });
+    s.on("close", () => {
+      if (this.#all.delete(n)) this.#say({ net: n, gone: true });
+    });
+  }
+  hears({ head, body }) {
+    const n = Number(head.net), one = this.#all.get(n);
+    if (!one) return;
+    if (head.took) {
+      one.out -= Number(head.took);
+      if (one.out < MOST5 / 2) one.s.resume();
+    }
+    if (body.length) one.s.write(body, () => {
+      one.took += body.length;
+      if (one.took > MOST5 / 4) {
+        const { took } = one;
+        one.took = 0;
+        this.#say({ net: n, took });
+      }
+    });
+    if (head.end) one.s.end();
+    if (head.gone) {
+      this.#all.delete(n);
+      one.s.destroySoon();
+    }
+  }
+  close() {
+    const all2 = [...this.#all.values()];
+    this.#all.clear();
+    for (const { s } of all2) s.destroy();
+  }
+};
+
+// packages/runner/src/yields.ts
+import { readFileSync as readFileSync7, statSync as statSync3 } from "node:fs";
+import { homedir as homedir3 } from "node:os";
+import { join as join14 } from "node:path";
+function isWanted(home2 = homedir3(), now = Date.now()) {
+  const own4 = join14(home2, brand.folder);
+  let list = "";
+  try {
+    statSync3(join14(own4, "pause"));
+    return true;
+  } catch {
+  }
+  try {
+    list = readFileSync7(join14(own4, "gives-way"), "utf8");
+  } catch {
+    return false;
+  }
+  return list.split(/\r?\n/).some((l) => {
+    const [, path, minutes] = /^\s*(.+?)(?:\s+(\d+))?\s*$/.exec(l) ?? [];
+    if (!path || path.startsWith("#")) return false;
+    try {
+      const s = statSync3(path.startsWith("~/") ? join14(home2, path.slice(2)) : path);
+      return !minutes || now - s.mtimeMs < +minutes * 6e4;
+    } catch {
+      return false;
+    }
+  });
+}
+var WANTED = "its owner needs that computer right now";
+
+// packages/runner/src/live.ts
+var ROOM4 = 3e9;
+var WEEK2 = 7 * 24 * 36e5;
 var SILENT = 45e3;
+var SERVERS = 8;
+var FREE3 = 20;
+var servers = 0;
 var taken2 = /* @__PURE__ */ new Set();
+var isOthers = (place3) => {
+  try {
+    const pid = Number(readFileSync8(join15(place3, "by"), "utf8"));
+    return pid !== process.pid && !!process.kill(pid, 0);
+  } catch {
+    return false;
+  }
+};
 async function clearsLive(at) {
-  for (const n of existsSync6(at) ? readdirSync3(at) : []) if (!taken2.has(n) && Date.now() - statSync(join11(at, n)).mtimeMs > WEEK) await gone(join11(at, n));
+  for (const n of existsSync8(at) ? readdirSync7(at) : []) if (!taken2.has(n) && !isOthers(join15(at, n)) && Date.now() - statSync4(join15(at, n)).mtimeMs > WEEK2) await gone(join15(at, n));
 }
 async function sameNode(version2, at, signal) {
-  const mine = process.versions.node, name = `node-v${version2}-${process.platform}-${process.arch}`, to = join11(at, name);
-  if (version2.split(".")[0] === mine.split(".")[0]) return;
-  if (process.platform !== "darwin" || !/^\d+\.\d+\.\d+$/.test(version2)) throw new Error(`it has Node ${mine.split(".")[0]}, and this laptop has ${version2.split(".")[0]}`);
-  if (existsSync6(join11(to, "bin/node"))) return to;
+  const mine2 = process.versions.node, name = `node-v${version2}-${process.platform}-${process.arch}`, to = join15(at, name);
+  if (version2.split(".")[0] === mine2.split(".")[0]) return;
+  if (process.platform !== "darwin" || !/^\d+\.\d+\.\d+$/.test(version2)) throw new Error(`it has Node ${mine2.split(".")[0]}, and this laptop has ${version2.split(".")[0]}`);
+  if (existsSync8(join15(to, "bin/node"))) return to;
   const get = async (file3) => {
     const r = await fetch(`https://nodejs.org/dist/v${version2}/${file3}`, { signal });
     if (!r.ok) throw new Error(`Node ${version2} couldn’t be fetched there: nodejs.org said ${r.status}`);
     return Buffer.from(await r.arrayBuffer());
   };
   const [sums, data] = await Promise.all([get("SHASUMS256.txt"), get(`${name}.tar.gz`)]);
-  if (!sums.toString().split("\n").includes(`${createHash5("sha256").update(data).digest("hex")}  ${name}.tar.gz`)) throw new Error(`Node ${version2} didn’t arrive as its maker made it`);
-  const next = join11(at, `.${name}`);
+  if (!sums.toString().split("\n").includes(`${createHash7("sha256").update(data).digest("hex")}  ${name}.tar.gz`)) throw new Error(`Node ${version2} didn’t arrive as its maker made it`);
+  const next = join15(at, `.${name}`);
   await gone(next);
-  mkdirSync2(next, { recursive: true, mode: 448 });
-  writeFileSync2(join11(next, "a.tar.gz"), data);
-  await promisify(execFile4)("/usr/bin/tar", ["-xzf", "a.tar.gz", name], { cwd: next, signal });
+  mkdirSync5(next, { recursive: true, mode: 448 });
+  writeFileSync5(join15(next, "a.tar.gz"), data);
+  await promisify(execFile7)("/usr/bin/tar", ["-xzf", "a.tar.gz", name], { cwd: next, signal });
   await gone(to);
-  renameSync(join11(next, name), to);
+  renameSync2(join15(next, name), to);
   await gone(next);
   return to;
 }
-async function live(s, first, all, { at, own: own4, full: full2 }) {
-  const asked3 = String(first.live), back = String(first.back);
+var opensChrome = () => {
+  try {
+    return process.platform === "darwin" && existsSync8("/Applications/Google Chrome.app") && statSync4("/dev/console").uid === process.getuid();
+  } catch {
+    return false;
+  }
+};
+var Still = class extends Error {
+};
+var Wanted = class extends Error {
+};
+async function live(s, first, all2, { at, own: own4, places, packs, browsers }) {
+  const asked3 = String(first.live), back = String(first.back), kin = /^[0-9a-f]{64}$/.test(String(first.kin)) ? String(first.kin) : void 0;
   if (!/^[0-9a-f]{8,64}$/.test(asked3)) throw new Error("Which project?");
   let name = asked3;
-  for (let i = 2; taken2.has(name); i++) name = `${asked3}-${i}`;
+  for (let i = 2; taken2.has(name) || isOthers(join15(at, name)); i++) name = `${asked3}-${i}`;
   taken2.add(name);
-  const place3 = join11(at, name), work = join11(place3, "work"), stamp = join11(place3, "ready"), as = process.platform === "linux" ? placeFor(back) : void 0;
-  const over = new AbortController(), runs = /* @__PURE__ */ new Map(), slots = /* @__PURE__ */ new Set(), left = [];
-  let heard2 = Date.now(), listens2 = false, traces = false, node3;
+  const place3 = join15(at, name), work = join15(place3, "work"), stamp = join15(place3, "ready"), making2 = join15(place3, "making"), as = process.platform === "linux" ? placeFor(back) : void 0;
+  const over = new AbortController(), runs = /* @__PURE__ */ new Map(), waits = /* @__PURE__ */ new Set(), slots = /* @__PURE__ */ new Set(), left2 = [];
+  let isThere3 = () => {
+  }, heard2 = Date.now(), listens3 = false, traces = false, node3, fresh = !existsSync8(work);
+  let bytes = 0;
   const beats = setInterval(() => {
-    if (listens2 && Date.now() - heard2 > SILENT) return void s.destroy(new Error("The laptop went."));
+    if (s.bytesRead !== bytes) {
+      bytes = s.bytesRead;
+      heard2 = Date.now();
+    }
+    if (listens3 && Date.now() - heard2 > SILENT) return void s.destroy(new Error("The laptop went."));
     void say(s, { pong: true }).catch(() => {
     });
   }, 5e3);
+  let setups;
+  const yields = setInterval(() => {
+    if (runs.size && isWanted()) {
+      for (const [n, stop] of runs) if (n) stop.abort(new Wanted(WANTED));
+      setups?.abort(new Wanted(WANTED));
+    }
+  }, 1e3);
+  const wires = new Wires((head, body) => {
+    void say(s, head, body).catch(() => {
+    });
+  }), engines2 = [], packages = /* @__PURE__ */ new Map(), laptop = String(first.laptop ?? asked3), serves = first.serves === true;
+  let nets = 0;
+  const hands = (c, port) => {
+    const n = ++nets;
+    void say(s, { net: n, new: true, ...port && { port } }).catch(() => {
+    });
+    wires.add(n, c);
+  };
   const seen = /* @__PURE__ */ new Map();
-  const held = /* @__PURE__ */ new Set(), opened = /* @__PURE__ */ new Map(), asNew = (full3) => setInPlace(full3, 384, 1, 1e9), isNew = (full3) => lstatSync3(full3, { throwIfNoEntry: false })?.atimeMs === 1e3;
+  const held = /* @__PURE__ */ new Set(), opened = /* @__PURE__ */ new Map(), asNew = (full2) => setInPlace(full2, 384, 1, 1e9), isNew = (full2) => lstatSync5(full2, { throwIfNoEntry: false })?.atimeMs === 1e3;
   const probe = () => {
-    const p = join11(place3, "probe");
-    writeFileSync2(p, "x");
+    const p = join15(place3, "probe");
+    writeFileSync5(p, "x");
     asNew(p);
-    readFileSync5(p);
+    readFileSync8(p);
     const is = !isNew(p);
     rmSync2(p, { force: true });
     return is;
   };
   const hears = (paths = held) => {
-    for (const p of paths) if (!isNew(join11(work, p))) {
+    for (const p of paths) if (!isNew(join15(work, p))) {
       for (const o of opened.values()) o.add(p);
       try {
-        asNew(join11(work, p));
+        asNew(join15(work, p));
       } catch {
       }
     }
   };
-  const content = (full3, mode) => {
+  const hasNoGit = () => {
+    if (!back || held.has(HEAD) && existsSync8(join15(work, HEAD))) return;
+    rmSync2(join15(work, ".git"), { recursive: true, force: true });
+    mkdirSync5(join15(work, ".git"), { mode: 448 });
+    writeFileSync5(join15(work, HEAD), "ref: refs/heads/main\n", { mode: 384, flag: "wx" });
+    asNew(join15(work, HEAD));
+    held.add(HEAD);
+  };
+  const content = (full2, mode) => {
     try {
-      return thing(mode & 0o111n ? "x" : "-", readInPlace(full3));
+      return thing(mode & 0o111n ? "x" : "-", readInPlace(full2));
     } catch {
       return "?";
     }
@@ -22475,24 +23353,24 @@ async function live(s, first, all, { at, own: own4, full: full2 }) {
   const state = () => {
     const out = /* @__PURE__ */ new Map();
     const walk = (dir) => {
-      for (const e of readdirSync3(join11(work, dir), { withFileTypes: true })) {
+      for (const e of readdirSync7(join15(work, dir), { withFileTypes: true })) {
         const path = dir ? `${dir}/${e.name}` : e.name;
-        if (isCache(path)) continue;
+        if (isCache(path) || serves && isOutput(path)) continue;
         if (e.isDirectory()) {
           walk(path);
           continue;
         }
         if (!e.isFile() && !e.isSymbolicLink()) continue;
-        const full3 = join11(work, path), l = lstatSync3(full3, { bigint: true, throwIfNoEntry: false });
+        const full2 = join15(work, path), l = lstatSync5(full2, { bigint: true, throwIfNoEntry: false });
         if (!l) continue;
         let looks = `${l.ino} ${l.size} ${l.mtimeNs} ${l.ctimeNs} ${l.mode}`;
         const was = seen.get(path), same = was?.looks === looks;
         if (!same && held.delete(path)) hears([path]);
-        const is = same ? was.is : e.isSymbolicLink() ? thing("l", readlinkSync2(full3)) : content(full3, l.mode);
+        const is = same ? was.is : e.isSymbolicLink() ? thing("l", readlinkSync5(full2)) : content(full2, l.mode);
         if (!same && is === isHeld) {
-          asNew(full3);
+          asNew(full2);
           held.add(path);
-          const l2 = lstatSync3(full3, { bigint: true });
+          const l2 = lstatSync5(full2, { bigint: true });
           looks = `${l2.ino} ${l2.size} ${l2.mtimeNs} ${l2.ctimeNs} ${l2.mode}`;
         }
         seen.set(path, { looks, is });
@@ -22509,38 +23387,235 @@ async function live(s, first, all, { at, own: own4, full: full2 }) {
   const away = (path) => {
     const p = within(work, path);
     if (!p) throw new Error("The head of this folder names a file that isn’t in it.");
-    if (!lstatSync3(p, { throwIfNoEntry: false })) return;
-    if (realpathSync2(dirname8(p)) !== dirname8(p)) throw new Error("A folder of the project is a link there now.");
+    if (!lstatSync5(p, { throwIfNoEntry: false })) return;
+    if (realpathSync2(dirname9(p)) !== dirname9(p)) throw new Error("A folder of the project is a link there now.");
     rmSync2(p, { force: true });
-    for (let up = dirname8(p); up !== work; up = dirname8(up)) try {
+    for (let up = dirname9(p); up !== work; up = dirname9(up)) try {
       rmdirSync(up);
     } catch {
       break;
     }
   };
-  const lay3 = async (data) => {
-    const packed = join11(place3, "in.tar.gz");
-    writeFileSync2(packed, data, { mode: 384 });
-    const { said } = await unpack(packed, work, over.signal, void 0, async (said2) => {
-      const head = readHead(said2);
-      for (const path of head?.from ? head.gone ?? [] : state().keys()) away(path);
+  const lay3 = async (data, paths) => {
+    const packed = join15(place3, "in.tar.gz");
+    writeFileSync5(packed, data, { mode: 384 });
+    laying = true;
+    const second = (p) => {
+      const s2 = lstatSync5(join15(work, p), { throwIfNoEntry: false });
+      return s2?.isFile() ? Math.floor(s2.mtimeMs / 1e3) : void 0;
+    }, was = new Map(serves ? paths.map((p) => [p, second(p)]) : []);
+    try {
+      const { said } = await unpack(packed, work, over.signal, void 0, async (said2) => {
+        const head2 = readHead(said2);
+        for (const path of head2?.from ? head2.gone ?? [] : state().keys()) away(path);
+      });
+      rmSync2(packed, { force: true });
+      for (const [p, s2] of was) if (s2 !== void 0 && second(p) === s2) try {
+        const full2 = join15(work, p);
+        setInPlace(full2, lstatSync5(full2).mode & 511, s2 + 1, s2 + 1);
+      } catch {
+      }
+      const head = readHead(said), now = state(), same = nameOf(now) === head?.state;
+      if (same) laid = now;
+      if (serves) {
+        if (!head?.from) agreed = new Map(now);
+        for (const p of head?.gone ?? []) agreed.delete(p);
+        for (const p of paths) {
+          const is = now.get(p);
+          if (is) agreed.set(p, is);
+          else agreed.delete(p);
+        }
+      }
+      return same ? { laid: true } : runs.size > waits.size ? { laid: true, unsure: true } : { laid: false };
+    } finally {
+      laying = false;
+    }
+  };
+  let agreed = /* @__PURE__ */ new Map(), laid = /* @__PURE__ */ new Map(), laying = false, soon, eyes;
+  const news = () => {
+    clearTimeout(soon);
+    const later = (ms2) => {
+      clearTimeout(soon);
+      soon = setTimeout(news, ms2);
+    };
+    if (laying) return later(100);
+    const now = state(), fresh2 = [...now].filter(([p, is]) => is !== "?" && agreed.get(p) !== is), gone2 = [...agreed.keys()].filter((p) => !now.has(p));
+    if (!fresh2.length && !gone2.length) return;
+    const files = [], was = [], parts2 = [];
+    let size = 0;
+    for (const [path, is] of fresh2) {
+      if (files.length >= 500 || size > 2e7) {
+        later(50);
+        break;
+      }
+      const at2 = join15(work, path);
+      if (is[0] === "l") files.push({ path, mode: 511, size: 0, link: readlinkSync5(at2) });
+      else {
+        let d;
+        try {
+          d = readInPlace(at2);
+        } catch {
+          later(200);
+          continue;
+        }
+        if (thing(is[0], d) !== is) {
+          later(200);
+          continue;
+        }
+        if (d.length > 5e7) {
+          for (const n of runs.keys()) void say(s, { run: n, error: `it writes ${path}, which is too big to bring back` }).catch(() => {
+          });
+          return;
+        }
+        files.push({ path, mode: is[0] === "x" ? 493 : 420, size: d.length });
+        parts2.push(d);
+        size += d.length;
+      }
+      was.push([path, agreed.get(path) ?? null]);
+      agreed.set(path, is);
+    }
+    for (const p of gone2) agreed.delete(p);
+    void say(s, { wrote: true, was, gone: gone2 }, slice(realpathSync2(work), files, parts2)).catch(() => {
     });
-    rmSync2(packed, { force: true });
-    const same = nameOf(state()) === readHead(said)?.state;
-    return same || !runs.size ? { laid: same } : { laid: true, unsure: true };
+  };
+  const lists2 = /* @__PURE__ */ new Set();
+  const watches = () => {
+    eyes ??= watch2(work, { recursive: true }, (how2, name2) => {
+      if (name2 && isCache(name2)) return;
+      if (name2) for (const l of lists2) try {
+        appendFileSync(l, `${JSON.stringify([how2, name2])}
+`);
+      } catch {
+      }
+      if (name2 && isOutput(name2)) return;
+      clearTimeout(soon);
+      soon = setTimeout(news, 200);
+    });
+  };
+  const PORT = /(?:localhost|\[::1?\]|127\.0\.0\.1|0\.0\.0\.0)\S{0,12}?:(?:\x1b\[[\d;]*m)*(\d{2,5})/g;
+  const server = async (n, line, env2) => {
+    const stop = new AbortController(), its = /* @__PURE__ */ new Map(), vain = /* @__PURE__ */ new Set(), began = performance.now();
+    runs.set(n, stop);
+    let r, looks, ended2 = false, list = "";
+    hasNoGit();
+    hears();
+    opened.set(n, new Set(traces ? [] : [...held].filter((p) => p !== HEAD)));
+    const full2 = servers++ >= SERVERS || await left() < FREE3;
+    try {
+      if (full2) throw new Error("it was full");
+      if (isWanted()) throw new Error(WANTED);
+      r = await room(AbortSignal.any([stop.signal, over.signal]));
+      watches();
+      if (process.platform === "darwin") {
+        const to = join15(r.shut.home, ".sees.cjs");
+        list = join15(dirname9(r.shut.home), MARK);
+        writeFileSync5(to, sees(list, realpathSync2(r.shut.at)));
+        lists2.add(list);
+        env2 = { ...env2, NODE_OPTIONS: `--require=${to} ${env2.NODE_OPTIONS ?? ""}`.trim() };
+      }
+      const all3 = await bringing({ at: back, env: env2 }, { work: r.shut.at, home: r.shut.home, root: r.shut.at, alone: r.shut.alone }, r.tools), at2 = realpathSync2(r.shut.at), nets2 = Object.values(networkInterfaces()).flat().flatMap((a) => a && a.family === "IPv4" && !a.internal ? [a.address] : []);
+      let told2 = "", asks2 = 0;
+      const counts = join15(realpathSync2(r.shut.home), ".sent"), sent = () => lstatSync5(counts, { throwIfNoEntry: false })?.size;
+      const look = async () => {
+        const open4 = await portsIn(at2);
+        hears();
+        const { asked: asked4, hosts } = await all3.asks(), now = [...opened.get(n)], is = `${asked4.length} ${hosts.length} ${now.length}`;
+        if (is !== told2) {
+          told2 = is;
+          await say(s, { run: n, asked: asked4.slice(asks2), hosts, opened: now, about: { system: process.platform, arch: process.arch, node: process.version } });
+          asks2 = asked4.length;
+        }
+        let wide = [];
+        if ([...open4.keys()].some((p) => !its.has(p))) try {
+          wide = readInPlace(join15(realpathSync2(r.shut.home), ".wide")).toString().split("\n");
+        } catch {
+        }
+        for (const [port, hosts2] of open4) if (!its.has(port)) {
+          its.set(port, stands(port, laptop, sent));
+          answers.set(port, hosts2);
+          await say(s, { run: n, opens: port, hosts: wide.includes(String(port)) ? ["::"] : hosts2 });
+        }
+        for (const [port, shuts2] of its) if (!open4.has(port)) {
+          its.delete(port);
+          answers.delete(port);
+          shuts2();
+          await say(s, { run: n, shuts: port });
+        }
+      };
+      let turn = Promise.resolve();
+      const inTurn = (what) => {
+        turn = turn.then(what).catch(() => {
+        });
+      };
+      const later = () => {
+        looks = setTimeout(() => {
+          inTurn(look);
+          inTurn(async () => {
+            if (!ended2) later();
+          });
+        }, performance.now() - began < 3e4 ? 250 : 2e3);
+      };
+      later();
+      const { code } = await goes(all3.line(line), r, false, (d, on) => inTurn(async () => {
+        const waits2 = () => ports.some((p) => !its.has(p)), ports = [...d.toString().matchAll(PORT)].map((m) => +m[1]).filter((p) => !vain.has(p));
+        for (let i = 0; i < 20 && waits2() && !ended2; i++) {
+          await look();
+          if (waits2()) await new Promise((done) => setTimeout(done, 100));
+        }
+        for (const p of ports) if (!its.has(p)) vain.add(p);
+        await say(s, { run: n, on, root: at2, nets: nets2 }, d);
+      }));
+      ended2 = true;
+      clearTimeout(looks);
+      await turn;
+      await r.ends();
+      news();
+      await say(s, { run: n, over: code });
+    } catch (e) {
+      if (!over.signal.aborted) await say(s, { run: n, error: String(e.message).slice(0, 1e3) }).catch(() => {
+      });
+    } finally {
+      ended2 = true;
+      servers--;
+      lists2.delete(list);
+      clearTimeout(looks);
+      for (const [port, shuts2] of its) {
+        shuts2();
+        answers.delete(port);
+      }
+      runs.delete(n);
+      opened.delete(n);
+      await r?.free().catch(() => {
+      });
+    }
+  };
+  const answers = /* @__PURE__ */ new Map(), calls = (net, port) => {
+    const hosts = answers.get(port);
+    if (!hosts) return void say(s, { net, gone: true }).catch(() => {
+    });
+    const own5 = hosts.find((h) => h === "127.0.0.1" || h === "0.0.0.0" || h === "::") ? "127.0.0.1" : hosts[0];
+    wires.add(net, connect2({ port, host: own5, allowHalfOpen: true }));
   };
   const room = async (stop) => {
     let k = 1;
     while (slots.has(k)) k++;
     slots.add(k);
-    const folder = join11(place3, "runs", String(k)), tools = { folder, signal: stop, note: () => {
+    const folder = join15(place3, "runs", String(k)), tools = { folder, signal: stop, note: () => {
     }, keys: {}, headers: {}, files: [], own: own4 };
     try {
       await gone(folder);
-      mkdirSync2(folder, { recursive: true, mode: 448 });
-      const shut = await box(work, tools, void 0, as, { place: folder, ...node3 && { first: node3 } });
-      return { tools, folder, shut, async free() {
+      mkdirSync5(folder, { recursive: true, mode: 448 });
+      const shut = await box(work, tools, void 0, as, { place: folder, ...node3 && { first: node3 }, ...existsSync8(browsers) && { reads: browsers } });
+      const web = own4.whole && process.platform === "darwin" ? await listens2(shut.port + WEB, ["127.0.0.1"], (c) => hands(c)).catch(async (e) => {
         await shut.close();
+        throw e;
+      }) : [], ends2 = async () => {
+        for (const w of web) w.close();
+        await shut.close();
+      };
+      if (web.length) writeFileSync5(join15(shut.home, ".way"), String(shut.port + WEB));
+      return { tools, folder, shut, ends: ends2, async free() {
+        await ends2();
         await gone(folder);
         slots.delete(k);
       } };
@@ -22549,25 +23624,55 @@ async function live(s, first, all, { at, own: own4, full: full2 }) {
       throw e;
     }
   };
-  const goes = (line, { tools, shut }, count, tap) => run(shut.wrap(line, count), { cwd: shut.at, env: shut.env, tools, hide: hider([]), count, tap, end: shut.end });
-  const one = async (n, line, env2) => {
-    const stop = new AbortController(), began = performance.now();
-    runs.set(n, stop);
-    let r;
+  const goes = (line, { tools, shut }, count, tap, still, turn) => run(shut.wrap(line, count), { cwd: shut.at, env: shut.env, tools, hide: hider([]), count, tap, still, turn, end: shut.end });
+  const one = async (n, line, env2, still, ports, script, stop, turn) => {
+    const began = performance.now();
+    let r, looks;
+    const doors = [];
+    hasNoGit();
     hears();
-    opened.set(n, new Set(traces ? [] : held));
+    opened.set(n, new Set(traces ? [] : [...held].filter((p) => p !== HEAD)));
     try {
       r = await room(AbortSignal.any([stop.signal, over.signal]));
-      if (own4.whole) await itsBrowsers(r.shut.home);
-      const all2 = await bringing({ at: back, env: env2 }, { work: r.shut.at, home: r.shut.home, root: as ?? r.shut.at, alone: r.shut.alone }, r.tools), ready2 = (performance.now() - began) / 1e3;
-      const { used, ...result } = await goes(all2.line(line), r, true, all2.tap);
-      await r.shut.close();
-      await all2.end(r.shut.at, result.code);
+      if (own4.whole) {
+        if (engines2.length) hasEngines(r.shut.home, engines2);
+        else await itsBrowsers(r.shut.home);
+      }
+      for (const p of ports) doors.push(await mirrors(p, laptop, (c) => hands(c, p), (did) => {
+        void say(s, { did, port: p }).catch(() => {
+        });
+      }));
+      const beside = script && lays(script, r.shut.home, back, r.shut.at, (name2, version2) => packages.get(`${name2}@${version2}`));
+      if (beside) {
+        line = `${beside.at ? `cd '${beside.at.replaceAll("'", `'\\''`)}' && ` : ""}${beside.turns(line)}`;
+        env2 = Object.fromEntries(Object.entries(env2).map(([k, v]) => [k, beside.turns(v)]));
+      }
+      const all3 = await bringing({ at: back, env: env2 }, { work: r.shut.at, home: r.shut.home, root: as ?? r.shut.at, alone: r.shut.alone, ...beside && { beside }, lies: () => new Map([...laid].flatMap(([path, is]) => is[0] === "l" || is === isHeld ? [] : [[is.slice(1), path]])) }, r.tools), ready2 = (performance.now() - began) / 1e3;
+      let told2 = "0 0 0", tells2 = Promise.resolve();
+      looks = setInterval(() => {
+        tells2 = tells2.then(async () => {
+          hears();
+          const { asked: asked4, hosts } = await all3.asks(), now = [...opened.get(n) ?? []], is = `${asked4.length} ${hosts.length} ${now.length}`;
+          if (is !== told2) {
+            told2 = is;
+            await say(s, { heard: n, asked: asked4, hosts, opened: now, root: as ?? r.shut.at, system: process.platform, arch: process.arch, node: process.version });
+          }
+        }).catch(() => {
+        });
+      }, 1e3);
+      const { used, ...result } = await goes(all3.line(line), r, true, all3.tap, still ? { after: still, on: () => stop.abort(new Still("it only waited there")) } : void 0, turn);
+      clearInterval(looks);
+      await tells2;
+      await r.ends();
+      await all3.end(r.shut.at, result.code);
       hears();
-      await say(s, { run: n, ...opened.get(n).size && { opened: [...opened.get(n)] }, used: { ...used, ready: ready2 } }, readFileSync5(join11(r.folder, r.tools.files[0].name)));
+      for (const shuts2 of doors.splice(0)) shuts2();
+      await say(s, { run: n, ...opened.get(n).size && { opened: [...opened.get(n)] }, used: { ...used, ready: ready2 } }, readFileSync8(join15(r.folder, r.tools.files[0].name)));
     } catch (e) {
-      if (!over.signal.aborted) await say(s, { run: n, error: String(e.message).slice(0, 1e3) });
+      if (!over.signal.aborted) await say(s, { run: n, error: String(e.message).slice(0, 1e3), ...e instanceof Still && { still: true } });
     } finally {
+      clearInterval(looks);
+      for (const shuts2 of doors) shuts2();
       runs.delete(n);
       opened.delete(n);
       await r?.free().catch(() => {
@@ -22577,75 +23682,197 @@ async function live(s, first, all, { at, own: own4, full: full2 }) {
   const ready = async (line, is) => {
     let code = 1, out = "", r;
     runs.set(0, over);
+    held.delete(HEAD);
+    rmSync2(join15(work, ".git"), { recursive: true, force: true });
     rmSync2(stamp, { force: true });
-    try {
-      r = await room(over.signal);
-      ({ code, out } = await goes(line, r, false));
-      if (!code) writeFileSync2(stamp, is);
+    writeFileSync5(making2, "");
+    for (let again = true; again; ) try {
+      again = false;
+      while (isWanted()) await wait2(1e3, void 0, { signal: over.signal });
+      const stop = setups = new AbortController();
+      const none2 = join15(place3, "runs", "none"), was = state(), needs = fresh && packs ? await whatItNeeds(was, nameOf(was), work, line, "") : void 0;
+      if (needs && await (mkdirSync5(none2, { recursive: true }), packs.packages(needs, work, none2)).catch(() => false)) code = 0;
+      else {
+        r = await room(AbortSignal.any([over.signal, stop.signal]));
+        ({ code, out } = await goes(line, r, false));
+        if (!code && needs) {
+          await r.shut.ends?.();
+          await packs.keepPackages(needs, was, work, none2).catch(() => {
+          });
+        }
+      }
+      fresh = false;
+      if (!code) {
+        writeFileSync5(stamp, is);
+        rmSync2(making2, { force: true });
+      }
     } catch (e) {
+      again = e instanceof Wanted && !over.signal.aborted;
       out = String(e.message);
     } finally {
-      runs.delete(0);
+      setups = void 0;
       await r?.free().catch(() => {
       });
+      r = void 0;
     }
-    await say(s, { setup: code, out: out.slice(-2e3), state: [...state()] });
+    runs.delete(0);
+    agreed = laid = state();
+    await say(s, { setup: code, out: out.slice(-2e3), state: [...agreed] });
   };
   try {
-    if (statfsSync(at).bavail * statfsSync(at).bsize < ROOM2) throw new Error("its disk is full");
+    if (statfsSync2(at).bavail * statfsSync2(at).bsize < ROOM4) throw new Error("its disk is full");
     await clearsLive(at);
-    if (process.platform === "darwin" && existsSync6(join11(place3, "runs"))) await endAll(realpathSync2(join11(place3, "runs")));
-    await gone(join11(place3, "runs"));
-    mkdirSync2(work, { recursive: true, mode: 448 });
-    utimesSync(place3, /* @__PURE__ */ new Date(), /* @__PURE__ */ new Date());
+    await clearsEngines(browsers);
+    if (process.platform === "darwin" && existsSync8(join15(place3, "runs"))) await endAll(realpathSync2(join15(place3, "runs")));
+    await gone(join15(place3, "runs"));
+    if (existsSync8(making2)) {
+      await gone(work);
+      fresh = true;
+      rmSync2(making2, { force: true });
+      rmSync2(stamp, { force: true });
+    }
+    mkdirSync5(work, { recursive: true, mode: 448 });
+    writeFileSync5(join15(place3, "by"), String(process.pid));
+    utimesSync3(place3, /* @__PURE__ */ new Date(), /* @__PURE__ */ new Date());
+    if (fresh && kin) isThere3 = await beginsWith(at, name, kin, over.signal);
     traces = probe();
-    node3 = await sameNode(String(first.node), join11(at, "..", "node"), over.signal);
-    listens2 = true;
+    node3 = await sameNode(String(first.node), join15(at, "..", "node"), over.signal);
+    listens3 = true;
     heard2 = Date.now();
-    await say(s, { state: [...state()], ready: existsSync6(stamp) ? readFileSync5(stamp, "utf8") : "" });
-    for await (const { head, body } of all) {
+    agreed = laid = state();
+    await say(s, { state: [...agreed], ready: existsSync8(stamp) ? readFileSync8(stamp, "utf8") : "", ...opensChrome() && { chrome: true } });
+    for await (const { head, body } of all2) {
       heard2 = Date.now();
-      if (head.stop) runs.get(Number(head.stop))?.abort(new Error("it was stopped"));
+      if (head.net) {
+        if (head.new) calls(Number(head.net), Number(head.port));
+        else wires.hears({ head, body });
+      } else if (head.echo) void say(s, { echo: head.echo }).catch(() => {
+      });
+      else if (head.did) touches(Number(head.port), laptop, head.did);
+      else if (head.stop) runs.get(Number(head.stop))?.abort(new Error("it was stopped"));
       else if (head.lay) {
-        const is = await lay3(body);
+        if (statfsSync2(at).bavail * statfsSync2(at).bsize < ROOM4) throw new Error("its disk is full");
+        const is = await lay3(body, head.paths ?? []);
+        if (is.laid && !head.more) {
+          if (kin) isKin(place3, kin);
+          isThere3();
+        }
         await say(s, { ...is, ...!is.laid && { state: [...state()] } });
-      } else if (head.setup) {
-        left.push(ready(String(head.setup), String(head.stamp)).catch(() => {
+      } else if (head.engines) {
+        left2.push(Promise.allSettled(head.engines.map((n) => engine(browsers, n, String(head.version), own4))).then((all3) => {
+          for (const a of all3) if (a.status === "fulfilled" && !engines2.includes(a.value)) engines2.push(a.value);
+          return say(s, { engines: engines2.length, no: all3.flatMap((a) => a.status === "rejected" ? [String(a.reason.message).slice(0, 200)] : []) });
+        }).catch(() => {
         }));
-      } else if (head.run) {
-        if (full2()) await say(s, { run: head.run, error: "it was full" });
-        else left.push(one(Number(head.run), String(head.line), head.env).catch(() => {
+      } else if (head.packs) {
+        const wants = head.packs;
+        left2.push(Promise.allSettled(wants.map(async ([name2, version2]) => {
+          packages.set(`${name2}@${version2}`, await pack(browsers, name2, version2, own4, node3));
+        })).then((all3) => say(s, { packs: wants.length, no: all3.flatMap((a) => a.status === "rejected" ? [String(a.reason.message).slice(0, 200)] : []) })).catch(() => {
+        }));
+      } else if (head.setup) {
+        left2.push(ready(String(head.setup), String(head.stamp)).catch(() => {
+        }));
+      } else if (head.run && head.serves) left2.push(server(Number(head.run), String(head.line), head.env).catch(() => {
+      }));
+      else if (head.run) {
+        const n = Number(head.run), stop = new AbortController(), begins = async () => {
+          if (isWanted()) {
+            waits.delete(n);
+            runs.delete(n);
+            return say(s, { run: n, error: WANTED });
+          }
+          const back2 = await places.takes({ wait: Math.min(6e4, Number(head.waits) || 0), gone: AbortSignal.any([stop.signal, over.signal]), crowd: Number(head.crowd) || void 0, long: !!head.long });
+          waits.delete(n);
+          if (!back2) {
+            runs.delete(n);
+            return say(s, { run: n, error: stop.signal.reason instanceof Wanted ? WANTED : stop.signal.aborted ? "it was stopped" : "it was full" });
+          }
+          await one(n, String(head.line), head.env, Number(head.still) || 0, (head.ports ?? []).filter((p) => Number.isInteger(p) && p > 0 && p < 65536), head.beside ? JSON.parse(body.toString()) : void 0, stop, head.yields ? back2.turn : void 0).finally(back2);
+        };
+        runs.set(n, stop);
+        waits.add(n);
+        left2.push(begins().catch(() => {
         }));
       }
     }
   } finally {
     clearInterval(beats);
+    clearInterval(yields);
+    eyes?.close();
+    clearTimeout(soon);
+    wires.close();
+    isThere3();
     over.abort(new Error("The laptop went."));
-    await Promise.all(left);
+    await Promise.all(left2);
+    rmSync2(join15(place3, "by"), { force: true });
     taken2.delete(name);
   }
+}
+
+// packages/runner/src/old.ts
+import { readdirSync as readdirSync8, statSync as statSync5 } from "node:fs";
+import { basename as basename2, dirname as dirname10, join as join16 } from "node:path";
+var IDLE = 6 * 36e5;
+var OLD = 10 * 6e4;
+async function isOver(idle, door3, answers) {
+  if (idle > IDLE) return true;
+  if (idle <= OLD) return false;
+  const since = (path) => statSync5(path, { throwIfNoEntry: false })?.mtimeMs ?? 0, mine2 = since(door3), all2 = dirname10(door3);
+  for (const n of readdirSync8(all2)) if (n.endsWith(".sock") && n !== basename2(door3) && since(join16(all2, n)) > mine2 && await answers(join16(all2, n))) return true;
+  return false;
+}
+
+// packages/runner/src/quick.ts
+var TEXT = Array.from({ length: 1500 }, (_, i) => `const part${i * 7919 % 1500} = (a, b) => a.price * ${i} + b['row-${i % 97}'] // line ${i}`).join("\n");
+function piece() {
+  const seen = /* @__PURE__ */ new Map();
+  for (const w of TEXT.match(/[A-Za-z]+\d*|\d+|[^\s\w]/g) ?? []) seen.set(w, (seen.get(w) ?? 0) + 1);
+  const all2 = [...seen].sort(([a, n], [b, m]) => m - n || (a < b ? -1 : 1)).map(([word, times]) => ({ word, times, at: word.length }));
+  return JSON.parse(JSON.stringify(all2)).length;
+}
+var known;
+function quick(rounds = 60) {
+  if (known) return known;
+  let best = Infinity;
+  for (let i = 0; i < rounds; i++) {
+    const from = performance.now();
+    piece();
+    best = Math.min(best, performance.now() - from);
+  }
+  return known = Math.round(best * 1e3) / 1e3;
 }
 
 // packages/runner/src/there.ts
 var own3 = import.meta.dirname;
 var file2 = import.meta.filename;
-var door2 = join12(own3, `${basename2(file2).replace(/\W/g, "").slice(-24)}.sock`);
-var IDLE = 6 * 36e5;
-var dial = () => new Promise((done) => {
-  const s = connect2({ path: door2, allowHalfOpen: true });
+var mine = basename3(file2).replace(/\W/g, "").slice(-24);
+var doorOf = (name) => join17(own3, `${name}.sock`);
+var door2 = doorOf(mine);
+var dial = (path = door2) => new Promise((done) => {
+  const s = connect3({ path, allowHalfOpen: true });
   s.once("connect", () => done(s));
   s.once("error", () => done(void 0));
 });
 async function job() {
   let s = await dial();
   if (!s) {
-    const log = openSync3(join12(own3, "log"), "a", 384);
-    spawn3(process.execPath, [file2, "serve"], { cwd: own3, detached: true, stdio: ["ignore", log, log] }).unref();
-    for (let i = 0; !s && i < 100; i++) {
-      await wait(100);
+    const log = openSync3(join17(own3, "log"), "a", 384);
+    const c = spawn4(process.execPath, [file2, "serve"], { cwd: own3, detached: true, stdio: ["ignore", log, log] });
+    let died = false;
+    c.once("exit", () => {
+      died = true;
+    });
+    c.unref();
+    for (let i = 0; !s && !died && i < 100; i++) {
+      await wait3(100);
       s = await dial();
     }
-    if (!s) throw new Error(readFileSync6(join12(own3, "log"), "utf8").slice(-500));
+    s ??= await dial();
+    if (!s) {
+      const said = readFileSync9(join17(own3, "log"), "utf8").slice(-4e3).trim();
+      throw new Error(`our program doesn’t start there: ${[...said.matchAll(/^\w*Error\b.*$/gm)].at(-1)?.[0] ?? said.split("\n").at(-1)}`);
+    }
   }
   process.stdout.write(HELLO);
   process.stdin.pipe(s);
@@ -22653,35 +23880,88 @@ async function job() {
   s.on("close", () => process.exit(0));
   s.on("error", () => process.exit(1));
 }
-async function serve() {
-  const root = join12(own3, "runs"), atOnce = Math.max(1, Math.floor(availableParallelism2() / 2)), at = join12(own3, "kept", "here");
-  if (process.platform === "darwin" && existsSync7(root)) await endAll(realpathSync3(root));
-  await gone(root);
-  mkdirSync3(root, { recursive: true, mode: 448 });
-  for (const p of [own3, join12(own3, "kept"), at]) {
-    mkdirSync3(p, { recursive: true, mode: 448 });
-    chmodSync(p, 448);
+async function has(server) {
+  const next = join17(own3, `${process.pid}.s`), which = () => {
+    try {
+      return statSync6(door2).ino;
+    } catch {
+      return 0;
+    }
+  };
+  await new Promise((yes, no2) => {
+    server.once("error", no2);
+    server.listen(next, yes);
+  });
+  chmodSync2(next, 384);
+  for (; ; ) {
+    try {
+      linkSync(next, door2);
+      rmSync3(next, { force: true });
+      return;
+    } catch (e) {
+      if (e.code !== "EEXIST") throw e;
+    }
+    const was = which(), s = await dial();
+    if (s) {
+      s.destroy();
+      rmSync3(next, { force: true });
+      process.exit(0);
+    }
+    if (was && was === which()) rmSync3(door2, { force: true });
   }
-  const store = await kept({ at, root, atOnce: 2, most: 2e10 }), standing = join12(own3, "live"), mine = { cloud: false, takes: true, whole: true, engines: [], hosts: [], projects: {} };
-  mkdirSync3(standing, { recursive: true, mode: 448 });
+}
+async function clears(all2) {
+  for (const n of existsSync9(all2) ? readdirSync9(all2) : []) {
+    const s = n !== mine && await dial(doorOf(n));
+    if (s) {
+      s.destroy();
+      continue;
+    }
+    if (process.platform === "darwin") await endAll(realpathSync3(join17(all2, n)));
+    await gone(join17(all2, n));
+  }
+}
+async function serve() {
+  let begins = (_) => {
+  };
+  const ready = new Promise((done) => {
+    begins = done;
+  });
+  await has(createServer3({ allowHalfOpen: true }, (s) => {
+    s.on("error", () => {
+    });
+    void ready.then((one2) => one2(s));
+  }));
+  const root = join17(own3, "runs", mine), places = placesFor(), at = (name) => join17(own3, "kept", name);
+  await clears(join17(own3, "runs"));
+  mkdirSync6(root, { recursive: true, mode: 448 });
+  for (const p of [own3, join17(own3, "kept"), at("here"), at("live")]) {
+    mkdirSync6(p, { recursive: true, mode: 448 });
+    chmodSync2(p, 448);
+  }
+  const store = await kept({ at: at("here"), root, atOnce: 2, most: 2e10 });
+  const packs = process.platform === "darwin" ? await kept({ at: at("live"), root, atOnce: 1, most: 2e10, disk: async () => {
+    const d = statfsSync3(own3);
+    return { free: d.bavail * d.bsize < ROOM4 * 1.3 ? 0 : Infinity, total: Infinity };
+  } }) : void 0;
+  const standing = join17(own3, "live"), browsers = join17(own3, "browsers"), whole2 = { cloud: false, takes: true, whole: true, engines: [], hosts: [], projects: {} };
+  for (const p of [standing, browsers]) mkdirSync6(p, { recursive: true, mode: 448 });
   await clearsLive(standing);
-  const most = availableParallelism2() * (Number(process.env.THERE_LOAD) || 1.5);
-  let running = 0, chats = 0, last = Date.now();
-  const full2 = () => running >= atOnce || loadavg2()[0] > most;
+  let chats = 0, last = Date.now();
   const one = async (s) => {
-    const stop = new AbortController(), id = randomUUID3().slice(0, 8), folder = join12(root, id), all = frames(s);
+    const stop = new AbortController(), id = randomUUID4().slice(0, 8), folder = join17(root, id), all2 = frames(s);
     s.on("error", () => stop.abort(new Error("The laptop went.")));
-    const { value: asked3 } = await all.next();
+    const { value: asked3 } = await all2.next();
     if (!asked3) return s.destroy();
     const states = () => store.states().slice(0, 12);
     if (asked3.head.ask === "states") {
-      await say(s, { states: states(), is: { system: process.platform, arch: process.arch, memory: Math.round(totalmem() / 1e9), node: process.version.slice(1) } });
+      await say(s, { states: states(), is: { system: process.platform, arch: process.arch, memory: Math.round(totalmem2() / 1e9), node: process.version.slice(1), quick: quick(), cores: availableParallelism3() } });
       return void s.end();
     }
     if (asked3.head.live) {
       chats++;
       try {
-        await live(s, asked3.head, all, { at: standing, own: mine, full: () => loadavg2()[0] > most });
+        await live(s, asked3.head, all2, { at: standing, own: whole2, places, packs, browsers });
       } catch (error62) {
         await say(s, { error: String(error62.message).slice(0, 1e3) }).catch(() => {
         });
@@ -22692,12 +23972,15 @@ async function serve() {
       }
       return;
     }
-    if (full2()) {
+    const back = isWanted() ? void 0 : await places.takes();
+    if (!back) {
       await say(s, { full: true, states: states() });
       return void s.end();
     }
-    running++;
-    void all.next().then(() => stop.abort(new Error("The laptop went.")), () => stop.abort(new Error("The laptop went.")));
+    void all2.next().then(() => stop.abort(new Error("The laptop went.")), () => stop.abort(new Error("The laptop went.")));
+    const wanted = new Error(WANTED), yields = setInterval(() => {
+      if (isWanted()) stop.abort(wanted);
+    }, 1e3);
     try {
       const input2 = CommandInput.parse({ ...asked3.head.input, folder: "sent" });
       await mkdir7(folder, { mode: 448 });
@@ -22711,30 +23994,41 @@ async function serve() {
         files: [],
         kept: store,
         fetchFolder: (_, to) => writeFile4(to, asked3.body, { mode: 384 }),
-        own: mine
+        own: whole2
       };
-      const result = await command(input2, tools), back = tools.files.length ? readFileSync6(join12(folder, tools.files[0].name)) : new Uint8Array();
-      await say(s, { result, load: loadavg2()[0], free: freemem(), states: states() }, back);
+      const result = await command(input2, tools), made = tools.files.length ? readFileSync9(join17(folder, tools.files[0].name)) : new Uint8Array();
+      await say(s, { result, load: loadavg3()[0], free: freemem(), states: states() }, made);
     } catch (error62) {
-      if (!stop.signal.aborted) await say(s, { error: String(error62.message).slice(0, 1e3), states: states() }).catch(() => {
+      if (!stop.signal.aborted || stop.signal.reason === wanted) await say(s, { error: String(error62.message).slice(0, 1e3), states: states() }).catch(() => {
       });
     } finally {
-      running--;
+      clearInterval(yields);
+      back();
       last = Date.now();
       s.end();
       await store.throwAway(folder);
     }
   };
-  rmSync3(door2, { force: true });
-  const server = createServer2({ allowHalfOpen: true }, (s) => {
+  begins((s) => {
     void one(s).catch(() => s.destroy());
   });
-  server.listen(door2, () => chmodSync(door2, 384));
+  const idle = () => places.runs || chats ? 0 : Date.now() - last, answers = async (path) => {
+    const s = await dial(path);
+    s?.destroy();
+    return !!s;
+  };
   setInterval(() => {
-    if (!running && !chats && Date.now() - last > IDLE) {
-      rmSync3(door2, { force: true });
-      process.exit(0);
-    }
+    void isOver(idle(), door2, answers).then((over) => {
+      if (over && idle()) {
+        rmSync3(door2, { force: true });
+        process.exit(0);
+      }
+    }, () => {
+    });
   }, 6e4);
 }
-await (process.argv[2] === "serve" ? serve() : job());
+await (process.argv[2] === "serve" ? serve() : job().catch((error62) => {
+  process.stderr.write(`${error62.message}
+`);
+  process.exit(1);
+}));
