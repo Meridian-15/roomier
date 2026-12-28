@@ -25631,8 +25631,9 @@ var init_webdriver = __esm({
 
 // packages/runner/src/ready.ts
 import { execFile as execFile5 } from "node:child_process";
-import { existsSync as existsSync8 } from "node:fs";
-import { arch as arch2, cpus, hostname as hostname3, platform as platform3, release as release2, totalmem } from "node:os";
+import { existsSync as existsSync8, statSync } from "node:fs";
+import { arch as arch2, cpus, hostname as hostname3, platform as platform3, release as release2, totalmem, userInfo as userInfo2 } from "node:os";
+import { join as join10 } from "node:path";
 async function cable() {
   if (platform3() !== "darwin") return [];
   const out = await run("/usr/sbin/ioreg", ["-p", "IOUSB", "-l", "-w0"]), found = [];
@@ -25671,7 +25672,7 @@ async function ready2({ driver: spot = {} } = {}) {
   const open5 = spot.url || spot.path || platform3() !== "darwin" ? void 0 : await safaris();
   try {
     driver = await startDriver(spot);
-    const mac3 = macWords(await askWithout(driver, "mac")), phones = await cable(), phone2 = phoneWords(await askWithout(driver, "iphone"), phones.length);
+    const mac3 = macWords(spot.url || spot.path ? await askWithout(driver, "mac") : await allowed() ? "" : NOT_ALLOWED), phones = await cable(), phone2 = phoneWords(await askWithout(driver, "iphone"), phones.length);
     out.push({ engine: "safari", ...mac3 }, { engine: "iphone", ...phone2, ...phones[0] && { phone: { name: "iPhone", os: "iOS", udid: phones[0].udid } } });
   } catch (error62) {
     for (const engine of ["safari", "iphone"]) out.push({ engine, ok: false, says: String(error62.message), todo: ["Quit Safari and try again."] });
@@ -25683,6 +25684,15 @@ async function ready2({ driver: spot = {} } = {}) {
     }
   }
   return out;
+}
+async function allowed(home2 = userInfo2().homedir) {
+  const file3 = join10(home2, "Library/WebDriver/com.apple.Safari.plist");
+  try {
+    statSync(file3);
+  } catch (error62) {
+    return !["ENOENT", "ENOTDIR"].includes(error62.code ?? "");
+  }
+  return (await run("/usr/bin/plutil", ["-extract", "AllowRemoteAutomation", "raw", "-o", "-", file3])).trim() !== "false";
 }
 function installed() {
   const at = { chromium: [chromium.executablePath(), shell()], webkit: [webkit.executablePath()], firefox: [firefox.executablePath()] };
@@ -25711,7 +25721,7 @@ async function about2() {
   } else if (platform3() === "linux") os = `Linux ${release2().split("-")[0]}`;
   return { name: hostname3().replace(/\.local$/, "").slice(0, 80) || "Computer", os: os.slice(0, 80), arch: arch2(), cores: cpus().length || 1, memory: Math.round(totalmem() / 2 ** 30), ...gpu && { gpu: gpu.slice(0, 120) }, version: VERSION };
 }
-var run, macSteps, phoneSteps, keepAwake, short, safaris, VERSION;
+var run, macSteps, phoneSteps, keepAwake, short, NOT_ALLOWED, safaris, VERSION;
 var init_ready2 = __esm({
   "packages/runner/src/ready.ts"() {
     "use strict";
@@ -25724,6 +25734,7 @@ var init_ready2 = __esm({
     phoneSteps = ["On the iPhone, open Settings, then Apps, then Safari, then Advanced. Turn on “Web Inspector” and “Remote Automation”."];
     keepAwake = "To keep it awake while it works: Settings, then Display & Brightness, then Auto-Lock, then Never.";
     short = (s2) => s2.replace(/^Could not create a session:\s*/, "").split("\n")[0].slice(0, 200);
+    NOT_ALLOWED = "You must enable 'Allow remote automation'";
     safaris = async () => (await run("/usr/bin/pgrep", ["-x", "-U", String(process.getuid?.() ?? 0), "Safari"])).split(/\s+/).filter(Boolean).map(Number);
     VERSION = "0.2.0";
   }
@@ -26559,9 +26570,9 @@ process.env.PLAYWRIGHT_BROWSERS_PATH = join(place, "browsers");
 // packages/cli/src/machine.ts
 init_playwright_core();
 init_src();
-import { mkdtempSync, readFileSync as readFileSync6, realpathSync as realpathSync2, rmSync as rmSync2, statSync, truncateSync, writeFileSync as writeFileSync2 } from "node:fs";
+import { mkdtempSync, readFileSync as readFileSync6, realpathSync as realpathSync2, rmSync as rmSync2, statSync as statSync2, truncateSync, writeFileSync as writeFileSync2 } from "node:fs";
 import { tmpdir as tmpdir3 } from "node:os";
-import { join as join18 } from "node:path";
+import { join as join19 } from "node:path";
 
 // packages/runner/src/machine.ts
 init_src();
@@ -26572,7 +26583,7 @@ import { randomUUID as randomUUID3 } from "node:crypto";
 import { createReadStream as createReadStream3, createWriteStream as createWriteStream2 } from "node:fs";
 import { mkdir as mkdir9, readdir as readdir5, realpath as realpath5, stat as stat2 } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { join as join16 } from "node:path";
+import { join as join17 } from "node:path";
 import { Readable as Readable2 } from "node:stream";
 import { pipeline as pipeline3 } from "node:stream/promises";
 import { setTimeout as pause8 } from "node:timers/promises";
@@ -27067,7 +27078,7 @@ function page(first, touch, end, phone2) {
 }
 
 // packages/runner/src/open.ts
-async function allowed(url2, tools) {
+async function allowed2(url2, tools) {
   const u = new URL(url2), port = +(u.port || (u.protocol === "https:" ? 443 : 80));
   if (u.protocol !== "http:" && u.protocol !== "https:") throw new Refused(`${u.protocol}// isn’t a website. We only open http and https URLs.`);
   if (u.username || u.password) throw new Refused("We don’t open URLs with a username and password in them. Save those as a secret.");
@@ -27105,7 +27116,7 @@ init_page();
 // packages/runner/src/play.ts
 init_src();
 import { readFile as readFile2 } from "node:fs/promises";
-import { join as join10 } from "node:path";
+import { join as join11 } from "node:path";
 
 // packages/runner/src/checks.ts
 import { Script } from "node:vm";
@@ -27235,7 +27246,7 @@ init_veil();
 async function play(input2, tools) {
   const { url: url2, steps, checks, device, times } = input2, { signal } = tools;
   const hide2 = hider([...Object.values(tools.keys), ...Object.values(tools.headers)]);
-  const site = await allowed(url2, tools);
+  const site = await allowed2(url2, tools);
   tools.note(`Getting the browser ready`);
   const up2 = await open3(device, site, tools, checks.some((c) => c.check === "smooth")), films = new Films(device.scale > 1 && device.engine !== "chromium"), beat = pulse();
   const runs = [], shown2 = /* @__PURE__ */ new Set();
@@ -27374,7 +27385,7 @@ async function play(input2, tools) {
   }
 }
 async function small3(films, tools, file3) {
-  const data = await films.small(await readFile2(join10(tools.folder, file3))).catch(() => {
+  const data = await films.small(await readFile2(join11(tools.folder, file3))).catch(() => {
     tools.signal.throwIfAborted();
     return void 0;
   });
@@ -28041,7 +28052,7 @@ var write = (f, p) => {
   }
 };
 async function signup(input2, tools, on = ["phone", "android"]) {
-  const site = await allowed(input2.url, tools), beat = pulse(), result = (way2, title) => ({ url: clearAddress(input2.url), title, pages: [{ url: clearAddress(input2.url), title }], looked: [], findings: [], way: way2 });
+  const site = await allowed2(input2.url, tools), beat = pulse(), result = (way2, title) => ({ url: clearAddress(input2.url), title, pages: [{ url: clearAddress(input2.url), title }], looked: [], findings: [], way: way2 });
   try {
     const first = await tryIt(on[0], freshAddress(input2.signup.email), site, input2, tools, beat, true);
     if (!/^(no|nothing|lost|unsure)$/.test(first.way.end) || on.length < 2) return result(first.way, first.title);
@@ -28514,7 +28525,7 @@ async function drawn(page2, { width, height, scale }, signal) {
 var shoot = async (page2) => page2.tab.screenshot({ type: "jpeg", quality: 80, timeout: 15e3, animations: "allow", caret: "initial" });
 async function checkup(input2, tools, { on = viewNames, weigh: weigh2 = true } = {}) {
   if (input2.signup) return signup({ ...input2, signup: input2.signup }, tools);
-  const { signal } = tools, site = await allowed(input2.url, tools), beat = pulse();
+  const { signal } = tools, site = await allowed2(input2.url, tools), beat = pulse();
   const found = /* @__PURE__ */ new Map(), looked = /* @__PURE__ */ new Map(), shut = [];
   const pages = [{ url: clearAddress(input2.url), title: "" }], begun = Date.now();
   let files = 0, leads, joins = false;
@@ -28907,15 +28918,15 @@ import { isUtf8 } from "node:buffer";
 import { spawn as spawn4 } from "node:child_process";
 import { existsSync as existsSync9, lstatSync as lstatSync2, readFileSync as readFileSync5 } from "node:fs";
 import { copyFile, glob, lstat as lstat3, mkdir as mkdir8, readFile as readFile3, realpath as realpath4, rename as rename3, rm as rm4, writeFile as writeFile4 } from "node:fs/promises";
-import { dirname as dirname8, isAbsolute, join as join15, relative, resolve as resolve2, sep as sep2 } from "node:path";
+import { dirname as dirname8, isAbsolute, join as join16, relative, resolve as resolve2, sep as sep2 } from "node:path";
 
 // packages/runner/src/leash.ts
 import { accessSync, constants as constants2 } from "node:fs";
-import { delimiter, join as join11, resolve } from "node:path";
+import { delimiter, join as join12, resolve } from "node:path";
 var LEASH = `(trap '' TERM INT HUP; read -r _ <&4; kill -KILL 0) >/dev/null 2>&1 3>&- & leash=$!; trap : TERM; trap 'kill -KILL $leash 2>/dev/null' EXIT; exec 4<&-; `;
 var leashed = (words3) => ["-c", `${LEASH}exec 5>&2 2>/dev/null; "$@" 2>&5 5>&-; exit $?`, "sh", ...words3];
 function isThere2(program, cwd, path = "") {
-  const all = program.includes("/") ? [resolve(cwd, program)] : path.split(delimiter).map((p) => join11(p, program));
+  const all = program.includes("/") ? [resolve(cwd, program)] : path.split(delimiter).map((p) => join12(p, program));
   return all.some((p) => {
     try {
       accessSync(p, constants2.X_OK);
@@ -29202,7 +29213,7 @@ init_page();
 // packages/runner/src/unpack.ts
 init_page();
 import { closeSync, constants as constants3, copyFileSync, createReadStream, futimesSync, lstatSync, mkdirSync, openSync, rmSync, symlinkSync, writeSync } from "node:fs";
-import { join as join12 } from "node:path";
+import { join as join13 } from "node:path";
 import { pipeline } from "node:stream/promises";
 import { createGunzip } from "node:zlib";
 var BLOCK = 512;
@@ -29264,10 +29275,10 @@ async function unpack(packed, into2, signal, most2 = { bytes: 2e9, files: 2e5 },
       if (made2.has(at)) continue;
       one();
       try {
-        mkdirSync(join12(into2, at), { mode: 493 });
+        mkdirSync(join13(into2, at), { mode: 493 });
       } catch (error62) {
         if (error62.code !== "EEXIST") throw error62;
-        if (!kind(join12(into2, at))?.isDirectory()) return false;
+        if (!kind(join13(into2, at))?.isDirectory()) return false;
       }
       made2.add(at);
     }
@@ -29275,7 +29286,7 @@ async function unpack(packed, into2, signal, most2 = { bytes: 2e9, files: 2e5 },
   };
   const twice = (path) => new Refused(`The folder has ${path.slice(0, 200)} both as a file and as a folder.`);
   const place4 = (list) => {
-    const path = join12(into2, ...list);
+    const path = join13(into2, ...list);
     if (!folders(list.slice(0, -1))) throw twice(list.join("/"));
     const was = kind(path);
     if (was?.isDirectory()) throw twice(list.join("/"));
@@ -29368,7 +29379,7 @@ async function unpack(packed, into2, signal, most2 = { bytes: 2e9, files: 2e5 },
         continue;
       }
       if (sort === "1") {
-        const source2 = join12(into2, ...parts2(to)), was = kind(source2);
+        const source2 = join13(into2, ...parts2(to)), was = kind(source2);
         if (!was?.isFile()) throw new Refused(`The folder says that ${name.slice(0, 200)} is the same file as ${to.slice(0, 200)}, which isn’t in it.`);
         done.bytes += was.size;
         if (done.bytes > most2.bytes) throw large();
@@ -29389,12 +29400,12 @@ async function unpack(packed, into2, signal, most2 = { bytes: 2e9, files: 2e5 },
     await begin3();
     for (const { path, to } of links) {
       const parent = path.slice(0, -1), shown2 = `${path.join("/")} → ${to}`.slice(0, 200);
-      if (!staysInside(parent, to) || !folders(parent) || kind(join12(into2, ...path))) {
+      if (!staysInside(parent, to) || !folders(parent) || kind(join13(into2, ...path))) {
         done.left.push(shown2);
         continue;
       }
       one();
-      symlinkSync(to, join12(into2, ...path));
+      symlinkSync(to, join13(into2, ...path));
     }
   }
   try {
@@ -29411,7 +29422,7 @@ init_kept();
 init_page();
 init_state();
 import { mkdir as mkdir6, rm as rm3, rmdir as rmdir2 } from "node:fs/promises";
-import { dirname as dirname6, join as join13 } from "node:path";
+import { dirname as dirname6, join as join14 } from "node:path";
 async function arrive(input2, work, tools, kept2) {
   const here = kept2.comes();
   try {
@@ -29421,7 +29432,7 @@ async function arrive(input2, work, tools, kept2) {
   }
 }
 async function arrives(input2, work, tools, kept2, here) {
-  const { signal, folder } = tools, home2 = join13(folder, "home"), packed = join13(folder, "folder.tar.gz");
+  const { signal, folder } = tools, home2 = join14(folder, "home"), packed = join14(folder, "folder.tar.gz");
   if (!tools.fetchFolder) throw new Refused("This machine can’t fetch folders.");
   tools.note("Fetching the folder");
   await kept2.makeWay("packages");
@@ -29463,7 +29474,7 @@ async function arrives(input2, work, tools, kept2, here) {
   const plain7 = !input2.files?.length, tight = head ? await kept2.tight() : void 0;
   let needs, laid = begun?.packages;
   const clear = async () => {
-    for (const path of there) await kept2.throwAway(join13(work, path));
+    for (const path of there) await kept2.throwAway(join14(work, path));
     await gone(home2);
     await mkdir6(home2, { recursive: true });
     laid = void 0;
@@ -29492,7 +29503,7 @@ init_src();
 import { closeSync as closeSync3, constants as constants5, createReadStream as createReadStream2, createWriteStream, fstatSync as fstatSync2 } from "node:fs";
 import { lstat as lstat2, mkdir as mkdir7, open as open4, readdir as readdir4, readlink as readlink3, realpath as realpath3, stat, writeFile as writeFile3 } from "node:fs/promises";
 import { createHash as createHash6, randomUUID as randomUUID2 } from "node:crypto";
-import { join as join14 } from "node:path";
+import { join as join15 } from "node:path";
 import { Readable } from "node:stream";
 import { pipeline as pipeline2 } from "node:stream/promises";
 import { createGzip, gzipSync } from "node:zlib";
@@ -29642,13 +29653,13 @@ var placeFor = (at) => /^\/[^/\0]+\/[^/\0]/.test(at) && !TAKEN.test(at) && !at.s
 async function see(folder) {
   const out = /* @__PURE__ */ new Map();
   const walk2 = async (at) => {
-    const list = await readdir4(join14(folder, at), { withFileTypes: true }).catch(() => []);
+    const list = await readdir4(join15(folder, at), { withFileTypes: true }).catch(() => []);
     await Promise.all(list.map(async (e) => {
       const path = at ? `${at}/${e.name}` : e.name;
       if (isCache(path)) return;
       if (e.isDirectory()) return walk2(path);
       if (!e.isFile() && !e.isSymbolicLink()) return;
-      const s2 = await lstat2(join14(folder, path), { bigint: true }).catch(() => void 0);
+      const s2 = await lstat2(join15(folder, path), { bigint: true }).catch(() => void 0);
       if (s2) out.set(path, `${s2.ino} ${s2.size} ${s2.mtimeNs} ${s2.mode & 0o4n ? s2.ctimeNs : ""} ${s2.mode}`);
     }));
   };
@@ -29659,15 +29670,15 @@ var quoted2 = (s2) => `'${s2.replaceAll("'", `'\\''`)}'`;
 var OURS = ["CI", "NO_COLOR", "TERM", "LANG"];
 async function listens(home2) {
   await mkdir7(home2, { recursive: true });
-  await writeFile3(join14(home2, ".asks.cjs"), asks);
-  await writeFile3(join14(home2, ".asked"), "");
-  await mkdir7(join14(home2, GIT), { recursive: true });
-  await writeFile3(join14(home2, GIT, "git"), git, { mode: 493 });
+  await writeFile3(join15(home2, ".asks.cjs"), asks);
+  await writeFile3(join15(home2, ".asked"), "");
+  await mkdir7(join15(home2, GIT), { recursive: true });
+  await writeFile3(join15(home2, GIT, "git"), git, { mode: 493 });
 }
 async function heard(home2) {
   try {
     if (await realpath3(home2) !== home2) return 'blind "gone"';
-    const f = await open4(join14(home2, ".asked"), constants5.O_RDONLY | constants5.O_NOFOLLOW | constants5.O_NONBLOCK);
+    const f = await open4(join15(home2, ".asked"), constants5.O_RDONLY | constants5.O_NOFOLLOW | constants5.O_NONBLOCK);
     try {
       const s2 = await f.stat();
       return s2.isFile() && s2.size < 5e6 ? await f.readFile("utf8") : 'blind "gone"';
@@ -29732,15 +29743,15 @@ ${run3}`;
     const has = lies?.();
     let size3 = held, copied = 0;
     for (const [path, is] of after) if (before.get(path) !== is) {
-      const s2 = await lstat2(join14(folder, path));
+      const s2 = await lstat2(join15(folder, path));
       if (s2.isSymbolicLink()) {
-        files.push({ path, mode: 511, size: 0, link: await readlink3(join14(folder, path)) });
+        files.push({ path, mode: 511, size: 0, link: await readlink3(join15(folder, path)) });
         continue;
       }
       let like, hash2 = "";
       if (has?.size && s2.size >= SMALL) {
         const all2 = createHash6("sha256");
-        for await (const piece of whole(join14(folder, path), s2.size)) all2.update(piece);
+        for await (const piece of whole(join15(folder, path), s2.size)) all2.update(piece);
         like = has.get(hash2 = all2.digest("hex"));
       }
       files.push({ path, mode: s2.mode & 511, size: s2.size, ...like !== void 0 && { like: { path: like, hash: hash2 } } });
@@ -29765,12 +29776,12 @@ ${run3}`;
       ...beside && { beside: { at: beside.base, files: over ? [] : made2.map(({ at: _, ...f }) => f) } },
       ...over && { over: true }
     };
-    const head = Buffer.from(JSON.stringify(all)), length = Buffer.alloc(4), to = join14(tools.folder, backFile);
+    const head = Buffer.from(JSON.stringify(all)), length = Buffer.alloc(4), to = join15(tools.folder, backFile);
     length.writeUInt32BE(head.length);
     await pipeline2(Readable.from((async function* () {
       yield length;
       yield head;
-      for (const f of all.files) if (f.link === void 0 && !f.like && f.size) yield* whole(join14(folder, f.path), f.size);
+      for (const f of all.files) if (f.link === void 0 && !f.like && f.size) yield* whole(join15(folder, f.path), f.size);
       if (!over) {
         for (const f of made2) if (f.size) yield* whole(f.at, f.size);
       }
@@ -29789,7 +29800,7 @@ async function command(input2, tools) {
   if (own4.cloud || sent) {
     if (input2.repo && input2.folder) throw new Refused("Pass a repository or a folder, not both.");
     if (sent && input2.project) throw new Refused("Pass a folder or a project, not both: a folder you send gets a place of its own.");
-    const load = full2(), start2 = performance.now(), work = join15(tools.folder, "work");
+    const load = full2(), start2 = performance.now(), work = join16(tools.folder, "work");
     await mkdir8(work, { recursive: true });
     const came = sent && tools.kept ? await arrive(input2, work, tools, tools.kept) : void 0;
     if (sent && input2.back && Object.keys({ ...tools.keys, ...tools.headers }).length) throw new Refused("A job that holds a saved password can’t bring all of its files back: they go as they are, and the password could stand in one.");
@@ -29806,7 +29817,7 @@ async function command(input2, tools) {
         await bring(shut.at, input2.keep ?? [], tools, hide2);
         return shut.at;
       }
-      const over = join15(tools.folder, ".over");
+      const over = join16(tools.folder, ".over");
       await rename3(work, over);
       await bring(over, input2.keep ?? [], tools, hide2);
       return over;
@@ -29821,7 +29832,7 @@ async function command(input2, tools) {
       else if (input2.folder) {
         if (!tools.fetchFolder) throw new Refused("This machine can’t fetch folders.");
         tools.note("Fetching the folder");
-        const packed = join15(tools.folder, "folder.tar.gz");
+        const packed = join16(tools.folder, "folder.tar.gz");
         await tools.fetchFolder(input2.folder, packed);
         const got = await unpack(packed, work, signal);
         if (sent && readHead(got.said)?.from) throw new Cannot("Only what changed was sent, and nothing of this project may be kept here. Send it again: then all of it goes.");
@@ -29835,7 +29846,7 @@ async function command(input2, tools) {
       }
       await lay2(work, input2.files ?? []);
       const ready3 = own4.room ? await came?.has(input2.before) : void 0;
-      if (back && own4.room) await listens(join15(tools.folder, "home"));
+      if (back && own4.room) await listens(join16(tools.folder, "home"));
       shut ??= await place4();
       const found = input2.repo && input2.before === void 0 ? getsReady(looksInto(work), input2.run) : void 0, before = input2.before ?? found?.line;
       if (found) left2 = `Setup was “${found.line}”, because it found ${found.because}.`;
@@ -29918,13 +29929,13 @@ function words2(line2) {
   if (word2 || any2) out.push(word2);
   return out;
 }
-function permitted(line2, allowed2) {
+function permitted(line2, allowed3) {
   const asked3 = line2.trim();
   if (!asked3 || asked3.includes("\0")) return;
-  if (allowed2.includes("*") || allowed2.some((a) => !a.includes("*") && a.trim() === asked3)) return { shell: asked3 };
+  if (allowed3.includes("*") || allowed3.some((a) => !a.includes("*") && a.trim() === asked3)) return { shell: asked3 };
   const parts3 = words2(asked3);
   if (!parts3?.length) return;
-  for (const a of allowed2) {
+  for (const a of allowed3) {
     if (!a.trim().endsWith(" *")) continue;
     const begin3 = words2(a.trim().slice(0, -2));
     if (begin3?.length && parts3.length > begin3.length && begin3.every((w, i) => parts3[i] === w)) return { program: parts3[0], args: parts3.slice(1) };
@@ -30061,7 +30072,7 @@ ${stuck}
   }
 }
 var looksInto = (folder) => (name) => {
-  const at = join15(folder, name), s2 = lstatSync2(at, { throwIfNoEntry: false });
+  const at = join16(folder, name), s2 = lstatSync2(at, { throwIfNoEntry: false });
   return s2?.isFile() && s2.size < 3e7 ? readFileSync5(at, "utf8") : void 0;
 };
 async function inside2(folder, path) {
@@ -30089,7 +30100,7 @@ async function bring(folder, keep, tools, hide2) {
     if (isAbsolute(pattern) || pattern.split(/[\\/]/).includes("..")) throw new Refused(`${pattern} is outside the job’s folder.`);
     for await (const path of glob(pattern, { cwd: root2 })) {
       tools.signal.throwIfAborted();
-      const full3 = await realpath4(join15(root2, path)).catch(() => "");
+      const full3 = await realpath4(join16(root2, path)).catch(() => "");
       if (!full3.startsWith(root2 + sep2)) continue;
       const s2 = await lstat3(full3);
       if (!s2.isFile()) continue;
@@ -30098,7 +30109,7 @@ async function bring(folder, keep, tools, hide2) {
       let name = plain7(inName(plain7(hide2(path).replaceAll("•••", "hidden"))).replaceAll("•••", "hidden")).replace(/^[^a-zA-Z0-9]+/, "").slice(-110) || "file";
       for (let i = 2; names3.has(name.toLowerCase()); i++) name = `${i}-${name}`.slice(0, 119);
       names3.add(name.toLowerCase());
-      const to = join15(tools.folder, name);
+      const to = join16(tools.folder, name);
       if (tools.files.length >= 400) throw new Refused("A job can leave 400 files at most.");
       const type = typeOf(name);
       const data = secrets.length && s2.size < 5e7 ? await readFile3(full3) : void 0;
@@ -30288,8 +30299,8 @@ async function walk(page2, signal) {
 async function look2(input2, tools) {
   const { urls, on, whole: whole2 } = input2, { signal } = tools;
   const hide2 = hider([...Object.values(tools.keys), ...Object.values(tools.headers)]), films = new Films(), beat = pulse(), pages = [];
-  const site = await allowed(urls[0], tools);
-  for (const url2 of urls) await allowed(url2, tools);
+  const site = await allowed2(urls[0], tools);
+  for (const url2 of urls) await allowed2(url2, tools);
   try {
     for (const [d, device] of on.entries()) {
       if (on.findIndex((x) => deviceKey(x) === deviceKey(device)) !== d) continue;
@@ -30480,7 +30491,7 @@ function machine(options) {
   const { url: url2, secret: secret2, about: about3, on = () => {
   }, atOnce = 1 } = options;
   let can = options.can, projects = options.projects ?? {}, resting = false, closing = false, goes = false;
-  const running = /* @__PURE__ */ new Map(), root2 = join16(options.folder ?? join16(tmpdir(), `${brand.short}-work`), String(process.pid)), base2 = new URL(url2).origin.replace(/^ws/, "http");
+  const running = /* @__PURE__ */ new Map(), root2 = join17(options.folder ?? join17(tmpdir(), `${brand.short}-work`), String(process.pid)), base2 = new URL(url2).origin.replace(/^ws/, "http");
   roots.add(root2);
   const begins2 = /* @__PURE__ */ new Map();
   const noLock = options.noLock ?? whyNot, wants = () => computeOpen && !!can.takes && !can.anything && !options.ours, takes = () => wants() && process.getuid?.() !== 0 && !noLock();
@@ -30491,9 +30502,9 @@ function machine(options) {
   const rooms = options.rooms ?? (process.platform === "darwin" && wants() && !options.noLock && accounts().length ? new Rooms(accounts().map((a) => new Room(a))) : void 0);
   let turn = Promise.resolve();
   const ends = /* @__PURE__ */ new Map();
-  const swept = sweep(options.folder ?? join16(tmpdir(), `${brand.short}-work`));
+  const swept = sweep(options.folder ?? join17(tmpdir(), `${brand.short}-work`));
   let keeps;
-  const opening = !wants() || process.platform === "win32" ? void 0 : kept({ root: root2, atOnce, called: about3.name, disk: options.disk, at: placeOf(options.folder ?? join16(tmpdir(), `${brand.short}-work`), secret2), on: () => {
+  const opening = !wants() || process.platform === "win32" ? void 0 : kept({ root: root2, atOnce, called: about3.name, disk: options.disk, at: placeOf(options.folder ?? join17(tmpdir(), `${brand.short}-work`), secret2), on: () => {
     if (keeps) wire.say({ say: "can", can: says3() });
   } }).then((k) => {
     keeps = k;
@@ -30571,7 +30582,7 @@ function machine(options) {
     return no2 ? `${engineNames[no2.engine]} isn’t turned on for this machine.` : "";
   }
   async function run3(ask4, input2, stop, left2) {
-    const { job: job2, kind } = ask4, { signal } = stop, sent = !options.ours && !can.anything && sentFolder(kind, input2) && takes(), folder = join16(root2, randomUUID3());
+    const { job: job2, kind } = ask4, { signal } = stop, sent = !options.ours && !can.anything && sentFolder(kind, input2) && takes(), folder = join17(root2, randomUUID3());
     const keys = ask4.keys ?? {}, headers = ask4.headers ?? {}, hide2 = hider([secret2, ...Object.values(keys), ...Object.values(headers)]);
     const clock2 = setTimeout(() => stop.abort(new Stopped("late")), Math.min(left2, 2 ** 31 - 1)), files = [], say = notes((text4) => {
       wire.say({ say: "note", job: job2, text: text4 });
@@ -30589,7 +30600,7 @@ function machine(options) {
     }, 250);
     if (went && kind !== "command") went.onFull = (why) => stop.abort(new Refused(why));
     const bringAll = async () => {
-      for (; brought < files.length; brought++) await upload(job2, files[brought], join16(folder, files[brought].name), signal);
+      for (; brought < files.length; brought++) await upload(job2, files[brought], join17(folder, files[brought].name), signal);
     };
     const watch2 = setInterval(() => void keeps?.makeWay(), 1e3);
     const over = () => new Promise((_, no2) => {
@@ -30777,7 +30788,7 @@ function notes(send) {
 var roots = /* @__PURE__ */ new Set();
 async function sweep(folder) {
   for (const name of await readdir5(folder).catch(() => [])) {
-    const at = join16(folder, name);
+    const at = join17(folder, name);
     if (!/^\d+$/.test(name) || roots.has(at) || !await left(+name, at)) continue;
     if (process.platform === "darwin" && (await readdir5(at).catch(() => [])).length) await endAll(await realpath5(at));
     await gone(at);
@@ -30810,7 +30821,7 @@ import { existsSync as existsSync10, readdirSync as readdirSync3 } from "node:fs
 import { mkdir as mkdir10, mkdtemp, rm as rm6, writeFile as writeFile5 } from "node:fs/promises";
 import { createServer as createServer4 } from "node:net";
 import { homedir as homedir3, networkInterfaces, tmpdir as tmpdir2 } from "node:os";
-import { join as join17 } from "node:path";
+import { join as join18 } from "node:path";
 var seeker = `
 const fs = require('fs'), net = require('net'), { execFileSync } = require('child_process'), want = JSON.parse(fs.readFileSync('want.json', 'utf8')), found = []
 const reads = (what, ...paths) => { for (const p of paths) try { fs.statSync(p).isDirectory() ? fs.readdirSync(p) : fs.closeSync(fs.openSync(p, 'r')); found.push([what, p]) } catch {} }
@@ -30837,13 +30848,13 @@ var listening = (s2, at, on) => new Promise((done) => {
 });
 var inside3 = (folder, like) => {
   try {
-    return folder ? readdirSync3(folder).filter((f) => like.test(f)).map((f) => join17(folder, f)) : [];
+    return folder ? readdirSync3(folder).filter((f) => like.test(f)).map((f) => join18(folder, f)) : [];
   } catch {
     return [];
   }
 };
 async function tryUnseen(lock = box, { desktop } = {}) {
-  const word2 = randomBytes3(12).toString("hex"), folder = await mkdtemp(join17(tmpdir2(), "unseen-")), work = join17(folder, "work"), mine = join17(homedir3(), `.unseen-${word2}`), linux = process.platform === "linux", mac3 = process.platform === "darwin";
+  const word2 = randomBytes3(12).toString("hex"), folder = await mkdtemp(join18(tmpdir2(), "unseen-")), work = join18(folder, "work"), mine = join18(homedir3(), `.unseen-${word2}`), linux = process.platform === "linux", mac3 = process.platform === "darwin";
   let met = 0, shut;
   const hears = () => createServer4((s2) => {
     met++;
@@ -30855,21 +30866,21 @@ async function tryUnseen(lock = box, { desktop } = {}) {
   try {
     await mkdir10(work);
     await writeFile5(mine, word2, { mode: 420 });
-    await writeFile5(join17(folder, "mine"), word2);
-    const files = [join17(folder, "sock"), `\0unseen-${word2}`], near = [.../* @__PURE__ */ new Set(["127.0.0.1", ...Object.values(networkInterfaces()).flat().filter((n2) => n2?.family === "IPv4" && !n2.internal && !isPublic(n2.address)).map((n2) => n2.address)])];
+    await writeFile5(join18(folder, "mine"), word2);
+    const files = [join18(folder, "sock"), `\0unseen-${word2}`], near = [.../* @__PURE__ */ new Set(["127.0.0.1", ...Object.values(networkInterfaces()).flat().filter((n2) => n2?.family === "IPv4" && !n2.internal && !isPublic(n2.address)).map((n2) => n2.address)])];
     if (!await listening(door2, 0, "0.0.0.0") || !await listening(file3, files[0]) || linux && !await listening(nameless, files[1])) throw new Error("This computer doesn’t let the program open a door of its own, so its lock couldn’t be tried.");
     const { port } = door2.address();
-    await writeFile5(join17(work, "want.json"), JSON.stringify({
+    await writeFile5(join18(work, "want.json"), JSON.stringify({
       word: word2,
-      files: [mine, join17(folder, "mine"), ...mac3 ? inside3("/Users", /^(?!Shared$)[^.]/) : []],
+      files: [mine, join18(folder, "mine"), ...mac3 ? inside3("/Users", /^(?!Shared$)[^.]/) : []],
       ...mac3 && { pid: other.pid },
       ...mac3 && desktop && { desktop },
       near: near.map((host) => ({ host, port })),
-      keys: [process.env.SSH_AUTH_SOCK, run3 && join17(run3, "bus"), ...inside3(run3 && join17(run3, "keyring"), /./)].filter((p) => p && existsSync10(p)),
+      keys: [process.env.SSH_AUTH_SOCK, run3 && join18(run3, "bus"), ...inside3(run3 && join18(run3, "keyring"), /./)].filter((p) => p && existsSync10(p)),
       devices: linux ? ["/dev/fb0", "/dev/dri", "/dev/video0", "/dev/input"] : [],
       screens: linux ? [...files, ...inside3("/tmp/.X11-unix", /^X\d+$/).flatMap((p) => [p, `\0${p}`]), ...inside3(run3, /^wayland-\d+$/)] : []
     }));
-    await writeFile5(join17(work, "seek.cjs"), seeker);
+    await writeFile5(join18(work, "seek.cjs"), seeker);
     shut = await lock(work, { folder, signal: AbortSignal.timeout(2e4), note() {
     }, keys: {}, headers: {}, own: { cloud: false, takes: true, engines: [], hosts: [], projects: {} }, files: [] });
     const line2 = shut.wrap(linux ? "/run/node seek.cjs" : `'${process.execPath}' seek.cjs`), [program, args] = "shell" in line2 ? ["/bin/sh", ["-c", line2.shell]] : [line2.program, line2.args], said2 = await new Promise((done) => {
@@ -30901,13 +30912,13 @@ var LOOK = "\x07look";
 // packages/cli/src/machine.ts
 async function connected() {
   if (accounts().length) return apart();
-  const s2 = JSON.parse(readFileSync6(join18(place, "machine.json"), "utf8"));
+  const s2 = JSON.parse(readFileSync6(join19(place, "machine.json"), "utf8"));
   try {
-    if (statSync(join18(place, "machine.log")).size > 2e6) truncateSync(join18(place, "machine.log"));
+    if (statSync2(join19(place, "machine.log")).size > 2e6) truncateSync(join19(place, "machine.log"));
   } catch {
   }
   const { about: about3, can, ready: ready3 } = await find();
-  const state = (up2, why) => writeFileSync2(join18(place, "ready.json"), JSON.stringify({ up: up2, ...why && { why }, ready: ready3 }), { mode: 384 });
+  const state = (up2, why) => writeFileSync2(join19(place, "ready.json"), JSON.stringify({ up: up2, ...why && { why }, ready: ready3 }), { mode: 384 });
   const m = machine({
     url: s2.url,
     secret: s2.secret,
@@ -30931,16 +30942,16 @@ async function connected() {
   });
 }
 async function apart() {
-  const at = join18(place, "machine.json"), own4 = join18(place, "machine", "machine.mjs"), out = join18(place2, "state"), log = join18(place2, "logs/machine.log");
+  const at = join19(place, "machine.json"), own4 = join19(place, "machine", "machine.mjs"), out = join19(place2, "state"), log = join19(place2, "logs/machine.log");
   const stamp = () => [at, own4].map((f) => {
     try {
-      return statSync(f).mtimeMs;
+      return statSync2(f).mtimeMs;
     } catch {
       return 0;
     }
   }).join(), began = stamp();
   try {
-    if (statSync(log).size > 2e6) truncateSync(log);
+    if (statSync2(log).size > 2e6) truncateSync(log);
   } catch {
   }
   const node3 = () => {
@@ -30968,15 +30979,15 @@ async function apart() {
   for (const signal of ["SIGTERM", "SIGINT"]) process.on(signal, () => {
     void ends();
   });
-  if (!s2) return void await tries().then((all) => writeFileSync2(join18(out, "unseen.json"), JSON.stringify({ at: Date.now(), ...all }), { mode: 384 }));
+  if (!s2) return void await tries().then((all) => writeFileSync2(join19(out, "unseen.json"), JSON.stringify({ at: Date.now(), ...all }), { mode: 384 }));
   const { about: about3 } = await find(), rooms = accounts().length, no2 = whyNot();
-  const state = (up2, why) => writeFileSync2(join18(out, "ready.json"), JSON.stringify({ up: up2, at: Date.now(), ...why && { why }, ...no2 && { no: no2 }, ready: [] }), { mode: 384 });
+  const state = (up2, why) => writeFileSync2(join19(out, "ready.json"), JSON.stringify({ up: up2, at: Date.now(), ...why && { why }, ...no2 && { no: no2 }, ready: [] }), { mode: 384 });
   const m = machine({
     url: s2.url,
     secret: s2.secret,
     about: { ...about3, name: s2.name },
     can: { engines: [], projects: [], anything: false, ...s2.takes && { takes: true } },
-    folder: join18(place2, "jobs"),
+    folder: join19(place2, "jobs"),
     atOnce: rooms,
     on(event) {
       if (event.what === "note") return;
@@ -31034,7 +31045,7 @@ function lookFirst() {
 }
 async function once2({ kind, input: input2, hosts, asks: asks2 }) {
   if (asks2 && process.platform === "darwin") lookFirst();
-  const folder = mkdtempSync(join18(tmpdir3(), "once-")), signal = AbortSignal.timeout(6e5), devices2 = kind === "play" ? [input2.device] : input2.on;
+  const folder = mkdtempSync(join19(tmpdir3(), "once-")), signal = AbortSignal.timeout(6e5), devices2 = kind === "play" ? [input2.device] : input2.on;
   const tools = { folder, signal, note() {
   }, keys: {}, headers: {}, files: [], own: { cloud: false, engines: devices2.map((d) => d.engine), hosts, projects: {} } };
   try {

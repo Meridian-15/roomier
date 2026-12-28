@@ -12,6 +12,6 @@ Use the Roomier tools, or the same thing as commands (`npx -y roomier --help`). 
 4. Run `prove_fix` with the URL of the new version (`npx -y roomier prove 12 http://localhost:3000`). localhost works.
 5. Tell the user the verdict word for word, with the number of runs. "Not sure" and "not reproduced" don't mean "fixed".
 
-Is the user's computer struggling with tests, builds or browsers? Measure before you recommend anything: `npx -y roomier compare "npm test"` in the project folder does the same work there and in the cloud. Give the user its first line word for word, even if the cloud was slower, and the URL of the receipt. Only they can open it and make a public link to it.
+If the user asks whether their tests or builds would be better off in the cloud, measure it: `npx -y roomier compare "npm test"` in the project folder does the same work there and in the cloud. Give them its first line word for word, even if the cloud was slower, and the URL of the receipt. Only they can open it and make a public link to it.
 
 To look at a page in another browser or size at any time, use `open_page` (`npx -y roomier look http://localhost:3000 --on phone`).

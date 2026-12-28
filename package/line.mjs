@@ -815,13 +815,13 @@ function seenAs(answer, id) {
 }
 async function door({ ask = STUN, port = 3478, local = false } = {}) {
   const socket = createSocket("udp4");
-  let shut = false, f, knocks, hears = () => {
+  let shut2 = false, f, knocks, hears = () => {
   }, fell = () => close();
   const close = () => {
-    if (shut) return;
+    if (shut2) return;
     clearInterval(knocks);
     f?.close();
-    shut = true;
+    shut2 = true;
     setTimeout(() => {
       try {
         socket.close();
@@ -842,7 +842,7 @@ async function door({ ask = STUN, port = 3478, local = false } = {}) {
     socket.once("error", () => go());
     socket.bind(0, local ? "127.0.0.1" : void 0);
   });
-  if (shut) return;
+  if (shut2) return;
   socket.unref();
   try {
     socket.setRecvBufferSize(4 << 20);
@@ -851,7 +851,7 @@ async function door({ ask = STUN, port = 3478, local = false } = {}) {
   }
   const id = randomBytes(12), question = Buffer.concat([Buffer.from([0, 1, 0, 0]), Buffer.from("2112a442", "hex"), id]);
   const server = await Promise.resolve(ask).then((name) => lookup(name, 4)).then((a) => a.address, () => void 0);
-  if (!server || shut) {
+  if (!server || shut2) {
     close();
     return;
   }
@@ -864,7 +864,7 @@ async function door({ ask = STUN, port = 3478, local = false } = {}) {
       yes(said);
     };
     const send = () => {
-      if (shut || n++ > 6) return end();
+      if (shut2 || n++ > 6) return end();
       socket.send(question, port, server);
     }, again = setInterval(send, 250);
     hears = (m, from) => {
@@ -885,7 +885,7 @@ async function door({ ask = STUN, port = 3478, local = false } = {}) {
       return f?.rtt ?? 0;
     },
     meet({ key, side, to, piece, more, up, gone }) {
-      if (shut || f) return gone();
+      if (shut2 || f) return gone();
       let open = false, over = false;
       const lost = () => {
         if (over) return;
@@ -907,7 +907,7 @@ async function door({ ask = STUN, port = 3478, local = false } = {}) {
         opens();
         piece(p);
       }, dead: lost, more, out: (packet) => {
-        if (!shut) socket.send(packet, to.port, to.address);
+        if (!shut2) socket.send(packet, to.port, to.address);
       } });
       hears = (m, from) => {
         if (!mine.heard(m)) return;
@@ -931,6 +931,51 @@ function offered(piece) {
     return to && (!key || key.length === 32) ? { to, key } : void 0;
   } catch {
   }
+}
+
+// packages/cli/src/proxy.ts
+import { spawnSync } from "node:child_process";
+import http from "node:http";
+var TOLD = "NODE_USE_ENV_PROXY";
+var named = () => /^https?:\/\/[^/]/i.test(process.env.HTTPS_PROXY || process.env.https_proxy || "");
+var HERE = ["localhost", "127.0.0.1", "::1", "[::1]"];
+function staysHere() {
+  const { no_proxy, NO_PROXY } = process.env;
+  for (const [name, had] of [["no_proxy", no_proxy ?? NO_PROXY], ["NO_PROXY", NO_PROXY ?? no_proxy]]) process.env[name] = [.../* @__PURE__ */ new Set([...(had ?? "").split(/[\s,]+/).filter(Boolean), ...HERE])].join(",");
+}
+function throughProxy() {
+  if (!named()) return;
+  const told = process.env[TOLD];
+  process.env[TOLD] = "1";
+  staysHere();
+  const now = http.setGlobalProxyFromEnv;
+  if (now) now();
+  else if (!told) process.exit(spawnSync(process.execPath, [...process.execArgv, "--disable-warning=UNDICI-EHPA", ...process.argv.slice(1)], { stdio: "inherit" }).status ?? 1);
+  const plain = globalThis.fetch;
+  globalThis.fetch = async (to, init) => {
+    try {
+      return await plain(to, init);
+    } catch (error) {
+      const host = hostOf(to), says = host && shut(host, error);
+      if (!says || init?.signal?.aborted) throw error;
+      return Response.json({ error: { code: "not_reachable", ...says } }, { status: 403 });
+    }
+  };
+}
+function hostOf(to) {
+  try {
+    const { hostname } = new URL(to instanceof Request ? to.url : to), other = process.env[`${brand.short.toUpperCase()}_SITE`];
+    return hostname === brand.host || hostname.endsWith(`.${brand.host}`) || other && hostname === new URL(other).hostname ? hostname : void 0;
+  } catch {
+    return;
+  }
+}
+function shut(host, error) {
+  let why = "";
+  for (let e = error, n = 0; e && n < 4; e = e.cause, n++) why += ` ${e.message}`;
+  if (!/proxy response \((?:403|407)\)/i.test(why)) return;
+  const message = `This computer’s network doesn’t allow ${host}, so nothing got through to ${brand.name}.`;
+  return process.env.CLAUDE_CODE_REMOTE === "true" ? { message, hint: `Ask the user to allow ${host} for this environment. If you have the tool update_environment, call it with {"add_allowed_hosts": ["${host}"]} and they only press a button. Otherwise they add it in the environment’s settings under “Allowed domains”. It works within a minute. Then run this again.` } : { message, hint: `Ask whoever runs this network to allow ${host} on port 443. SSH to a Mac goes there too, so nothing else is needed. Then run this again.` };
 }
 
 // packages/cli/src/line.ts
@@ -1273,6 +1318,7 @@ async function carry(rental, base, key, dir, direct = env("STRAIGHT") === "yes")
 }
 var here = () => Object.values(networkInterfaces()).flatMap((list) => list ?? []).filter((a) => !a.internal && a.family === "IPv4").map((a) => a.address).sort().join();
 async function start(dir, rental, base) {
+  throughProxy();
   let key = env("KEY");
   if (!key) try {
     key = JSON.parse(readFileSync(join(dir, "..", "settings.json"), "utf8")).keys?.[base]?.secret;

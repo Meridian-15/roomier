@@ -14444,7 +14444,7 @@ var init_open = __esm({
 
 // packages/contract/src/ready.ts
 function node2(read9, run11) {
-  const text5 = read9("package.json"), named4 = /"packageManager"\s*:\s*"(\w+)@(\d[\w.-]*)/.exec(text5 ?? ""), word2 = /^\w+/.exec(run11)?.[0];
+  const text5 = read9("package.json"), named5 = /"packageManager"\s*:\s*"(\w+)@(\d[\w.-]*)/.exec(text5 ?? ""), word2 = /^\w+/.exec(run11)?.[0];
   const ways2 = {
     npm() {
       const because = locks.slice(4, 6).find((name2) => read9(name2) !== void 0);
@@ -14452,19 +14452,19 @@ function node2(read9, run11) {
     },
     pnpm() {
       const lock = read9("pnpm-lock.yaml"), wrote2 = Number(/^lockfileVersion:\s*['"]?(\d+)/m.exec(lock ?? "")?.[1] ?? 9);
-      return lock === void 0 ? void 0 : { line: `npm i -g pnpm@${named4?.[1] === "pnpm" ? named4[2] : wrote2 >= 9 ? 10 : wrote2 >= 6 ? 8 : 7} && pnpm install --frozen-lockfile`, because: "pnpm-lock.yaml" };
+      return lock === void 0 ? void 0 : { line: `npm i -g pnpm@${named5?.[1] === "pnpm" ? named5[2] : wrote2 >= 9 ? 10 : wrote2 >= 6 ? 8 : 7} && pnpm install --frozen-lockfile`, because: "pnpm-lock.yaml" };
     },
     yarn() {
-      const lock = read9("yarn.lock"), wrote2 = Number(/^__metadata:\s+version:\s*(\d+)/m.exec(lock ?? "")?.[1] ?? 0), own4 = named4?.[1] === "yarn" ? named4[2] : /^yarnPath:.*yarn-(\d[\w.-]*?)\.c?js/m.exec(read9(".yarnrc.yml") ?? "")?.[1];
+      const lock = read9("yarn.lock"), wrote2 = Number(/^__metadata:\s+version:\s*(\d+)/m.exec(lock ?? "")?.[1] ?? 0), own4 = named5?.[1] === "yarn" ? named5[2] : /^yarnPath:.*yarn-(\d[\w.-]*?)\.c?js/m.exec(read9(".yarnrc.yml") ?? "")?.[1];
       if (lock === void 0) return void 0;
       return { line: wrote2 ? `npm i -g @yarnpkg/cli-dist@${own4 ?? (wrote2 >= 8 ? 4 : 3)} && yarn install --immutable` : `npm i -g yarn@1 && yarn install --frozen-lockfile`, because: "yarn.lock" };
     },
     bun() {
       const because = locks.slice(2, 4).find((name2) => read9(name2) !== void 0);
-      return because ? { line: `npm i -g bun${named4?.[1] === "bun" ? `@${named4[2]}` : ""} && bun install --frozen-lockfile`, because } : void 0;
+      return because ? { line: `npm i -g bun${named5?.[1] === "bun" ? `@${named5[2]}` : ""} && bun install --frozen-lockfile`, because } : void 0;
     }
   };
-  for (const name2 of [named4?.[1], word2, "pnpm", "yarn", "bun", "npm"]) {
+  for (const name2 of [named5?.[1], word2, "pnpm", "yarn", "bun", "npm"]) {
     const got = name2 && Object.hasOwn(ways2, name2) ? ways2[name2]() : void 0;
     if (got) return got;
   }
@@ -14533,18 +14533,18 @@ function telling(out2, failed2, most = failed2 ? 4e3 : 3e3) {
   const lines3 = plain2(out2), whole2 = lines3.join("\n");
   if (whole2.length <= most) return { text: whole2, all: true };
   if (!failed2) return { text: whole2.slice(-most).replace(/^[^\n]*\n/, ""), all: false };
-  const takes = /* @__PURE__ */ new Set(), said3 = /* @__PURE__ */ new Set(), from = Math.max(0, lines3.length - LAST);
+  const takes = /* @__PURE__ */ new Set(), said3 = /* @__PURE__ */ new Set(), from2 = Math.max(0, lines3.length - LAST);
   let left2 = most;
   const take = (i) => {
     if (takes.has(i) || left2 <= lines3[i].length) return;
     left2 -= lines3[i].length + 1;
     takes.add(i);
   };
-  for (let i = lines3.length - 1; i >= from; i--) take(i);
-  for (let i = 0; i < from && left2 > 0; i++) {
+  for (let i = lines3.length - 1; i >= from2; i--) take(i);
+  for (let i = 0; i < from2 && left2 > 0; i++) {
     if (!bad.test(lines3[i]) || fine.test(lines3[i]) || said3.has(lines3[i].trim())) continue;
     said3.add(lines3[i].trim());
-    for (let near = Math.max(0, i - 1); near <= Math.min(from - 1, i + 5); near++) take(near);
+    for (let near = Math.max(0, i - 1); near <= Math.min(from2 - 1, i + 5); near++) take(near);
   }
   if (takes.size <= LAST) return { text: whole2.slice(-most / 2).replace(/^[^\n]*\n/, ""), all: false };
   return { text: [...takes].sort((a, b) => a - b).flatMap((at4, i, all2) => i && at4 > all2[i - 1] + 1 ? ["…", lines3[at4]] : [lines3[at4]]).join("\n"), all: false };
@@ -14875,6 +14875,11 @@ async function takesIt(g, machine2) {
     g.signal?.throwIfAborted();
   }
 }
+function broughtBack(files4) {
+  if (!files4.some((f) => f.link)) return files4.length ? `Files: ${files4.map((f) => f.name).join(", ")}` : "";
+  const one = files4.length === 1;
+  return [`${one ? "The file" : "The files"}, ${one ? "to download for an hour with this link" : "each to download for an hour with its link"}. Whoever has the link gets the file, so give it only to the user. "curl -fO" fetches it, or the user opens it in a browser:`, ...files4.map((f) => `${f.name} (${size(f.size)})${f.link ? `: ${f.link}` : ""}`)].join("\n");
+}
 async function commandAnswer(g, first, run11, sent2) {
   const job2 = await untilOver(g, first, (wait4) => g.client.job(first.id, wait4));
   if (!over(job2.state)) {
@@ -14894,7 +14899,7 @@ ${more.text}` } : more;
       printed(text5),
       bad2 && job2.shut?.length ? `It asked for ${job2.shut.map((h) => flat(h, 100)).join(", ")}, and couldn’t reach ${job2.shut.length === 1 ? "it" : "them"}. In a trial and on ${plans.free.name}, a command only reaches the places packages come from. If yours needs more, use a paid plan (${brand.site}/pricing) or your own machine.` : "",
       sent2?.says ?? "",
-      job2.files.length ? `Files: ${job2.files.map((f) => f.name).join(", ")}` : "",
+      broughtBack(job2.files),
       next ? `Next: ${next}` : mac4 ? `The output says one of Apple’s tools was missing. Only a Mac has them, and ${job2.machine ? `${job2.machine.name} is none` : "our computers here run Linux"}. If the user connects a Mac of theirs, it can run there: ${g.as === "tool" ? '"machine"' : "--machine"} names it.` : bad2 ? wasMissing(r.out, r.code, say(g, "before", "…"), theirs3 ? { name: theirs3.name, leave: g.as === "tool" ? '"machine"' : "--machine" } : void 0) : ""
     ]),
     code: bad2 ? 1 : 0,
@@ -14910,6 +14915,7 @@ var init_compute2 = __esm({
     "use strict";
     init_zod();
     init_brand();
+    init_checkup();
     init_compute();
     init_errors3();
     init_jobs();
@@ -14950,8 +14956,8 @@ var init_compute2 = __esm({
         hints: { ...writes, destructiveHint: true },
         mac: {
           title: "Run a shell command on the user’s Mac",
-          says: `Run a shell command on the Mac the user rents, in its folder “${macFolder}”: clone a repository, build with Xcode, run tests. What it leaves there is still there for the next call. You get the exit code and, if it failed, the part that says why. Xcode has to be installed once, by a person with their own Apple account. Example: {"run": "cd app && xcodebuild test"}.`,
-          input: CommandInput.pick({ run: true, files: true, keep: true }).extend({ machine }).strict(),
+          says: `Run a shell command on the Mac the user rents, in its folder “${macFolder}”: clone a repository, build with Xcode, run tests. What it leaves there is still there for the next call. Many apps ask the user to allow each call, so do several steps in one. You get the exit code and, if it failed, the part that says why. "keep" gets you a file from there, like the built app: the answer has a link to download it. Xcode has to be installed once, by a person with their own Apple account. Example: {"run": "cd app && xcodebuild test"}.`,
+          input: CommandInput.pick({ run: true, files: true }).extend({ keep: CommandInput.shape.keep.describe('Files to get back, by path or with * wildcards, 100 MB each at most. You get a link to each, for an hour. An .app is a folder, so zip it first: "ditto -c -k --keepParent My.app My.zip".'), machine }).strict(),
           fill: async (i, g) => ({ ...i, project: macFolder, machine: await theirMac(g, i.machine) })
         },
         async run({ send: send3, ...i }, g) {
@@ -15092,7 +15098,7 @@ async function checkAnswer(g, first) {
   }
   if (c.state === "looking") return { text: `Still looking. ${c.page} shows what it finds as it goes.
 Next: ${step(g, "wait_for", { id: c.id })}`, code: 2, data: c, pictures: [] };
-  const shut = c.looked.filter((l) => !l.opened), stops = c.findings.some((f) => f.group === "leaks" || f.group === "stops");
+  const shut2 = c.looked.filter((l) => !l.opened), stops = c.findings.some((f) => f.group === "leaks" || f.group === "stops");
   return {
     text: list([
       `${c.address}: ${c.says}`,
@@ -15100,7 +15106,7 @@ Next: ${step(g, "wait_for", { id: c.id })}`, code: 2, data: c, pictures: [] };
    What to change: ${oneLine(f.tell)}`),
       c.findings.length ? notOurs : "",
       c.more.length ? `Also found: ${c.more.map((m) => m.name).join(". ")}.` : "",
-      shut.length && c.sky ? `We couldn’t get a look at it on: ${shut.map((l) => `${views[l.view].name}${l.why ? ` (${oneLine(l.why)})` : ""}`).join("; ")}.` : "",
+      shut2.length && c.sky ? `We couldn’t get a look at it on: ${shut2.map((l) => `${views[l.view].name}${l.why ? ` (${oneLine(l.why)})` : ""}`).join("; ")}.` : "",
       c.left?.length ? `Pages we couldn’t get a proper look at on a phone: ${c.left.map(oneLine).join(", ")}.` : "",
       `The report with pictures, to show the user: ${c.page} (anyone with the link can see it, and it’s deleted on ${c.gone.slice(0, 10)})`,
       c.whole ? `This was a first look at one page. The full report opens up to ${c.whole.pages} pages and tries the sign-up. It costs US$${c.whole.price} once, and a person can buy it on that page.` : "",
@@ -15235,11 +15241,50 @@ ${here3 ? `To measure what this saves the computer you’re on, run in its shell
 });
 
 // packages/contract/src/tools/growth.ts
-var growth;
+var growth, iosInstructions, from, looks, iosTools;
 var init_growth = __esm({
   "packages/contract/src/tools/growth.ts"() {
     "use strict";
+    init_zod();
+    init_brand();
+    init_errors3();
+    init_kit();
     growth = [];
+    iosInstructions = `For people who make an iPhone app and have no Mac, or whose build waits for one at GitHub. Two lookups. They only read, and need no key and no sign-in.
+check_github_macs says how long builds wait for a macOS runner at GitHub at this moment, and which runner to try first.
+list_macs_to_rent says which companies have a Mac to rent right now. Use it only when the user needs a Mac of their own for days or weeks: most apps build without one, at Expo, Codemagic or GitHub.
+Nothing here orders, charges or changes anything. Never send code, a password or a certificate along: neither lookup takes any.`;
+    from = (g) => {
+      if (!g.lists) throw new Problem("not_found", "These lists aren’t here.", `Read them at ${brand.site}/mac/github-macos-runners.md and ${brand.site}/mac/available-now.md`);
+      return g.lists;
+    };
+    looks = { ...reads, openWorldHint: false };
+    iosTools = [
+      tool({
+        name: "check_github_macs",
+        command: "mac",
+        title: "Check how long GitHub’s Macs take now",
+        says: "Use this when a GitHub Actions job on macOS is queued or waits for a runner, or before you suggest a macOS runner. It says how many builds are waiting for a Mac at GitHub at this moment, how long the others took to get one in the last hour, and which runner to try first. Counted every five minutes from builds anyone can see, not GitHub’s own numbers. If it suggests macos-26-intel: that Mac has Xcode 26 and no Xcode 27, and doesn’t run tools made only for arm64. It takes no input.",
+        input: external_exports.object({}).strict(),
+        hints: looks,
+        run: async (_, g) => {
+          const text5 = await from(g).github();
+          return { text: text5, code: 0, data: { text: text5 }, pictures: [] };
+        }
+      }),
+      tool({
+        name: "list_macs_to_rent",
+        command: "mac",
+        title: "List who has a Mac to rent now",
+        says: `Use this only when the user really needs a Mac of their own for days or weeks: native Swift every day, a crash the build logs don’t explain, or a tool that needs a Mac with a screen. It lists the companies that have a Mac to rent at this moment, the cheapest first, each with its price, its place and its own page. Checked every ten minutes on each company’s public page. It orders nothing. Name three that fit, and say that ${brand.name} keeps the list and rents out Macs too.`,
+        input: external_exports.object({ for: external_exports.enum(["day", "week", "month"]).optional().describe("How long the user needs it, if they said so. Left out: every length.") }).strict(),
+        hints: looks,
+        run: async (i, g) => {
+          const text5 = await from(g).rent(i.for);
+          return { text: text5, code: 0, data: { text: text5 }, pictures: [] };
+        }
+      })
+    ];
   }
 });
 
@@ -15454,7 +15499,7 @@ var init_list = __esm({
     parts2 = [testing, compute, macs2, growth, base2];
     each = (order, of) => joined(order, parts2.map((part2) => part2.map((t2) => [t2.name, of(t2)])));
     tools = Object.values(each("save_bug reproduce_bug prove_fix open_page list_bugs check_release run_command compare_speed check_app rent_mac wait_for share_proof status", (t2) => t2));
-    toolsAt = (part2) => part2 === "available" ? openTools : part2 ? tools.filter((t2) => t2.mac) : tools;
+    toolsAt = (part2) => part2 === "available" ? openTools : part2 === "ios" ? iosTools : part2 ? tools.filter((t2) => t2.mac) : tools;
     commandOf = each("open_page save_bug list_bugs reproduce_bug prove_fix check_release run_command compare_speed check_app rent_mac wait_for share_proof status", (t2) => t2.command);
     jobOf = Object.fromEntries(Object.entries(each("run_command compare_speed open_page save_bug list_bugs reproduce_bug prove_fix check_release share_proof rent_mac check_app", (t2) => t2.job)).filter(([, job2]) => job2));
   }
@@ -15498,7 +15543,7 @@ function hintFor(as, hint) {
   return hint.replace(/\bGET \/v1\/cases\/\{id\} lists the proofs of a case\./g, `npx -y ${brand.cli} case <bug> shows its proofs.`).replace(/\bGET \/v1\/cases lists them\./g, `npx -y ${brand.cli} cases lists them.`).replace(/\bGET \/v1\/rentals lists all of them\./g, `npx -y ${brand.cli} mac lists them.`).replace(/\bGET \/v1\/rentals says how it stands\./g, `npx -y ${brand.cli} mac shows where it stands.`).replace(/\bGET \/v1\/(?:jobs lists the last ones|releases lists them)\./g, "Use the id from the call that started it.").replace(/Wait for ((?:prf|job|rel|chk|cmp)_[0-9a-z]+) with wait_for\./g, `Wait for it: npx -y ${brand.cli} wait $1.`);
 }
 async function call(name2, given2, ground) {
-  const all2 = toolsAt(ground.only), t2 = all2.find((t3) => t3.name === name2), elsewhere = ground.only && tools.find((t3) => t3.name === name2);
+  const all2 = toolsAt(ground.only), t2 = all2.find((t3) => t3.name === name2), elsewhere = ground.only && ground.only !== "ios" && tools.find((t3) => t3.name === name2);
   try {
     if (!t2) throw new Problem("not_found", `There’s no tool called ${cut(name2, 60)}${ground.only ? " here" : ""}.`, `Use one of these: ${all2.filter((t3) => ground.compare || !t3.here).map((t3) => t3.name).join(", ")}.${elsewhere ? ground.only === "available" ? ` That one is at ${brand.site}/mcp${elsewhere.mac ? "/mac" : ""}, once the user has signed in there.` : ` That one is at ${brand.site}/mcp.` : ""}`);
     const { input: input2, fill } = asIn(t2, ground.only), said3 = read(input2, given2, ground, name2);
@@ -15569,6 +15614,7 @@ var init_tools = __esm({
     init_call();
     init_base();
     init_compute2();
+    init_growth();
     init_kit();
     init_list();
     init_macs2();
@@ -15584,8 +15630,8 @@ async function speak(message, how2) {
   if (m.id === void 0) return { status: 202, body: null };
   if (typeof m.id !== "string" && typeof m.id !== "number") return no2(400, -32600, "The id has to be a text or a number.");
   const meta3 = m.params?._meta ?? {}, said3 = meta3[V], isModern = said3 !== void 0;
-  const says4 = how2.only === "available" ? availableInstructions : how2.only ? macInstructions : instructions(how2.here);
-  const [name2, title] = how2.only === "available" ? [availableServer, `${brand.name}: Macs available now`] : how2.only ? [macServer, `${brand.name}: rent a Mac`] : [brand.short, brand.name];
+  const says4 = how2.only === "available" ? availableInstructions : how2.only === "ios" ? iosInstructions : how2.only ? macInstructions : instructions(how2.here);
+  const [name2, title] = how2.only === "available" ? [availableServer, `${brand.name}: Macs available now`] : how2.only === "ios" ? [iosServer, "iOS without a Mac"] : how2.only ? [macServer, `${brand.name}: rent a Mac`] : [brand.short, brand.name];
   const info = { name: name2, title, version: how2.version, websiteUrl: brand.site, description: brand.says };
   if (isModern) {
     const supported = [...modern, ...legacy];
@@ -15640,7 +15686,7 @@ function base643(data) {
   for (let i = 0; i < data.length; i += 32768) text5 += String.fromCharCode(...data.subarray(i, i + 32768));
   return btoa(text5);
 }
-var modern, legacy, V, CAN, WHO, US, macServer, availableServer;
+var modern, legacy, V, CAN, WHO, US, macServer, availableServer, iosServer;
 var init_mcp = __esm({
   "packages/contract/src/mcp.ts"() {
     "use strict";
@@ -15654,6 +15700,7 @@ var init_mcp = __esm({
     US = "io.modelcontextprotocol/serverInfo";
     macServer = "rent-a-mac";
     availableServer = "mac-mini-available-now";
+    iosServer = "ios-without-a-mac";
   }
 });
 
@@ -15722,6 +15769,40 @@ var init_src = __esm({
     init_mcp();
     init_compare();
     init_receipt();
+  }
+});
+
+// packages/cli/src/able.ts
+import { spawnSync } from "node:child_process";
+import { existsSync } from "node:fs";
+import { platform } from "node:os";
+function putsOn(what, { system: system3 = platform(), has: has2 = existsSync, root = process.getuid?.() === 0 } = {}) {
+  if (system3 === "win32") return [what.includes("git") && "winget install --id Git.Git -e", what.includes("ssh") && "Add-WindowsCapability -Online -Name OpenSSH.Client~~~~0.0.1.0 (in PowerShell, as an administrator)"].filter(Boolean).join(", and ");
+  if (system3 === "darwin") return "xcode-select --install";
+  const by2 = root ? "" : "sudo ", all2 = (ssh) => what.map((w) => w === "ssh" ? ssh : w).join(" ");
+  if (has2("/usr/bin/apt-get")) return `${by2}apt-get update && ${by2}apt-get install -y ${all2("openssh-client")}`;
+  if (has2("/sbin/apk")) return `${by2}apk add ${all2("openssh-client")}`;
+  if (has2("/usr/bin/dnf")) return `${by2}dnf install -y ${all2("openssh-clients")}`;
+}
+function lacking(what) {
+  const names5 = what.map((w) => named3[w]).join(" and "), line7 = putsOn(what);
+  return new Problem("wrong_input", `This computer has no ${what.map((w) => w === "ssh" ? "SSH" : named3[w]).join(" and no ")}, and ${what.includes("git") ? "that’s how your project gets to the Mac" : "that’s how it reaches the Mac"}.`, line7 ? `Install ${names5}, then run the same command again: ${line7}` : `Install ${names5}, then run the same command again`);
+}
+function able(what = ["git", "ssh"]) {
+  const no2 = what.filter((w) => !there(w));
+  if (no2.length) throw lacking(no2);
+}
+function sessionOf(env3, system3 = platform()) {
+  delete env3.c28fc6f98a2c44abbbd89d6a3037d0d9_POSIX_FD_STATE;
+  if (system3 === "win32" && /(^|[\\/])(cmd|powershell|pwsh)(\.exe)?$/i.test(env3.SHELL ?? "")) delete env3.SHELL;
+}
+var named3, there;
+var init_able = __esm({
+  "packages/cli/src/able.ts"() {
+    "use strict";
+    init_src();
+    named3 = { git: "Git", ssh: "OpenSSH" };
+    there = (what) => spawnSync(what, [what === "git" ? "--version" : "-V"], { stdio: "ignore" }).error?.code !== "ENOENT";
   }
 });
 
@@ -15803,7 +15884,7 @@ __export(home_exports, {
   load: () => load,
   wrote: () => wrote
 });
-import { chmodSync, existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import { chmodSync, existsSync as existsSync2, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
 function load() {
@@ -15834,7 +15915,7 @@ var init_home = __esm({
       h.wrote = [...(h.wrote ?? []).filter((w) => w.path !== what.path || w.what !== what.what), what];
     });
     forget = () => {
-      if (existsSync(folder())) rmSync(folder(), { recursive: true, force: true });
+      if (existsSync2(folder())) rmSync(folder(), { recursive: true, force: true });
     };
   }
 });
@@ -15851,14 +15932,14 @@ function agent(client) {
 async function opened(way5 = {}, patience = 8e3) {
   const base4 = site(way5.site);
   if (seenOpen === base4 || way5.key || env2("KEY") || load().keys[base4]) return;
-  let shut = false;
+  let shut2 = false;
   try {
     const answer2 = await fetch(`${base4}/health`, { headers: { accept: "application/json", ...theWord() }, redirect: "manual", signal: AbortSignal.timeout(patience) });
-    shut = answer2.status === 403 && (await answer2.json()).error?.more?.shut === true;
+    shut2 = answer2.status === 403 && (await answer2.json()).error?.more?.shut === true;
   } catch {
     return;
   }
-  if (shut) throw new Problem("not_allowed", isShut);
+  if (shut2) throw new Problem("not_allowed", isShut);
   seenOpen = base4;
 }
 async function door(way5 = {}) {
@@ -16274,7 +16355,7 @@ var init_stays = __esm({
 import { execFileSync } from "node:child_process";
 import { lstatSync, statSync as statSync2, readFileSync as readFileSync2, readlinkSync } from "node:fs";
 import { dirname, isAbsolute, join as join4, relative, resolve } from "node:path";
-import { platform } from "node:os";
+import { platform as platform2 } from "node:os";
 import { createGzip } from "node:zlib";
 function asGitKeeps(root) {
   const git5 = (...args) => {
@@ -16307,11 +16388,11 @@ function keeps(root, list6) {
   if (!list6.includes(keepFile) || !lstatSync(at4, { throwIfNoEntry: false })?.isFile()) return [];
   return [...new Set(readFileSync2(at4, "utf8").replace(/^\uFEFF/, "").split(/\r?\n/).map((l) => l.trim().replace(/^\.\//, "")).filter((l) => l && !l.startsWith("#")))];
 }
-async function pack2(folder2, there4 = windows, has2, also3 = [], looks2, shades2, secret2, part2) {
+async function pack2(folder2, there4 = windows, has2, also3 = [], looks3, shades2, secret2, part2) {
   const root = resolve(folder2);
-  const list6 = execFileSync("git", [...quietly, "ls-files", "-co", "--exclude-standard", "-z"], { cwd: root, encoding: "utf8", maxBuffer: 64e6, stdio: ["ignore", "pipe", "pipe"] }).split("\0").filter(Boolean).concat(also3.filter((path) => !isAbsolute(path) && !path.split("/").includes(".."))).filter((path) => !looks2 || !isCache(path) && !(shades2 && isOutput(path)));
+  const list6 = execFileSync("git", [...quietly, "ls-files", "-co", "--exclude-standard", "-z"], { cwd: root, encoding: "utf8", maxBuffer: 64e6, stdio: ["ignore", "pipe", "pipe"] }).split("\0").filter(Boolean).concat(also3.filter((path) => !isAbsolute(path) && !path.split("/").includes(".."))).filter((path) => !looks3 || !isCache(path) && !(shades2 && isOutput(path)));
   const left2 = [], keyed = [], own4 = [], zip2 = createGzip({ level: part2 ? 1 : 6 }), parts6 = [];
-  const kept = there4 ? asGitKeeps(root) : void 0, wanted = keeps(root, list6), named4 = { went: [], may: [], held: [], lost: wanted.filter((path) => !list6.includes(path)) };
+  const kept = there4 ? asGitKeeps(root) : void 0, wanted = keeps(root, list6), named5 = { went: [], may: [], held: [], lost: wanted.filter((path) => !list6.includes(path)) };
   let files4 = 0, size3 = 0;
   const state2 = /* @__PURE__ */ new Map(), known5 = [...has2?.values() ?? []], held = /* @__PURE__ */ new Map();
   let holds2 = 0, more = false;
@@ -16359,14 +16440,14 @@ async function pack2(folder2, there4 = windows, has2, also3 = [], looks2, shades
     const at4 = join4(root, path), s2 = lstatSync(at4, { throwIfNoEntry: false });
     if (!s2) continue;
     if (s2.isDirectory()) {
-      if (looks2) await standsIn(path.replace(/\/$/, ""));
+      if (looks3) await standsIn(path.replace(/\/$/, ""));
       continue;
     }
     if (part2 && holds2 >= part2) {
       const is2 = known5[0]?.get(path);
       if (is2 === void 0) more = true;
       else {
-        const was2 = looks2?.get(path);
+        const was2 = looks3?.get(path);
         if (was2?.is !== is2 || was2.looks !== lookOf(s2)) more = true;
         state2.set(path, is2);
         files4++;
@@ -16378,8 +16459,8 @@ async function pack2(folder2, there4 = windows, has2, also3 = [], looks2, shades
       const to = (s2.isSymbolicLink() ? readlinkSync(at4) : readFileSync2(at4, "utf8")).replaceAll("\\", there4 ? "/" : "\\"), goes = relative(root, resolve(dirname(at4), to));
       if (isAbsolute(to) || goes.startsWith("..")) {
         left2.push(path);
-        if (wanted.includes(path)) named4.held.push(path);
-        if (looks2) await standsIn(path);
+        if (wanted.includes(path)) named5.held.push(path);
+        if (looks3) await standsIn(path);
         continue;
       }
       await add(path, thing("l", to), head2(path, 0, 511, "2", to));
@@ -16387,7 +16468,7 @@ async function pack2(folder2, there4 = windows, has2, also3 = [], looks2, shades
       continue;
     }
     if (!s2.isFile()) continue;
-    const outside2 = looks2 && lookOf(s2), was = looks2?.get(path);
+    const outside2 = looks3 && lookOf(s2), was = looks3?.get(path);
     if (was && was.looks === outside2 && known5.length && known5.every((k) => k.get(path) === was.is)) {
       state2.set(path, was.is);
       files4++;
@@ -16398,26 +16479,26 @@ async function pack2(folder2, there4 = windows, has2, also3 = [], looks2, shades
     const by2 = looked.some((k) => k.get(path) === is) ? void 0 : stays(path, read9), hers = by2 === "named" && !wanted.includes(path) ? void 0 : secret2?.(path, read9) || void 0;
     if (by2 || hers) {
       const may3 = !hers && mayGo(path, read9), asked3 = wanted.includes(path);
-      if (may3 && asked3) named4.went.push(path);
+      if (may3 && asked3) named5.went.push(path);
       else {
         left2.push(path);
         if (by2 === "key") keyed.push(path);
         else if (!by2) own4.push({ path, why: hers });
-        if (may3) named4.may.push(path);
-        if (asked3) named4.held.push(path);
-        if (looks2) {
-          looks2.set(path, { looks: outside2, is: isHeld });
+        if (may3) named5.may.push(path);
+        if (asked3) named5.held.push(path);
+        if (looks3) {
+          looks3.set(path, { looks: outside2, is: isHeld });
           await standsIn(path);
         }
         continue;
       }
     }
-    if (outside2) looks2.set(path, { looks: outside2, is });
+    if (outside2) looks3.set(path, { looks: outside2, is });
     await add(path, is, head2(path, data.length, runs3 ? 493 : 420, "0"), data);
     files4++;
     if (holds2 > 64e6 && known5.length && !part2) {
       zip2.destroy();
-      return pack2(folder2, there4, /* @__PURE__ */ new Map(), also3, looks2, shades2, secret2, part2);
+      return pack2(folder2, there4, /* @__PURE__ */ new Map(), also3, looks3, shades2, secret2, part2);
     }
     if (size3 > MOST3 && !part2) {
       zip2.destroy();
@@ -16427,22 +16508,22 @@ async function pack2(folder2, there4 = windows, has2, also3 = [], looks2, shades
   for (const path of shades2 ?? []) if (!state2.has(path)) await standsIn(path);
   if (!files4) throw left2.length ? new Problem("wrong_input", `Every file in ${root} can hold secrets, so nothing was sent.`, "If the command needs no files, run it without a folder.") : new Problem("wrong_input", `Git has no files in ${root}.`, "Pass the project folder.");
   const name2 = nameOf(state2);
-  let from, sent2 = files4, keep2 = true, now2 = [...state2.keys()];
+  let from2, sent2 = files4, keep2 = true, now2 = [...state2.keys()];
   if (has2?.size) {
     const best = [...has2].map(([name3, k]) => {
       const now3 = [...held].filter(([path]) => k.get(path) !== state2.get(path));
       return { name: name3, now: now3, gone: [...k.keys()].filter((path) => k.get(path) !== state2.get(path)), bytes: now3.reduce((n2, [, h]) => n2 + (h.data?.length ?? 0), 0) };
     }).sort((a, b) => a.bytes - b.bytes || a.gone.length - b.gone.length)[0];
-    from = best.name;
+    from2 = best.name;
     sent2 = best.now.length;
     now2 = best.now.map(([path]) => path);
     keep2 = best.bytes > 2e6 || best.gone.length + sent2 > 300;
-    const first = JSON.stringify({ state: name2, from, gone: best.gone, ...keep2 && { keep: keep2 } });
+    const first = JSON.stringify({ state: name2, from: from2, gone: best.gone, ...keep2 && { keep: keep2 } });
     if (first.length > 9e5 || !part2 && best.now.length * 2 > files4 && files4 > 20) {
       zip2.destroy();
-      return pack2(folder2, there4, /* @__PURE__ */ new Map(), also3, looks2, shades2, secret2, part2);
+      return pack2(folder2, there4, /* @__PURE__ */ new Map(), also3, looks3, shades2, secret2, part2);
     }
-    await put4(heads({ state: name2, from, gone: best.gone, ...keep2 && { keep: keep2 } }));
+    await put4(heads({ state: name2, from: from2, gone: best.gone, ...keep2 && { keep: keep2 } }));
     for (const [, h] of best.now) {
       await put4(h.head);
       if (h.data) {
@@ -16455,7 +16536,7 @@ async function pack2(folder2, there4 = windows, has2, also3 = [], looks2, shades
   await put4(Buffer.alloc(1024));
   zip2.end();
   await done;
-  return { data: new Uint8Array(Buffer.concat(parts6)), files: files4, left: left2, keyed, own: own4, named: named4, state: state2, name: name2, now: now2, ...from && { from }, sent: sent2, stays: !!has2 && keep2, ...more && { more } };
+  return { data: new Uint8Array(Buffer.concat(parts6)), files: files4, left: left2, keyed, own: own4, named: named5, state: state2, name: name2, now: now2, ...from2 && { from: from2 }, sent: sent2, stays: !!has2 && keep2, ...more && { more } };
 }
 async function archive(list6) {
   const zip2 = createGzip({ level: 6 }), parts6 = [], done = new Promise((yes2, no2) => {
@@ -16515,7 +16596,7 @@ var init_folder = __esm({
     init_state();
     init_stays();
     MOST3 = 9e7;
-    windows = platform() === "win32";
+    windows = platform2() === "win32";
     quietly = ["-c", "core.fsmonitor=false", "-c", "core.hooksPath=/dev/null"];
     lookOf = (s2) => `${s2.ino} ${s2.size} ${s2.mtimeMs} ${s2.ctimeMs} ${s2.mode}`;
     tooBig = (path) => new Problem("too_big", `This folder is over ${MOST3 / 1e6} MB compressed, which is too much to send. It stopped at ${path}.`, "Add what the command doesn’t need to .gitignore, or pass a smaller folder.");
@@ -16525,7 +16606,7 @@ var init_folder = __esm({
 
 // packages/cli/src/secrets.ts
 import { execFileSync as execFileSync2 } from "node:child_process";
-import { existsSync as existsSync2, readdirSync, readFileSync as readFileSync3, statSync as statSync3 } from "node:fs";
+import { existsSync as existsSync3, readdirSync, readFileSync as readFileSync3, statSync as statSync3 } from "node:fs";
 import { basename, dirname as dirname2, join as join5 } from "node:path";
 function secretsIn(name2, v) {
   if (PUBLIC.test(name2) || PLAIN.test(v) || MADE_UP.test(v)) return [];
@@ -16538,12 +16619,12 @@ function secretsIn(name2, v) {
 }
 function secretsOf(root) {
   const out2 = /* @__PURE__ */ new Map(), above3 = [];
-  if (!existsSync2(join5(root, ".git"))) for (let up3 = dirname2(root); up3 !== dirname2(up3); up3 = dirname2(up3)) {
+  if (!existsSync3(join5(root, ".git"))) for (let up3 = dirname2(root); up3 !== dirname2(up3); up3 = dirname2(up3)) {
     above3.push(up3);
-    if (existsSync2(join5(up3, ".git"))) break;
+    if (existsSync3(join5(up3, ".git"))) break;
   }
-  const near = settingsIn(root).map((p) => [p, join5(root, p)]), far2 = !above3.length || !existsSync2(join5(above3.at(-1), ".git")) ? [] : above3.flatMap((up3) => readdirSync(up3).filter(isSettings).map((n2) => [n2, join5(up3, n2)]));
-  for (const [from, at4] of [...near, ...far2]) {
+  const near = settingsIn(root).map((p) => [p, join5(root, p)]), far2 = !above3.length || !existsSync3(join5(above3.at(-1), ".git")) ? [] : above3.flatMap((up3) => readdirSync(up3).filter(isSettings).map((n2) => [n2, join5(up3, n2)]));
+  for (const [from2, at4] of [...near, ...far2]) {
     if (!statSync3(at4, { throwIfNoEntry: false })?.isFile()) continue;
     let text5;
     try {
@@ -16553,11 +16634,11 @@ function secretsOf(root) {
     }
     const keep2 = (name2, v) => {
       if (v.length > 5) {
-        for (const x of secretsIn(name2, v)) for (const as of [x, spelled(x, encodeURIComponent), spelled(x, decodeURIComponent)]) if (as.length > 5 && !out2.has(as)) out2.set(as, { name: name2, from });
+        for (const x of secretsIn(name2, v)) for (const as of [x, spelled(x, encodeURIComponent), spelled(x, decodeURIComponent)]) if (as.length > 5 && !out2.has(as)) out2.set(as, { name: name2, from: from2 });
       }
     };
     for (const [name2, v] of pairs(text5)) keep2(name2, v);
-    for (const m of text5.matchAll(/^\s*(?:export\s+)?([A-Za-z_][\w.]*)\s*[=:]\s*(["'`])([^"'`]*\n[^"'`]*)\2/gm)) for (const l of m[3].split(/\r?\n/)) if (l.trim().length > 19 && !l.includes("-----")) out2.set(l.trim(), { name: m[1], from });
+    for (const m of text5.matchAll(/^\s*(?:export\s+)?([A-Za-z_][\w.]*)\s*[=:]\s*(["'`])([^"'`]*\n[^"'`]*)\2/gm)) for (const l of m[3].split(/\r?\n/)) if (l.trim().length > 19 && !l.includes("-----")) out2.set(l.trim(), { name: m[1], from: from2 });
   }
   return out2;
 }
@@ -16623,36 +16704,6 @@ var init_secrets = __esm({
       }
     };
     pairs = (text5) => [...text5.matchAll(/^\s*(?:export\s+)?([A-Za-z_][\w.]*)\s*[=:]\s*(.*?)\s*$/gm)].map((m) => [m[1], /^(["'`])(.*)\1/.exec(m[2])?.[2] ?? m[2].replace(/\s+#.*$/, "")]);
-  }
-});
-
-// packages/cli/src/able.ts
-import { spawnSync } from "node:child_process";
-import { existsSync as existsSync3 } from "node:fs";
-import { platform as platform2 } from "node:os";
-function putsOn(what, { system: system3 = platform2(), has: has2 = existsSync3, root = process.getuid?.() === 0 } = {}) {
-  if (system3 === "win32") return [what.includes("git") && "winget install --id Git.Git -e", what.includes("ssh") && "Add-WindowsCapability -Online -Name OpenSSH.Client~~~~0.0.1.0 (in PowerShell, as an administrator)"].filter(Boolean).join(", and ");
-  if (system3 === "darwin") return "xcode-select --install";
-  const by2 = root ? "" : "sudo ", all2 = (ssh) => what.map((w) => w === "ssh" ? ssh : w).join(" ");
-  if (has2("/usr/bin/apt-get")) return `${by2}apt-get update && ${by2}apt-get install -y ${all2("openssh-client")}`;
-  if (has2("/sbin/apk")) return `${by2}apk add ${all2("openssh-client")}`;
-  if (has2("/usr/bin/dnf")) return `${by2}dnf install -y ${all2("openssh-clients")}`;
-}
-function lacking(what) {
-  const names5 = what.map((w) => named3[w]).join(" and "), line7 = putsOn(what);
-  return new Problem("wrong_input", `This computer has no ${what.map((w) => w === "ssh" ? "SSH" : named3[w]).join(" and no ")}, and ${what.includes("git") ? "that’s how your project gets to the Mac" : "that’s how it reaches the Mac"}.`, line7 ? `Install ${names5}, then run the same command again: ${line7}` : `Install ${names5}, then run the same command again`);
-}
-function able(what = ["git", "ssh"]) {
-  const no2 = what.filter((w) => !there(w));
-  if (no2.length) throw lacking(no2);
-}
-var named3, there;
-var init_able = __esm({
-  "packages/cli/src/able.ts"() {
-    "use strict";
-    init_src();
-    named3 = { git: "Git", ssh: "OpenSSH" };
-    there = (what) => spawnSync(what, [what === "git" ? "--version" : "-V"], { stdio: "ignore" }).error?.code !== "ENOENT";
   }
 });
 
@@ -16820,7 +16871,7 @@ function begin2(line7, { folder: folder2, first, ...options } = {}) {
     pipe2.once("error", () => done());
     child.once("error", () => done());
   });
-  const looks2 = watch(child.pid ?? -1, folder2);
+  const looks3 = watch(child.pid ?? -1, folder2);
   let lacks2 = "";
   return {
     child,
@@ -16832,18 +16883,18 @@ function begin2(line7, { folder: folder2, first, ...options } = {}) {
       }
     },
     said: () => lacks2,
-    look: looks2.look,
+    look: looks3.look,
     get memory() {
-      return looks2.memory;
+      return looks3.memory;
     },
     get busy() {
-      return looks2.busy;
+      return looks3.busy;
     },
     get pids() {
-      return looks2.pids;
+      return looks3.pids;
     },
     async end() {
-      const [seen] = await Promise.all([looks2.end(), over3]), inside7 = [...told.matchAll(/^busy ([\d.]+)$/gm)].at(-1), exact = inside7 ? +inside7[1] : ended2(told);
+      const [seen] = await Promise.all([looks3.end(), over3]), inside7 = [...told.matchAll(/^busy ([\d.]+)$/gm)].at(-1), exact = inside7 ? +inside7[1] : ended2(told);
       const strays = seen.strays, largest = Math.max(0, ...[...told.matchAll(/^\s*(\d+)\s+maximum resident set size/gm)].map((m) => +m[1] / 2 ** 20)), alone3 = !seen.memory && largest > 0;
       const heard3 = (exact ?? 0) + (inside7 ? 0 : strays), more = exact !== void 0 && !inside7 && seen.busy > heard3 + 0.1;
       lacks2 = [
@@ -16874,7 +16925,7 @@ function watch(pid, folder2) {
 function watchLinux(family) {
   let timer;
   const look3 = () => {
-    const from = performance.now();
+    const from2 = performance.now();
     family.saw(readdirSync3("/proc").filter((n2) => /^\d+$/.test(n2)).flatMap((n2) => {
       const text5 = read4(`/proc/${n2}/stat`), f = text5.slice(text5.lastIndexOf(")") + 2).split(" ");
       if (f.length < 15) return [];
@@ -16883,7 +16934,7 @@ function watchLinux(family) {
         return { now: kb(read4(`/proc/${n2}/smaps_rollup`), "Pss") || kb(status, "RssAnon"), most: kb(status, "VmHWM") };
       } }];
     }), none2);
-    timer = setTimeout(look3, Math.max(150, 9 * (performance.now() - from)));
+    timer = setTimeout(look3, Math.max(150, 9 * (performance.now() - from2)));
   };
   look3();
   return { look: async () => {
@@ -16956,9 +17007,9 @@ function watchMac(family, folder2) {
   };
   let timer, stopped = false;
   const often2 = async () => {
-    const from = performance.now();
+    const from2 = performance.now();
     await whose();
-    if (!stopped && !family.shut) timer = setTimeout(() => void often2(), Math.max(150, 9 * (performance.now() - from)));
+    if (!stopped && !family.shut) timer = setTimeout(() => void often2(), Math.max(150, 9 * (performance.now() - from2)));
   };
   void often2();
   const over3 = () => {
@@ -17095,12 +17146,12 @@ import { createRequire } from "node:module";
 import { platform as platform3 } from "node:os";
 import { join as join8 } from "node:path";
 async function part(name2) {
-  const from = createRequire(join8(partsFolder(), "package.json"));
+  const from2 = createRequire(join8(partsFolder(), "package.json"));
   try {
-    return from(name2);
+    return from2(name2);
   } catch {
     await fetchParts();
-    return from(name2);
+    return from2(name2);
   }
 }
 async function fetchParts(dir = partsFolder()) {
@@ -17152,14 +17203,14 @@ async function compare({ receipt: wanted, ...asked3 }, g) {
   g.note?.(`With ${brand.name} …`);
   const before = process.cpuUsage(), began = Date.now();
   let memory = process.memoryUsage.rss();
-  const looks2 = setInterval(() => {
+  const looks3 = setInterval(() => {
     memory = Math.max(memory, process.memoryUsage.rss());
   }, 100);
   let cloud2;
   try {
     cloud2 = await what.cloud();
   } finally {
-    clearInterval(looks2);
+    clearInterval(looks3);
   }
   const wall2 = (Date.now() - began) / 1e3 + (what.packing?.seconds ?? 0), used = process.cpuUsage(before), meanwhile = { busy: (used.user + used.system) / 1e6 + (what.packing?.busy ?? 0), memory: memory / 2 ** 20 };
   g.note?.("On this computer …");
@@ -17339,8 +17390,8 @@ var init_compare2 = __esm({
     init_parts();
     thisComputer = () => `${cpus()[0]?.model.trim() ?? "A computer"}, ${cpus().length} cores, ${Math.round(totalmem() / 2 ** 30)} GB, ${{ darwin: "macOS (Darwin", win32: "Windows (", linux: "Linux (" }[platform4()] ?? `${platform4()} (`} ${release()})`.replace("( ", "(");
     span = (jobs) => {
-      const from = Math.min(...jobs.map((j) => Date.parse(j.startedAt ?? j.createdAt))), to = Math.max(...jobs.map((j) => Date.parse(j.endedAt ?? j.createdAt)));
-      return Math.max(0, to - from) / 1e3;
+      const from2 = Math.min(...jobs.map((j) => Date.parse(j.startedAt ?? j.createdAt))), to = Math.max(...jobs.map((j) => Date.parse(j.endedAt ?? j.createdAt)));
+      return Math.max(0, to - from2) / 1e3;
     };
     left = async (g) => g.client.status().then(({ usage: { runs: runs3 }, trial }) => {
       if (runs3.included === null) return;
@@ -17411,7 +17462,7 @@ var init_kit2 = __esm({
     init_args();
     init_door();
     init_home();
-    version3 = false ? "0.0.0" : "1.0.14";
+    version3 = false ? "0.0.0" : "1.0.15";
     run2 = `npx -y ${brand.cli}`;
     way2 = (args) => ({ site: args.one("site"), key: args.one("key"), source: args.one("source"), quiet: args.has("quiet") });
     hasKey = (args) => !!(args.one("key") || process.env[`${brand.short.toUpperCase()}_KEY`] || load().keys[site(args.one("site"))]);
@@ -17530,13 +17581,13 @@ startup_timeout_sec = 60
       if (!was.includes(head3)) write(path, was + (was && !was.endsWith("\n") ? "\n" : "") + (was ? "\n" : "") + block);
     },
     remove: () => {
-      const lines3 = text5().split("\n"), from = lines3.findIndex((l) => l.trim() === head3);
-      if (from < 0) return;
-      let to = from + 1;
+      const lines3 = text5().split("\n"), from2 = lines3.findIndex((l) => l.trim() === head3);
+      if (from2 < 0) return;
+      let to = from2 + 1;
       while (to < lines3.length && !lines3[to].trimStart().startsWith("[")) to++;
-      while (to > from + 1 && !lines3[to - 1].trim()) to--;
-      lines3.splice(from, to - from);
-      if (from && !lines3[from - 1]?.trim()) lines3.splice(from - 1, 1);
+      while (to > from2 + 1 && !lines3[to - 1].trim()) to--;
+      lines3.splice(from2, to - from2);
+      if (from2 && !lines3[from2 - 1]?.trim()) lines3.splice(from2 - 1, 1);
       write(path, lines3.join("\n"));
     }
   };
@@ -17733,9 +17784,9 @@ ${last2}fi
     "zsh/.zlogin": their(".zlogin") + last2
   };
 }
-function lay(from, version6 = "0.0.0") {
+function lay(from2, version6 = "0.0.0") {
   mkdirSync8(at2("bin"), { recursive: true, mode: 448 });
-  for (const f of LANE) place2(at2(f), (next) => copyFileSync2(join12(from, f), next));
+  for (const f of LANE) place2(at2(f), (next) => copyFileSync2(join12(from2, f), next));
   for (const n2 of Object.keys(PROGRAMS)) {
     mkdirSync8(at2("bin", n2), { recursive: true });
     place2(at2("bin", n2, n2), (next) => writeFileSync7(next, stand(n2)), 493);
@@ -17746,11 +17797,11 @@ function lay(from, version6 = "0.0.0") {
   place2(at2("hook.sh"), (next) => writeFileSync7(next, hook()));
   put(at2("version.json"), version6);
 }
-function renew(from, version6) {
+function renew(from2, version6) {
   if (!existsSync9(at2("on.sh"))) return false;
   const [a, b] = [parts3(version6), parts3(read5(at2("version.json")) ?? "0.0.0")], d = a.map((n2, i) => n2 - (b[i] ?? 0)).find((n2) => n2);
   if (!d || d < 0) return false;
-  lay(from, version6);
+  lay(from2, version6);
   return true;
 }
 function putIn(path = settingsFile()) {
@@ -17966,12 +18017,12 @@ function tried2() {
   const got = spawnSync3("bwrap", ["--unshare-user", "--unshare-net", "--unshare-pid", "--die-with-parent", "--ro-bind", "/", "/", "--proc", "/proc", "--dev", "/dev", process.execPath, "-e", 'process.exit(Object.keys(require("os").networkInterfaces()).some(n => n !== "lo") ? 1 : 0)'], { timeout: 1e4, encoding: "utf8" });
   if (got.status === 0) return "";
   if (got.error?.code === "ENOENT") return "It needs bubblewrap, which locks each project in. Install it with “sudo apt install bubblewrap” on Debian and Ubuntu, “sudo dnf install bubblewrap” on Fedora, or “sudo pacman -S bubblewrap” on Arch.";
-  let shut = false;
+  let shut2 = false;
   try {
-    shut = readFileSync12("/proc/sys/kernel/apparmor_restrict_unprivileged_userns", "utf8").trim() === "1";
+    shut2 = readFileSync12("/proc/sys/kernel/apparmor_restrict_unprivileged_userns", "utf8").trim() === "1";
   } catch {
   }
-  if (shut) return "Bubblewrap is installed, but this Ubuntu doesn’t let it lock anything in. Allow it with “sudo apt install apparmor-profiles && sudo ln -s /usr/share/apparmor/extra-profiles/bwrap-userns-restrict /etc/apparmor.d/ && sudo systemctl reload apparmor”.";
+  if (shut2) return "Bubblewrap is installed, but this Ubuntu doesn’t let it lock anything in. Allow it with “sudo apt install apparmor-profiles && sudo ln -s /usr/share/apparmor/extra-profiles/bwrap-userns-restrict /etc/apparmor.d/ && sudo systemctl reload apparmor”.";
   return `Bubblewrap is installed, but it can’t lock anything in here: ${(got.stderr || got.error?.message || "it gave no reason").trim().split("\n").at(-1).slice(0, 200)}`;
 }
 var no, canBox, whyNot, fits;
@@ -18099,10 +18150,10 @@ async function where(host, port2, names5 = ask, allow2 = [], behindWall = false)
   return fine2;
 }
 function joined2(a, b) {
-  for (const [from, to] of [[a, b], [b, a]]) {
-    from.pipe(to);
-    from.on("error", () => to.destroy());
-    from.on("close", () => to.destroySoon());
+  for (const [from2, to] of [[a, b], [b, a]]) {
+    from2.pipe(to);
+    from2.on("error", () => to.destroy());
+    from2.on("close", () => to.destroySoon());
   }
 }
 async function bringBack(tunnel, url3, req, res, lines3, wrong, went) {
@@ -18453,7 +18504,7 @@ var init_net = __esm({
 // packages/runner/src/box-linux.ts
 import { existsSync as existsSync12 } from "node:fs";
 import { dirname as dirname7, join as join14 } from "node:path";
-async function onLinux({ work, as = "/work", home: home4, node: node3, browsers, port: port2, env: env3, said: said3, shut }) {
+async function onLinux({ work, as = "/work", home: home4, node: node3, browsers, port: port2, env: env3, said: said3, shut: shut2 }) {
   const socket = join14(dirname7(home4), "door.sock"), inside7 = await carry(socket, port2);
   const vars = env3({ home: "/home/agent", port: 3128, temporary: "/tmp", path: "/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin", ...node3 && { node: NODE } });
   return {
@@ -18511,7 +18562,7 @@ async function onLinux({ work, as = "/work", home: home4, node: node3, browsers,
     }),
     close: async () => {
       inside7();
-      await shut();
+      await shut2();
     }
   };
 }
@@ -18560,7 +18611,7 @@ async function applesTools() {
   })().catch(() => void 0) };
   return filled.file;
 }
-function onMac({ work, home: home4, node: node3, port: port2, env: env3, said: said3, shut, apart: apart2, whole: whole2, reads: reads5, apples }) {
+function onMac({ work, home: home4, node: node3, port: port2, env: env3, said: said3, shut: shut2, apart: apart2, whole: whole2, reads: reads5, apples }) {
   const beside = dirname8(home4), others = apart2 ? apart2.others() : whole2 ? DOORS.filter((p) => p !== port2).flatMap((p) => [p, p + WEB]) : [];
   const q9 = (p) => JSON.stringify(p), all2 = (paths) => paths.map((p) => `(subpath ${q9(p)})`).join(""), mine2 = all2([work, home4, ...apart2?.own ? OWN.map((d) => join15(apart2.own, d)) : []]);
   const theirs3 = all2([dirname8(homedir6()), place3, "/Users", "/private/var/folders", "/private/tmp", "/private/var/tmp", "/Volumes", "/Library/Keychains", "/opt/homebrew/var", "/usr/local/var"]);
@@ -18570,10 +18621,10 @@ function onMac({ work, home: home4, node: node3, port: port2, env: env3, said: s
 (deny process-info*)(allow process-info* (target self)(target same-sandbox))(deny signal)(allow signal (target self)(target same-sandbox))(deny appleevent-send)(deny job-creation)(deny lsopen)(deny user-preference-read)
 (deny mach-lookup)(allow mach-lookup ${SERVICES.map((n2) => `(global-name ${q9(n2)})`).join("")}(global-name-regex #"^[A-Za-z.]+\\.MachPortRendezvousServer\\.[0-9]+$"))`;
   const vars = { ...env3({ home: home4, port: port2, temporary: home4, path: "/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin", node: node3 }), LANG: "en_US.UTF-8", MAC_CHROMIUM_TMPDIR: home4 };
-  if (apart2) return { env: { PATH: "/usr/bin:/bin" }, said: said3, wrap: (line7) => apart2.starts(vars, "/usr/bin/sandbox-exec", "-p", profile, "/bin/sh", "-c", line7), end: (how2) => apart2.end(how2), close: shut, ends: () => apart2.end() };
+  if (apart2) return { env: { PATH: "/usr/bin:/bin" }, said: said3, wrap: (line7) => apart2.starts(vars, "/usr/bin/sandbox-exec", "-p", profile, "/bin/sh", "-c", line7), end: (how2) => apart2.end(how2), close: shut2, ends: () => apart2.end() };
   writeFileSync8(join15(beside, MARK), "");
   return { env: vars, said: said3, wrap: (line7) => ({ program: "/usr/bin/sandbox-exec", args: ["-p", profile, "/bin/sh", "-c", line7] }), ends: () => endAll(beside), close: async () => {
-    await shut();
+    await shut2();
     await endAll(beside);
   } };
 }
@@ -18624,10 +18675,10 @@ return 'asked ' + pids.filter(pid => all.slice(0, cut).some(f => can(pid, f + '/
 import { existsSync as existsSync14 } from "node:fs";
 import { mkdir as mkdir2, readdir as readdir2, symlink } from "node:fs/promises";
 import { join as join16 } from "node:path";
-async function lay2(home4, from = place4) {
+async function lay2(home4, from2 = place4) {
   const to = join16(home4, ".cache/ms-playwright");
   await mkdir2(to, { recursive: true });
-  for (const name2 of await readdir2(from)) if (/^[a-z_]+-\d+$/.test(name2)) await symlink(join16(from, name2), join16(to, name2));
+  for (const name2 of await readdir2(from2)) if (/^[a-z_]+-\d+$/.test(name2)) await symlink(join16(from2, name2), join16(to, name2));
 }
 var place4, atHand;
 var init_browsers = __esm({
@@ -18694,9 +18745,9 @@ ${no2.join("\n")}` : "";
   return { ...await (process.platform === "darwin" ? onMac(room) : onLinux(room)), at: work, home: home4, port: way5.port, alone: way5.shutAll };
 }
 async function oneOf(ports, opens3) {
-  const from = Math.floor(Math.random() * ports.length);
+  const from2 = Math.floor(Math.random() * ports.length);
   for (let i = 0; i < ports.length; i++) try {
-    return await opens3(ports[(from + i) % ports.length]);
+    return await opens3(ports[(from2 + i) % ports.length]);
   } catch (error2) {
     if (!(error2 instanceof Cannot)) throw error2;
   }
@@ -18740,7 +18791,7 @@ import { homedir as homedir7, networkInterfaces, tmpdir as tmpdir3 } from "node:
 import { join as join18 } from "node:path";
 async function tryUnseen(lock = box, { desktop } = {}) {
   const word2 = randomBytes2(12).toString("hex"), folder2 = await mkdtemp(join18(tmpdir3(), "unseen-")), work = join18(folder2, "work"), mine2 = join18(homedir7(), `.unseen-${word2}`), linux = process.platform === "linux", mac4 = process.platform === "darwin";
-  let met = 0, shut;
+  let met = 0, shut2;
   const hears = () => createServer2((s2) => {
     met++;
     s2.destroy();
@@ -18766,11 +18817,11 @@ async function tryUnseen(lock = box, { desktop } = {}) {
       screens: linux ? [...files4, ...inside3("/tmp/.X11-unix", /^X\d+$/).flatMap((p) => [p, `\0${p}`]), ...inside3(run11, /^wayland-\d+$/)] : []
     }));
     await writeFile2(join18(work, "seek.cjs"), seeker);
-    shut = await lock(work, { folder: folder2, signal: AbortSignal.timeout(2e4), note() {
+    shut2 = await lock(work, { folder: folder2, signal: AbortSignal.timeout(2e4), note() {
     }, keys: {}, headers: {}, own: { cloud: false, takes: true, engines: [], hosts: [], projects: {} }, files: [] });
-    const line7 = shut.wrap(linux ? "/run/node seek.cjs" : `'${process.execPath}' seek.cjs`), [program3, args] = "shell" in line7 ? ["/bin/sh", ["-c", line7.shell]] : [line7.program, line7.args], said3 = await new Promise((done) => {
+    const line7 = shut2.wrap(linux ? "/run/node seek.cjs" : `'${process.execPath}' seek.cjs`), [program3, args] = "shell" in line7 ? ["/bin/sh", ["-c", line7.shell]] : [line7.program, line7.args], said3 = await new Promise((done) => {
       let out2 = "";
-      const c = spawn4(program3, args, { cwd: shut.at || work, env: shut.env, stdio: ["ignore", "pipe", "pipe"], timeout: 2e4, killSignal: "SIGKILL" });
+      const c = spawn4(program3, args, { cwd: shut2.at || work, env: shut2.env, stdio: ["ignore", "pipe", "pipe"], timeout: 2e4, killSignal: "SIGKILL" });
       for (const s2 of [c.stdout, c.stderr]) s2.on("data", (d) => {
         out2 = (out2 + d).slice(-2e4);
       });
@@ -18786,7 +18837,7 @@ async function tryUnseen(lock = box, { desktop } = {}) {
   } finally {
     other.kill("SIGKILL");
     for (const s2 of [door3, file3, nameless]) if (s2.listening) s2.close();
-    await shut?.close();
+    await shut2?.close();
     await Promise.all([rm2(mine2, { force: true }), rm2(folder2, { recursive: true, force: true })]);
   }
 }
@@ -19764,7 +19815,7 @@ async function reach(name2, way5, { anew = false, loose: loose2 = false, other =
     const { signIn: signIn2 } = await Promise.resolve().then(() => (init_pair(), pair_exports)), { name: shop } = await signIn2(site(way5.site), "Let this computer into your account once, and your Mac opens.", { again: "the same command again" });
     say2(`This computer now uses the workspace “${shop}”.`);
   }
-  const { client, base: base4, kept } = await door(way5), { machines } = await client.machines(), macs5 = machines.filter((m) => m.rental), named4 = macs5.filter((m) => fits3({ name: m.name, rental: m.rental, hosts: [m.id, macHost(m.name), ...here3.find((k) => k.rental === m.rental)?.hosts ?? []] })), bare4 = loose2 && !named4.length && macs5.length === 1, found2 = bare4 ? macs5 : named4;
+  const { client, base: base4, kept } = await door(way5), { machines } = await client.machines(), macs5 = machines.filter((m) => m.rental), named5 = macs5.filter((m) => fits3({ name: m.name, rental: m.rental, hosts: [m.id, macHost(m.name), ...macs5.length === 1 ? ["mac"] : [], ...here3.find((k) => k.rental === m.rental)?.hosts ?? []] })), bare4 = loose2 && !named5.length && macs5.length === 1, found2 = bare4 ? macs5 : named5;
   if (found2.length !== 1) throw new Problem(name2 || !macs5.length ? "not_found" : "wrong_input", !macs5.length ? kept?.trial ? "This computer is on a trial, and a trial has no Mac." : `The workspace${kept ? ` “${kept.workspace.name}”` : ""} has no Mac you can get into right now.` : name2 ? `You have no Mac called ${name2}.` : "Which Mac?", macs5.length ? `Name one of these: ${macs5.map((m) => `"${m.name}"`).join(", ")}.` : `If yours is in another account, run npx -y ${brand.cli} in. To rent one: npx -y ${brand.cli} mac`);
   const rental = found2[0].rental, dir = at3(), key3 = join23(dir, "id_ed25519");
   mkdirSync12(dir, { recursive: true, mode: 448 });
@@ -19930,7 +19981,9 @@ Next: ${no2.hint}`);
   });
   const code = await go2();
   if (code !== 255 || r.fresh || Date.now() - begun > 2e4) return code;
+  const before = r.rental;
   r = await reach(a.first, a.way, { anew: true, loose: true });
+  if (r.rental !== before) say2(`That was the Mac you had before. This is the one you have now, ${r.name}:`);
   return go2();
 }
 async function settings5(a) {
@@ -20505,7 +20558,7 @@ var init_same = __esm({
 import { execFileSync as execFileSync10 } from "node:child_process";
 import { existsSync as existsSync22, lstatSync as lstatSync3, readdirSync as readdirSync8, readFileSync as readFileSync17, readlinkSync as readlinkSync2 } from "node:fs";
 import { basename as basename3, dirname as dirname13, join as join26 } from "node:path";
-function files(root, from = "") {
+function files(root, from2 = "") {
   const out2 = [];
   const walk = (at4) => {
     for (const e of readdirSync8(join26(root, at4), { withFileTypes: true })) {
@@ -20516,7 +20569,7 @@ function files(root, from = "") {
       if (out2.length > MANY) throw new Stays("the project has too many files");
     }
   };
-  walk(from);
+  walk(from2);
   return out2;
 }
 function settingsOf(root, says4) {
@@ -20663,14 +20716,14 @@ import { gunzipSync } from "node:zlib";
 function opened2(packed, root, maps = [], has2 = () => false) {
   const all2 = gunzipSync(packed, { maxOutputLength: 25e7 }), n2 = all2.readUInt32BE(0), head3 = JSON.parse(all2.subarray(4, 4 + n2).toString()), data = /* @__PURE__ */ new Map();
   if (!Number.isInteger(head3.code) || typeof head3.root !== "string" || ![head3.files, head3.gone, head3.said, head3.asked, head3.hosts].every(Array.isArray)) throw new Error("What came back can’t be read.");
-  let from = 4 + n2;
+  let from2 = 4 + n2;
   for (const f of head3.files) {
     if (f.like) {
       if (f.link !== void 0 || !has2(f.like.path, f.like.hash)) throw new Error("It wrote what a file here holds, and that one has changed.");
     } else if (f.link === void 0) {
-      const d = all2.subarray(from, from + f.size);
+      const d = all2.subarray(from2, from2 + f.size);
       if (d.length !== f.size) throw new Error("Part of what came back is missing.");
-      from += f.size;
+      from2 += f.size;
       data.set(f.path, d);
     }
     if (!safe3(f.path)) throw new Error("It wrote to a place that isn’t the project’s.");
@@ -20680,20 +20733,20 @@ function opened2(packed, root, maps = [], has2 = () => false) {
   }
   if (!maps.length !== !head3.beside) throw new Error("What came back can’t be read.");
   for (const f of head3.beside?.files ?? []) {
-    const d = all2.subarray(from, from + f.size);
+    const d = all2.subarray(from2, from2 + f.size);
     if (d.length !== f.size) throw new Error("Part of what came back is missing.");
-    from += f.size;
+    from2 += f.size;
     data.set(`beside ${f.path}`, d);
   }
   const names5 = head3.files.map((f) => process.platform === "linux" ? f.path : plain5(f.path)), one = new Set(names5);
-  if (from !== all2.length || !head3.gone.every(safe3) || one.size < names5.length || names5.some((n3) => above(n3).some((up3) => one.has(up3)))) throw new Error("What came back can’t be read.");
-  const called5 = [[head3.root, root], ...maps.map(([n3, to]) => [`${head3.beside.at}/${to}`, n3[0]])].filter(([from2, to]) => to && from2 !== to).sort(([a], [b]) => b.length - a.length);
+  if (from2 !== all2.length || !head3.gone.every(safe3) || one.size < names5.length || names5.some((n3) => above(n3).some((up3) => one.has(up3)))) throw new Error("What came back can’t be read.");
+  const called5 = [[head3.root, root], ...maps.map(([n3, to]) => [`${head3.beside.at}/${to}`, n3[0]])].filter(([from3, to]) => to && from3 !== to).sort(([a], [b]) => b.length - a.length);
   if (!called5.length) return { ...head3, data };
   const turn = (d) => {
-    const there4 = called5.filter(([from2]) => d.includes(from2));
+    const there4 = called5.filter(([from3]) => d.includes(from3));
     if (!there4.length) return d;
     if (d.subarray(0, 8e3).includes(0)) throw new Error("The other computer’s folder is written into a program it made.");
-    return Buffer.from(there4.reduce((text5, [from2, to]) => text5.replaceAll(Buffer.from(from2).toString("latin1"), Buffer.from(to).toString("latin1")), d.toString("latin1")), "latin1");
+    return Buffer.from(there4.reduce((text5, [from3, to]) => text5.replaceAll(Buffer.from(from3).toString("latin1"), Buffer.from(to).toString("latin1")), d.toString("latin1")), "latin1");
   };
   const said3 = [];
   for (const [on3, b] of head3.said) {
@@ -20799,9 +20852,9 @@ var init_land = __esm({
 });
 
 // packages/runner/src/frames.ts
-async function* frames(from, hello = false) {
+async function* frames(from2, hello = false) {
   let held = [], size3 = 0, begun = !hello, head3, need = 4;
-  for await (const d of from) {
+  for await (const d of from2) {
     held.push(d);
     size3 += d.length;
     if (!begun) {
@@ -20868,9 +20921,9 @@ function quick(rounds = 60) {
   if (known4) return known4;
   let best = Infinity;
   for (let i = 0; i < rounds; i++) {
-    const from = performance.now();
+    const from2 = performance.now();
     piece();
-    best = Math.min(best, performance.now() - from);
+    best = Math.min(best, performance.now() - from2);
   }
   return known4 = Math.round(best * 1e3) / 1e3;
 }
@@ -21406,8 +21459,8 @@ async function asks2(stop3) {
   }
   const mine2 = { name: m.name, rental: m.rental, site: base4, of: macs5.length }, no2 = (no3) => ({ ...mine2, id: was?.rental === m.rental ? was.id : m.rental, way: [], no: no3 });
   let one;
-  const shut = off(m);
-  if (shut) one = no2({ why: shut, next: `A person can change that at ${base4}/app/machines` });
+  const shut2 = off(m);
+  if (shut2) one = no2({ why: shut2, next: `A person can change that at ${base4}/app/machines` });
   else try {
     const r = await reach(m.rental, { key: has2, site: base4, signal: AbortSignal.any([AbortSignal.timeout(3e4), ...stop3 ? [stop3] : []]) }, { anew: true });
     one = { ...mine2, id: `${m.rental} ${r.hostKey}`, way: wayOf(r) };
@@ -21507,8 +21560,8 @@ import { existsSync as existsSync25, readFileSync as readFileSync23 } from "node
 import { createRequire as createRequire2 } from "node:module";
 import { homedir as homedir12 } from "node:os";
 import { dirname as dirname17, join as join31 } from "node:path";
-function enginesOf(from) {
-  let at4 = createRequire2(join31(from, "x.js")), core;
+function enginesOf(from2) {
+  let at4 = createRequire2(join31(from2, "x.js")), core;
   for (const name2 of ["@playwright/test", "playwright", "playwright-core"]) try {
     core = at4.resolve(`${name2}/package.json`);
     at4 = createRequire2(core);
@@ -21594,8 +21647,8 @@ async function gitSays(root, [there4, rel, ...words4]) {
   const got = await new Promise((done) => execFile5("git", ["-c", "core.fsmonitor=false", "-c", "core.hooksPath=/dev/null", "-c", "log.showSignature=false", ...args], { cwd: at4, env: { ...env3, GIT_OPTIONAL_LOCKS: "0", GIT_TERMINAL_PROMPT: "0", GIT_NO_LAZY_FETCH: "1" }, encoding: "buffer", timeout: 15e3, maxBuffer: 5e7 }, (e, out2, err) => done(!e ? { code: 0, out: out2, err } : typeof e.code === "number" ? { code: e.code, out: out2, err } : void 0)));
   if (!got || got.code > 1 || got.err.length) return;
   if (/^(remote|config)$/.test(args.find((a) => MAY[a])) && /\/\/(?!git@)[^/\s]*@/.test(got.out.toString())) return;
-  const [from, to] = [Buffer.from(root).toString("latin1"), Buffer.from(there4).toString("latin1")];
-  return { code: got.code, out: from === to ? got.out : Buffer.from(got.out.toString("latin1").replaceAll(from, to), "latin1") };
+  const [from2, to] = [Buffer.from(root).toString("latin1"), Buffer.from(there4).toString("latin1")];
+  return { code: got.code, out: from2 === to ? got.out : Buffer.from(got.out.toString("latin1").replaceAll(from2, to), "latin1") };
 }
 var REV, RANGE, COUNT, SHOWS2, format, LOG, MAY;
 var init_git2 = __esm({
@@ -21693,18 +21746,18 @@ var init_serving = __esm({
 
 // packages/cli/src/away/ports.ts
 import { connect as connect3 } from "node:net";
-async function portsFor(root, named4) {
-  const [all2, known5] = await Promise.all([serving(), root ? called3(root) : []]), at4 = await folders([...new Set(all2.map((s2) => s2.pid))].filter((p) => p !== process.pid)), its = /* @__PURE__ */ new Set([...named4, ...known5]);
+async function portsFor(root, named5) {
+  const [all2, known5] = await Promise.all([serving(), root ? called3(root) : []]), at4 = await folders([...new Set(all2.map((s2) => s2.pid))].filter((p) => p !== process.pid)), its = /* @__PURE__ */ new Set([...named5, ...known5]);
   return [...new Set(all2.filter((s2) => {
     const f = at4.get(s2.pid);
     return f !== void 0 && (its.has(s2.port) || !!root && (f === root || f.startsWith(`${root}/`)));
   }).map((s2) => s2.port))].slice(0, 20);
 }
-function lets(from, port2, tell) {
+function lets(from2, port2, tell) {
   let first = Buffer.alloc(0), tail = "";
   const no2 = () => {
     tell({ stays: `it talks to port ${port2} of this laptop, and that’s no website` });
-    from.destroy();
+    from2.destroy();
   }, late = setTimeout(() => {
     if (!(Date.now() - (sites.get(port2) ?? 0) < LATELY)) no2();
   }, GREETS), hears = (d) => {
@@ -21720,25 +21773,25 @@ function lets(from, port2, tell) {
       return;
     }
     clearTimeout(late);
-    from.off("data", begins3);
+    from2.off("data", begins3);
     sites.set(port2, Date.now());
     const to = connect3({ port: port2, host: "localhost", autoSelectFamily: true, allowHalfOpen: true });
     if (safe4) tell({ wrote: true });
     else {
       hears(first);
-      from.on("data", hears);
+      from2.on("data", hears);
     }
-    to.on("error", () => from.destroy());
-    to.on("close", () => from.destroySoon());
-    from.on("close", () => to.destroySoon());
+    to.on("error", () => from2.destroy());
+    to.on("close", () => from2.destroySoon());
+    from2.on("close", () => to.destroySoon());
     to.write(first);
-    from.pipe(to);
-    to.pipe(from);
+    from2.pipe(to);
+    to.pipe(from2);
   };
-  from.on("error", () => {
+  from2.on("error", () => {
   });
-  from.on("close", () => clearTimeout(late));
-  from.on("data", begins3);
+  from2.on("close", () => clearTimeout(late));
+  from2.on("data", begins3);
 }
 var called3, ASKS, WRITES, GREETS, sites, LATELY;
 var init_ports = __esm({
@@ -21996,7 +22049,7 @@ ${realpathSync8(execFileSync12("git", ["rev-parse", "--path-format=absolute", "-
   };
   let known5 = /* @__PURE__ */ new Map(), sure = true, packages2 = "", why2 = READY, send3, runs3 = 0, chrome = false;
   const started = Object.fromEntries(Object.entries(process.env).flatMap(([k, v]) => v === void 0 || /^COMPUTE_(OPEN|LIVE)$/.test(k) ? [] : [[k, isNow(v)]]));
-  const looks2 = /* @__PURE__ */ new Map(), waits = /* @__PURE__ */ new Map();
+  const looks3 = /* @__PURE__ */ new Map(), waits = /* @__PURE__ */ new Map();
   const set2 = (is) => {
     why2 = is;
   };
@@ -22038,9 +22091,9 @@ ${realpathSync8(execFileSync12("git", ["rev-parse", "--path-format=absolute", "-
       return { also: also4, less: servers ? shades(root, also4) : void 0, secrets: s2.secrets };
     })();
     if (servers) lists = { also: also3, less, secrets };
-    if (hid !== (hid = isNow(secrets.join("\n")))) looks2.clear();
+    if (hid !== (hid = isNow(secrets.join("\n")))) looks3.clear();
     for (let i = 0, parts6 = 0; i < 2; i++) {
-      const has2 = nameOf(known5), a = await pack2(root, void 0, new Map(known5.size ? [[has2, known5]] : []), also3, looks2, less, holdsSecret(root, secrets), PART);
+      const has2 = nameOf(known5), a = await pack2(root, void 0, new Map(known5.size ? [[has2, known5]] : []), also3, looks3, less, holdsSecret(root, secrets), PART);
       if (!a.more && a.name === has2 && (sure || servers)) return;
       const { head: head3 } = await asks3("laid", { lay: true, ...a.more && { more: true }, ...servers && { paths: a.now } }, a.data);
       if (head3.laid) {
@@ -22090,12 +22143,12 @@ ${realpathSync8(execFileSync12("git", ["rev-parse", "--path-format=absolute", "-
     if (m) refuses(m, void 0, root);
     tellsReady();
   }
-  const brought = /* @__PURE__ */ new Map(), lacks2 = (from) => {
-    const e = enginesOf(from);
+  const brought = /* @__PURE__ */ new Map(), lacks2 = (from2) => {
+    const e = enginesOf(from2);
     return e && !(brought.get(e.version)?.join() === e.names.join()) ? e : void 0;
   };
-  async function brings(from) {
-    const e = lacks2(from);
+  async function brings(from2) {
+    const e = lacks2(from2);
     if (!e || process.platform !== "darwin") return;
     set2(FETCHED);
     brought.set(e.version, e.names);
@@ -22208,9 +22261,9 @@ ${realpathSync8(execFileSync12("git", ["rev-parse", "--path-format=absolute", "-
       packages2 = String(head3.ready ?? "");
       chrome = !!head3.chrome;
       if (servers) for (let i = 0; i < 3; i++) {
-        const from = performance.now();
+        const from2 = performance.now();
         await asks3("echo", { echo: i + 1 });
-        const took = (performance.now() - from) / 1e3;
+        const took = (performance.now() - from2) / 1e3;
         far2 = i ? Math.min(far2, took) : took;
       }
       await installs().catch((e) => {
@@ -22297,8 +22350,8 @@ ${realpathSync8(execFileSync12("git", ["rev-parse", "--path-format=absolute", "-
         throw new Error(FETCHED);
       }
       if (beside?.chrome && !chrome) throw new Stays("it opens Google Chrome, and there nobody is signed in at the screen, or it isn’t installed");
-      const from = beside?.engines.find(lacks2);
-      if (beside && (from || beside.beside.packs.some((p) => !packed.has(`${p.name}@${p.version}`)))) {
+      const from2 = beside?.engines.find(lacks2);
+      if (beside && (from2 || beside.beside.packs.some((p) => !packed.has(`${p.name}@${p.version}`)))) {
         void (async () => {
           for (const e of beside.engines) await brings(e);
           await fetches(beside.beside);
@@ -22601,12 +22654,12 @@ async function away(args) {
       const { wrote: wrote2 } = await Promise.resolve().then(() => (init_home(), home_exports));
       wrote2({ what: "agent", agent: "claude", path });
     }
-    const all3 = await looks();
+    const all3 = await looks2();
     return { text: `On in Claude Code. ${was ? "" : "Start a new session there. "}${all3?.length ? `Heavy jobs may go to ${all3.map((m) => m.name).join(" and ")}.` : `Nothing goes yet: none of your other computers takes jobs. On that computer: ${run5} connect`}
 What went: ${run5} away. Off: ${run5} away off`, code: 0, data: { on: true, computers: all3?.map((m) => m.name) ?? [] } };
   }
   if (word2) throw new Problem("wrong_input", `There’s no “${word2}” here.`, `${run5} away, ${run5} away on, or ${run5} away off`);
-  const all2 = await looks(), today = day2(), before = day2(1), mac4 = onMac2();
+  const all2 = await looks2(), today = day2(), before = day2(1), mac4 = onMac2();
   const part2 = (name2, l) => {
     const s2 = sums(l), w = whys(l);
     return s2 || w.length ? [`${name2}: ${s2 ?? "no job went away."}`, ...w.length ? ["What stayed here:", ...w] : []] : [];
@@ -22669,7 +22722,7 @@ async function withAgent(typed2) {
   await held?.close();
   return r.signal ? 128 + (constants2.signals[r.signal] ?? 0) : r.status ?? 3;
 }
-var run5, PATIENCE, looks;
+var run5, PATIENCE, looks2;
 var init_says = __esm({
   "packages/cli/src/away/says.ts"() {
     "use strict";
@@ -22685,7 +22738,7 @@ var init_says = __esm({
     init_trip();
     run5 = `npx -y ${brand.cli}`;
     PATIENCE = 15;
-    looks = async () => liveOpen && !isOff() ? look((await Promise.resolve().then(() => (init_finds(), finds_exports))).finds, PATIENCE) : look();
+    looks2 = async () => liveOpen && !isOff() ? look((await Promise.resolve().then(() => (init_finds(), finds_exports))).finds, PATIENCE) : look();
   }
 });
 
@@ -23078,14 +23131,20 @@ const { dirname } = require("node:path"), expo = dirname(require.resolve("expo/p
 require(require.resolve("@expo/fingerprint", { paths: [expo] })).createProjectHashAsync(process.cwd(), { platforms: ["ios"], ignorePaths: ["ios/**/*", "android/**/*"], silent: true }).then(sum => process.stdout.write(sum))' 2>/dev/null )" && [ -n "$sum" ] && printf '%s %s' "$sum" "$p_project"
 }
 project_there() {
-  local now had; step 'Getting the project ready for Xcode'; now="$(native)"; had="$(cat "$at/native" 2>/dev/null)"
-  if [ -n "$now" ] && [ -d "$app_dir/ios/Pods" ] && printf '%s\n' "$had" | grep -qxF "$now"; then
-    # Until the build is through it counts as not made: one that fails gets a new project the next time.
-    rm -f "$at/native"; same="$had"; printf 'Nothing changed that the iPhone project is made from, so it stays.\n'; return 0
-  fi
+  local now; step 'Getting the project ready for Xcode'; now="$(native)"
+  if [ -n "$now" ] && [ ! -e "$at/afresh" ] && [ -d "$app_dir/ios/Pods" ] && grep -qxF "$now" "$at/native" 2>/dev/null; then printf 'Nothing changed that the iPhone project is made from, so it stays.\n'; return 0; fi
   rm -f "$at/native"; online line "$p_project" || return 1
   # Expo writes into app.json and package.json while it does that, and the next time theirs are back. So both count.
   [ -z "$now" ] || printf '%s\n%s\n' "$now" "$(native)" > "$at/native"
+}
+# "npm ci" throws every package away and lays it down anew. To Xcode each of their files is then a new one, and an Expo app with nothing changed was built all over again (28 December 2026). So where all of them lie already, npm brings only what differs from the list, as it does on their own computer. The list stays as it is, and where it does not fit package.json, "npm ci" says so as before.
+packages_there() {
+  local all
+  case "$p_packages" in *[\;\&\|]*) ;; 'npm ci'|'npm ci '*)
+    all="$( cd "$app_dir" && npm prefix 2>/dev/null )/node_modules/.package-lock.json"
+    if [ ! -e "$at/afresh" ] && [ -e "$all" ] && ( cd "$app_dir" && bash -c "$p_packages --dry-run" ) >/dev/null 2>&1; then line "npm install --no-save$(printf '%s' "$p_packages" | cut -c7-)" && return 0; fi ;;
+  esac
+  line "$p_packages"
 }
 # A name that is not found for a moment, a download that stops half way: that is no fault of theirs. Twice more then, and only then.
 online() {
@@ -23125,7 +23184,7 @@ xcode_builds() {
     ARCHS=arm64 COMPILER_INDEX_STORE_ENABLE=NO CODE_SIGN_IDENTITY=- CODE_SIGNING_REQUIRED=NO CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM= PROVISIONING_PROFILE_SPECIFIER= )
 }
 # The app among what a build made: no test, no part of another one, and the newest.
-app_in() { local a; for a in "$@"; do [ -d "$a" ] || continue; case "$a" in *-Runner.app|*/node_modules/*|*.app/*.app) continue ;; esac; [ -f "$a/Info.plist" ] || [ -f "$a/Contents/Info.plist" ] || continue; printf '%s' "$a"; return 0; done; return 1; }
+app_in() { local a; for a in "$@"; do [ -d "$a" ] || continue; case "$a" in */node_modules/electron/dist/Electron.app) ;; *-Runner.app|*/node_modules/*|*.app/*.app) continue ;; esac; [ -f "$a/Info.plist" ] || [ -f "$a/Contents/Info.plist" ] || continue; printf '%s' "$a"; return 0; done; return 1; }
 found() { app_in $(newest "$1" | sed 's/ /?/g' | tr '\n' ' '); }
 newest() { ( cd "$app_dir" && eval "ls -dt $1" 2>/dev/null ) | while IFS= read -r a; do case "$a" in /*) printf '%s\n' "$a" ;; *) printf '%s\n' "$app_dir/$a" ;; esac; done; }
 info() { plutil -extract "$2" raw "$1/Info.plist" 2>/dev/null || plutil -extract "$2" raw "$1/Contents/Info.plist" 2>/dev/null; }
@@ -23218,7 +23277,7 @@ versions() { fact version "$(info "$1" CFBundleShortVersionString)"; fact number
 
 # ——— All of it ———
 works() {
-  local dev app coming='' before='' phoning='' same='' code flag=-project key=project sdk=iphonesimulator
+  local dev app coming='' before='' phoning='' code flag=-project key=project sdk=iphonesimulator
   exec >> "$at/log" 2>&1
   . "$at/plan"; work="$HOME/work/$p_name"; app_dir="$work"; [ -z "$p_at" ] || app_dir="$work/$p_at"; [ "$p_runs" = iphone ] || sdk=macosx
   trap 'ends 3 "It stopped before it was done. The log says more."' EXIT
@@ -23246,7 +23305,7 @@ works() {
     [ -z "$p_node" ] || node_there || { echo node > "$at/lacks"; exit 1; }
     [ -z "$p_flutter" ] || flutter_there || { echo flutter > "$at/lacks"; exit 1; }
     [ -z "$p_rust" ] || rust_there || { echo rust > "$at/lacks"; exit 1; }
-    if [ -n "$p_packages" ]; then step 'Installing the packages of the project'; online line "$p_packages" || { echo packages > "$at/lacks"; exit 1; }; fi
+    if [ -n "$p_packages" ]; then step 'Installing the packages of the project'; online packages_there || { echo packages > "$at/lacks"; exit 1; }; fi
     [ -z "$p_brew" ] || wait "$late" || { echo brew > "$at/lacks"; exit 1; }
   ) & before=$!
   # A project that cannot get its packages is told at once, not after somebody has signed in.
@@ -23267,7 +23326,6 @@ works() {
     if [ "$p_runs" = iphone ]; then app="$(app_in "$at/made/Build/Products/$p_configuration-iphonesimulator/$p_scheme.app" $(ls -dt "$at/made/Build/Products/"*-iphonesimulator/*.app 2>/dev/null | sed 's/ /?/g' | tr '\n' ' '))"; else app="$(app_in "$at/made/Build/Products/$p_configuration/$p_scheme.app" $(ls -dt "$at/made/Build/Products/"*/*.app 2>/dev/null | sed 's/ /?/g' | tr '\n' ' '))"; fi
   fi
   [ -n "$app" ] || fails 'It was built, but no app came out of it.'
-  [ -z "$same" ] || printf '%s\n' "$same" > "$at/native"
   fact app "$app"
   if [ "$p_runs" = iphone ]; then on_phone "$app"; else case "$app" in */node_modules/electron/dist/Electron.app) on_mac "$app" "$app_dir" ;; *) on_mac "$app" '' ;; esac; fi
   fact free "$(df -Pk "$HOME" | awk 'NR==2 { printf "%d", $4 / 1000000 * 1.024 }')"
@@ -23280,7 +23338,10 @@ alive() { [ -s "$at/pid" ] && kill -0 "$(cat "$at/pid")" 2>/dev/null; }
 begin() {
   local plist="$at/job.plist"
   if alive; then launchctl bootout "gui/$me/$label" 2>/dev/null; sleep 1; fi
-  mkdir -p "$at" "$tools"; rm -f "$at"/{steps,facts,ends,asks,log,pid,lacks,brew,phone,picture.jpg,shot.png,told,asked,tree,coming,key.p8}; : > "$at/log"; : > "$at/steps"
+  mkdir -p "$at" "$tools"
+  # The very same files once more after they failed: then nothing that lies here from before is trusted, and all of it is fetched and made anew.
+  if [ "$(cat "$at/of" 2>/dev/null)" = "$1" ] && ! grep -q '^0|' "$at/ends" 2>/dev/null; then : > "$at/afresh"; else rm -f "$at/afresh"; fi
+  rm -f "$at"/{steps,facts,ends,asks,log,pid,lacks,brew,phone,picture.jpg,shot.png,told,asked,tree,coming,key.p8}; : > "$at/log"; : > "$at/steps"
   mv -f "$at/plan.new" "$at/plan"; if grep -q "^p_keyId='[^']" "$at/plan"; then mv -f "$at/key.new" "$at/key.p8"; else rm -f "$at/key.new"; fi; printf '%s' "$1" > "$at/of"
   cat > "$plist" <<END
 <?xml version="1.0" encoding="UTF-8"?>
@@ -23351,8 +23412,8 @@ function tries(folder2, under, has2) {
   if (folder2(own4)("package.json") === void 0) return { at: own4, run: "swift build", node: false };
   const top = ups.slice(ups.indexOf(own4)).find((at4) => written2.some((name2) => folder2(at4)(name2) !== void 0)) ?? own4;
   const first = getsReady(folder2(top), "npx"), line7 = first && (first.because === "package.json" || written2.includes(first.because)) ? first.line : "";
-  const [, from, tool3 = "npm", rest2 = line7.replace(/^npm /, "").replace(/^install$/, "install --no-package-lock")] = /^npm i -g (\S+) && (\w+) (.+)$/.exec(line7) ?? [];
-  const calls = from && !has2(tool3) ? `npx -y ${from}` : tool3, script2 = folder2(own4)("package.json");
+  const [, from2, tool3 = "npm", rest2 = line7.replace(/^npm /, "").replace(/^install$/, "install --no-package-lock")] = /^npm i -g (\S+) && (\w+) (.+)$/.exec(line7) ?? [];
+  const calls = from2 && !has2(tool3) ? `npx -y ${from2}` : tool3, script2 = folder2(own4)("package.json");
   const tests = lacks(folder2(own4), "npm test") || /no test specified/.test(script2) ? "" : `${calls} ${tool3 === "bun" ? "run test" : "test"}`;
   const down = own4.slice(top ? top.length + 1 : 0), run11 = [rest2 && `${calls} ${rest2}`, tests && top !== own4 && rest2 && `cd ${quoted4(down)}`, tests].filter(Boolean).join(" && ");
   return { at: rest2 ? top : own4, run: run11 || "ls", node: !!run11 && !(tool3 === "npm" ? has2("npm") : has2(tool3) || has2("npm")) };
@@ -23381,7 +23442,8 @@ __export(bring_exports, {
   nameOf: () => nameOf2,
   now: () => now,
   there: () => there2,
-  topOf: () => topOf
+  topOf: () => topOf,
+  whyNot: () => whyNot2
 });
 import { spawnSync as spawnSync7 } from "node:child_process";
 import { copyFileSync as copyFileSync6, lstatSync as lstatSync7, mkdtempSync as mkdtempSync4, readFileSync as readFileSync26, readdirSync as readdirSync11, realpathSync as realpathSync9, rmSync as rmSync18, statSync as statSync10 } from "node:fs";
@@ -23505,9 +23567,9 @@ function kitOf(home4 = homedir14()) {
 }
 async function bring(b, way5) {
   const begun = performance.now(), { root: inside7 } = place(b.folder, "mac"), root = topOf(inside7);
-  const name2 = nameOf2(root, b.as), at4 = `work/${name2}`, from = `${hostname6()}:${root.split(sep4).join("/")}`;
+  const name2 = nameOf2(root, b.as), at4 = `work/${name2}`, from2 = `${hostname6()}:${root.split(sep4).join("/")}`;
   const here3 = b.project === false ? void 0 : now(root);
-  const asks3 = [at4, from, here3 && maybe(root, "rev-parse", "--is-shallow-repository") === "false" ? git3(root, ["rev-list", "--max-parents=0", "HEAD"]).split("\n").at(-1) : ""];
+  const asks3 = [at4, from2, here3 && maybe(root, "rev-parse", "--is-shallow-repository") === "false" ? git3(root, ["rev-list", "--max-parents=0", "HEAD"]).split("\n").at(-1) : ""];
   let r = await reach(b.to, way5), is = there2(r, look2, asks3);
   if (is.code === 255 && !r.fresh) {
     r = await reach(b.to, way5, { anew: true });
@@ -23594,7 +23656,8 @@ var init_bring = __esm({
       }
     };
     whyNot2 = (said3) => {
-      const all2 = said3.trim().split("\n").map((l) => l.trim()).filter(Boolean);
+      const all2 = said3.replaceAll("\0", "").split("\n").map((l) => l.trim()).filter(Boolean), nobody3 = all2.findIndex((l) => /fatal: Could not read from remote repository/.test(l));
+      if (nobody3 > 0) return all2[nobody3 - 1];
       return all2.find((l) => /rejected\]|^fatal:|^remote: (?!Resolving|error: failed)/.test(l)) ?? all2.at(-1) ?? "Git stopped";
     };
     look2 = `d="$HOME/$1"; from="$2"; first="$3"
@@ -23620,6 +23683,8 @@ if { [ "$tree" = "$(git rev-parse "$last^{tree}")" ] || [ "$tree" = "$(git rev-p
 if [ -n "$keep" ]; then git add -A; git update-ref "refs/heads/$keep" "$(git commit-tree "$(git write-tree)" -p HEAD -m 'As it lay here before the next one came')"
 elif [ -n "$known" ]; then git read-tree HEAD
 elif git rev-parse -q --verify ${MARK2}/last >/dev/null; then git read-tree ${MARK2}/last; fi
+# A list that was only read in knows no file by its time, and Git would lay every one of them down anew. To Xcode each is then a new one, and it builds all of it again (28 December 2026). So it looks first which ones lie there as they should.
+git update-index -q --refresh >/dev/null 2>&1
 git read-tree -u --reset ${MARK2}/next && git update-ref "refs/heads/$branch" ${MARK2}/next-head && git symbolic-ref HEAD "refs/heads/$branch" && git reset -q && git update-ref ${MARK2}/last ${MARK2}/next && git update-ref ${MARK2}/head ${MARK2}/next-head && { git update-ref -d ${MARK2}/near; git ls-files | wc -l; }`;
     kits = [
       { name: "Claude Code", at: ".claude", files: ["CLAUDE.md"], folders: ["rules", "skills", "agents", "commands", "output-styles"] },
@@ -23734,11 +23799,12 @@ function missing2(s2, kind) {
     return /^\.npmrc$/.test(name2) ? [{ file: file3 }] : [];
   });
 }
-function cannot3(s2, kind) {
+function cannot3(s2, kind, inside7) {
   const has2 = (p) => s2.files.some((f) => p.test(f)), says4 = [], docker = s2.files.find((f) => /^(docker-)?compose\.ya?ml$|^Dockerfile$/.test(f)) ?? (/docker(-| )compose/.test(s2.read("package.json") ?? "") ? "package.json" : void 0);
-  if (docker) says4.push(`Docker doesn’t run on this Mac, because the Mac is a virtual machine itself. Building the app doesn’t need it. But if the app talks to something from ${docker}, that has to run somewhere else.`);
-  if (kind !== "Xcode" && has2(/^android\/|^src-tauri\/gen\/android\//)) says4.push("There’s no Android emulator on this Mac, because the Mac is a virtual machine itself. So this starts the iPhone app, and the Android one stays with your own computer.");
-  if (/^\s*mas\s+["']/m.test(s2.read("Brewfile") ?? "")) says4.push("You can’t sign in to the App Store on this Mac, so the apps in your Brewfile that come from there won’t install.");
+  const how2 = `${brand.site}/docs/macs#docker-and-android`;
+  if (docker) says4.push(inside7 ? `Docker doesn’t run on a Mac with administrator rights. Building the app doesn’t need it. But if the app talks to something from ${docker}, that has to run somewhere else.` : `Docker isn’t on the Mac from the start, and building the app doesn’t need it. If the app talks to something from ${docker}, this is how Docker gets there: ${how2}`);
+  if (kind !== "Xcode" && has2(/^android\/|^src-tauri\/gen\/android\//)) says4.push(inside7 ? "There’s no Android emulator on a Mac with administrator rights. So this starts the iPhone app, and the Android one stays with your own computer." : `This starts the iPhone app. Android’s emulator runs on the Mac too: ${how2}`);
+  if (/^\s*mas\s+["']/m.test(s2.read("Brewfile") ?? "")) says4.push(inside7 ? "You can’t sign in to the App Store on a Mac with administrator rights, so the apps in your Brewfile that come from there won’t install." : "Nobody is signed in to the App Store on the Mac, so the apps in your Brewfile that come from there won’t install by themselves.");
   return says4;
 }
 function almost(s2) {
@@ -23918,12 +23984,17 @@ function stream(mac4, line7, each2) {
 }
 async function follow(mac4, line7, { note, late, somebody: somebody2, asked: asked3 }) {
   const steps = [], left2 = () => Math.round(late - process.uptime());
-  let broke3 = 0;
+  let broke3 = 0, said3 = "", when = 0;
   for (; ; ) {
     const h = nothing();
     await stream(mac4, line7(steps.length, Math.max(1, Math.min(600, left2()))), (l) => {
       const beat = /^beat=(.*)$/.exec(l)?.[1];
-      if (beat !== void 0) return note(`     … ${beat}`);
+      if (beat !== void 0) {
+        if (beat === said3 && process.uptime() - when < 150) return;
+        said3 = beat;
+        when = process.uptime();
+        return note(`     … ${beat}`);
+      }
       const n2 = h.steps.length;
       hear(h, l);
       if (h.steps.length > n2) {
@@ -23947,14 +24018,14 @@ async function follow(mac4, line7, { note, late, somebody: somebody2, asked: ask
     return h;
   }
 }
-async function fetchTo(mac4, from, to) {
+async function fetchTo(mac4, from2, to) {
   const part2 = `${to}.part`;
   await new Promise((yes2, no2) => {
-    const child = spawn11("ssh", [...mac4.args, `cat "${from}"`], { env: mac4.env, stdio: ["ignore", "pipe", "ignore"] }), file3 = createWriteStream(part2);
+    const child = spawn11("ssh", [...mac4.args, `cat "${from2}"`], { env: mac4.env, stdio: ["ignore", "pipe", "ignore"] }), file3 = createWriteStream(part2);
     let code, wrote2 = false;
     const over3 = () => {
       if (code === void 0 || !wrote2) return;
-      if (code) no2(new Problem("broken", `${from.split("/").at(-1)} didn’t come over from ${mac4.name}.`, "Run the same command again."));
+      if (code) no2(new Problem("broken", `${from2.split("/").at(-1)} didn’t come over from ${mac4.name}.`, "Run the same command again."));
       else yes2();
     };
     child.stdout.pipe(file3);
@@ -23976,10 +24047,10 @@ async function fetchTo(mac4, from, to) {
   return to;
 }
 async function send2(mac4, file3, to, had, most, note) {
-  const size3 = statSync11(file3).size, from = had < size3 ? had : 0;
-  let sent2 = from;
-  note(`Sending Xcode from ${file3}: ${((size3 - from) / 1e9).toFixed(1)} GB${from ? ", the rest of last time" : ""}. If this is cut off, the same command goes on where it stopped.`);
-  const child = spawn11("ssh", [...mac4.args, `cd "${to}" && rm -f Xcode.comes && ${from ? "" : ": > Xcode.part && "}cat >> Xcode.part && [ "$(wc -c < Xcode.part)" -eq ${size3} ] && mv -f Xcode.part Xcode-sent${extname(file3)}`], { env: mac4.env, stdio: ["pipe", "ignore", "ignore"] }), read9 = createReadStream(file3, { start: from });
+  const size3 = statSync11(file3).size, from2 = had < size3 ? had : 0;
+  let sent2 = from2;
+  note(`Sending Xcode from ${file3}: ${((size3 - from2) / 1e9).toFixed(1)} GB${from2 ? ", the rest of last time" : ""}. If this is cut off, the same command goes on where it stopped.`);
+  const child = spawn11("ssh", [...mac4.args, `cd "${to}" && rm -f Xcode.comes && ${from2 ? "" : ": > Xcode.part && "}cat >> Xcode.part && [ "$(wc -c < Xcode.part)" -eq ${size3} ] && mv -f Xcode.part Xcode-sent${extname(file3)}`], { env: mac4.env, stdio: ["pipe", "ignore", "ignore"] }), read9 = createReadStream(file3, { start: from2 });
   const over3 = new Promise((yes2, no2) => {
     read9.on("data", (d) => {
       sent2 += d.length;
@@ -24032,11 +24103,11 @@ var init_up_line = __esm({
 
 // packages/cli/src/up-mac.ts
 import { setTimeout as sleep6 } from "node:timers/promises";
-async function macFor(args, way5, was, { late, says: says4, run: run11, note }) {
+async function macFor(args, way5, was, { late, says: says4, run: run11, note, first }) {
   const to = args.one("to");
   if (await known(way5)) try {
     const r = await reach(to, way5);
-    return r.fresh || there2(r, "true").code !== 255 ? r : await reach(to, way5, { anew: true });
+    return r.fresh || first(r) !== 255 ? r : await reach(to, way5, { anew: true });
   } catch (error2) {
     if (!(error2 instanceof Problem) || error2.code !== "not_found" || to !== void 0) throw error2;
   }
@@ -24061,8 +24132,8 @@ Then run the same command again: ${run11}`, code: 2, data: { state: "waits_for_m
       if (every && macGoesOn(every) && every !== wish) throw new Problem("wrong_input", `There’s no Mac yet, and right now you can only rent one ${macSpans(open4)}. That renews until a person cancels.`, `ask the user. What it costs: npx -y ${brand.cli} mac. If that’s what they want: ${run11} --for ${every}`);
       const answer2 = await call("rent_mac", { mac: model, for: every }, { client, as: "command", patience: 0 });
       if (answer2.code) return { ...answer2 };
-      const { pay, orderPage } = answer2.data, link2 = pay ?? orderPage ?? "", first = !load().told?.includes(link2);
-      if (first) change((h) => {
+      const { pay, orderPage } = answer2.data, link2 = pay ?? orderPage ?? "", first2 = !load().told?.includes(link2);
+      if (first2) change((h) => {
         h.told = [...(h.told ?? []).slice(-20), link2];
       });
       const text5 = `${says4.length ? `${says4.join("\n")}
@@ -24071,7 +24142,7 @@ There’s no Mac yet. ${answer2.text}${open4.length > 1 ? `
 For longer: --for ${open4.slice(1).join(", or --for ")}.` : ""}
 Have one already? npx -y ${brand.cli} in
 Then run the same command again: ${run11}`;
-      if (!somebody() && first || process.uptime() >= late) return { text: text5.trim(), code: 2, data: { state: "needs_person", what: "Order the Mac", link: link2, ...answer2.data } };
+      if (!somebody() && first2 || process.uptime() >= late) return { text: text5.trim(), code: 2, data: { state: "needs_person", what: "Order the Mac", link: link2, ...answer2.data } };
       note(`${says4.join("\n")}
 
 There’s no Mac yet. ${answer2.text}
@@ -24086,7 +24157,6 @@ var init_up_mac = __esm({
     "use strict";
     init_src();
     init_args();
-    init_bring();
     init_door();
     init_home();
     init_people();
@@ -24194,15 +24264,20 @@ async function up2(args, way5) {
   versions.catch(() => {
   });
   let late = minutes !== void 0 ? process.uptime() + minutes * 60 : somebody() ? Infinity : PATIENCE2;
-  const mac4 = await macFor(args, way5, was, { late, says: says4, run: run7, note });
+  const does2 = (line7) => `"$HOME/${appFolder}/app" ${line7}`, hello = {};
+  const first = (r) => (hello.did = there2(r, `umask 077; mkdir -p "$HOME/${appFolder}" && cat > "$HOME/${appFolder}/app.new" && chmod 700 "$HOME/${appFolder}/app.new" && mv -f "$HOME/${appFolder}/app.new" "$HOME/${appFolder}/app" && ${does2("is x")} && { [ "$(sysctl -n kern.hv_vmm_present 2>/dev/null)" != 1 ] || echo inside=yes; } && echo ${q6(THEN)} && ${does2(`follow ${q6(key3)} 0 0`)}`, [], Buffer.from(app))).code;
+  const mac4 = await macFor(args, way5, was, { late, says: says4(!macWhole), run: run7, note, first });
   if (!("rental" in mac4)) return mac4;
-  const screen = `${site(way5.site)}/app/macs/${mac4.rental}/screen`, does2 = (line7) => `"$HOME/${appFolder}/app" ${line7}`, inIt = `"$HOME/work/${name2}${at4 ? `/${at4}` : ""}"`;
-  const tell = (line7, input2) => {
-    const d = there2(mac4, line7, [], typeof input2 === "string" ? Buffer.from(input2) : input2);
+  if (!hello.did || hello.did.code === 255) first(mac4);
+  const screen = `${site(way5.site)}/app/macs/${mac4.rental}/screen`, inIt = `"$HOME/work/${name2}${at4 ? `/${at4}` : ""}"`;
+  const got = (d) => {
     if (d.code) throw new Problem(d.code === 255 ? "no_machine" : "broken", d.code === 255 ? `${mac4.name} didn’t answer.` : `Something didn’t work on ${mac4.name}: ${d.err.trim().split("\n").at(-1) || `it ended with ${d.code}`}`, `Run the same command again. If it stays like this, look whether this works: npx -y ${brand.cli} ssh ${mac4.host}`);
     return d.out;
   };
-  const is = tell(`umask 077; mkdir -p "$HOME/${appFolder}" && cat > "$HOME/${appFolder}/app.new" && chmod 700 "$HOME/${appFolder}/app.new" && mv -f "$HOME/${appFolder}/app.new" "$HOME/${appFolder}/app" && ${does2("is x")}`, app);
+  const tell = (line7, input2) => got(there2(mac4, line7, [], typeof input2 === "string" ? Buffer.from(input2) : input2));
+  const [is, stood = ""] = got(hello.did).split(`
+${THEN}
+`);
   if (args.has("stop")) {
     const did2 = tell(does2(`stop ${q6(key3)}`)).includes("stopped");
     return { text: did2 ? `Stopped the build of ${title} on ${mac4.name}. What’s installed there stays.` : `Nothing of ${title} is being built on ${mac4.name}.`, code: 0, data: { stopped: did2 } };
@@ -24237,19 +24312,20 @@ async function up2(args, way5) {
   const hash2 = createHash9("sha256").update(JSON.stringify([now(top).tree, plan]));
   for (const f2 of along3) hash2.update(readFileSync30(join39(folder2, f2)));
   const of = hash2.digest("hex").slice(0, 24);
-  const stands2 = heard(tell(does2(`follow ${q6(key3)} 0 0`))), going = stands2.state === "runs" || stands2.state === "asks";
+  const stands2 = heard(stood), going = stands2.state === "runs" || stands2.state === "asks";
   if (stands2.of !== of || !going && !(stands2.state === "ended" && !stands2.told)) {
     if (going) tell(does2(`stop ${q6(key3)}`));
-    for (const line7 of [...says4, `Bringing it to ${mac4.name}.`]) note(line7);
-    const { left: left2 = [], named: listed } = (await bring({ folder: top, to: mac4.rental, as: name2, over: args.has("over"), agent: false, onlyHere: args.has("only-here"), says: "up" }, way5)).data, named4 = [...along3, ...stay2, ...p.maybe].map((f2) => at4 ? `${at4}/${f2}` : f2), kept = left2.filter((f2) => !named4.includes(f2));
+    for (const line7 of [...says4(is.includes("inside=yes")), `Bringing it to ${mac4.name}.`]) note(line7);
+    const { left: left2 = [], named: listed } = (await bring({ folder: top, to: mac4.rental, as: name2, over: args.has("over"), agent: false, onlyHere: args.has("only-here"), says: "up" }, way5)).data, named5 = [...along3, ...stay2, ...p.maybe].map((f2) => at4 ? `${at4}/${f2}` : f2), kept = left2.filter((f2) => !named5.includes(f2));
     if (kept.length) note(`Stayed here, because they can hold secrets: ${list4(kept.slice(0, 5))}${kept.length > 5 ? ` and ${kept.length - 5} more` : ""}.`);
     if (listed) for (const line7 of keptSays(listed)) note(line7);
     if (along3.length) {
       tell(`cd ${inIt} && umask 077 && tar -xzf -`, await archive(along3.map((f2) => ({ name: f2, at: join39(folder2, f2) }))));
       tell(`cd ${inIt} && for f in ${along3.map((f2) => q6(f2)).join(" ")}; do git check-ignore -q "$f" || printf '/%s%s\\n' "$(git rev-parse --show-prefix)" "$f" >> "$(git rev-parse --git-path info/exclude)"; done`);
     }
-    tell(`umask 077; mkdir -p "$HOME/${appFolder}/${key3}" && cat > "$HOME/${appFolder}/${key3}/plan.new"`, planned(plan));
-    tell(`${signs ? `umask 077; cat > "$HOME/${appFolder}/${key3}/key.new" && ` : ""}${does2(`begin ${q6(key3)} ${of}`)}`, signs?.key);
+    const begins3 = does2(`begin ${q6(key3)} ${of}`);
+    tell(`umask 077; mkdir -p "$HOME/${appFolder}/${key3}" && cat > "$HOME/${appFolder}/${key3}/plan.new"${signs ? "" : ` && ${begins3}`}`, planned(plan));
+    if (signs) tell(`umask 077; cat > "$HOME/${appFolder}/${key3}/key.new" && ${begins3}`, signs.key);
   } else if (going) note(`${title} is at work on ${mac4.name} already, so this goes on from there.`);
   const file3 = found2.xcode && !is.includes("xcode=yes") ? xcodeFile(args) : void 0, goes_ = file3 && await send2(mac4, file3, `$HOME/${appFolder}`, Number(/part=(\d+)/.exec(is)?.[1] ?? 0), (minutes ?? 15) * 60, note), sending = goes_ && "done" in goes_ ? goes_.done : void 0;
   if (goes_) tell(`cd "$HOME/${appFolder}" && ${sending ? ": > Xcode.comes" : "touch -t 202001010000 Xcode.part"}`);
@@ -24259,7 +24335,7 @@ async function up2(args, way5) {
     sending.catch(() => {
     });
   }
-  const end2 = await follow(mac4, (from, seconds2) => does2(`follow ${q6(key3)} ${from} ${seconds2}`), { note, late, somebody: somebody(), asked: () => {
+  const end2 = await follow(mac4, (from2, seconds2) => does2(`follow ${q6(key3)} ${from2} ${seconds2}`), { note, late, somebody: somebody(), asked: () => {
     note(question(xcode, screen));
     tell(does2(`asked ${q6(key3)}`));
   } });
@@ -24272,20 +24348,21 @@ Then run the same command again: ${run7}. Meanwhile the Mac does everything that
   if (end2.state === "runs") return { text: `Not done yet. ${end2.steps.at(-1)?.says ?? "It has just begun"}: ${time4(end2.at - (end2.steps.at(-1)?.at ?? end2.at))} so far.${end2.last ? ` The last line it printed: ${end2.last}` : ""}
 It goes on by itself on ${mac4.name}. Next: run the same command again, and you’re back where it is: ${run7}. To wait longer in one go, add --wait 9, in minutes.`, code: 2, data: { state: "running", mac: mac4.name, steps: end2.steps } };
   if (end2.state !== "ended") throw new Problem("no_machine", `The work on ${mac4.name} stopped before it was done. The Mac may have restarted.`, `Run the same command again: ${run7}`);
-  const { facts: f, steps } = end2, out2 = args.one("out") ? resolve9(args.one("out")) : filesOf(key3), log2 = tell(`tail -c 5000000 "$HOME/${appFolder}/${key3}/log"`), logAt2 = join39(out2, "build.log"), took = end2.ended - (steps[0]?.at ?? end2.ended);
+  const { facts: f, steps } = end2, out2 = args.one("out") ? resolve9(args.one("out")) : filesOf(key3), told = does2(`told ${q6(key3)}`), last2 = !end2.code && plan.store ? void 0 : told;
+  const [log2, drawn = ""] = split(tell(`cd "$HOME/${appFolder}/${key3}" && tail -c 5000000 log${end2.picture ? ` && printf '\\n${THEN}\\n' && base64 < picture.jpg` : ""}${last2 ? ` && ${last2}` : ""}`)), logAt2 = join39(out2, "build.log"), took = end2.ended - (steps[0]?.at ?? end2.ended);
   mkdirSync20(out2, { recursive: true });
   writeFileSync21(logAt2, log2);
-  const picture = end2.picture ? await fetchTo(mac4, `$HOME/${appFolder}/${key3}/picture.jpg`, join39(out2, `${title}.jpg`)) : void 0;
+  const picture = drawn ? join39(out2, `${title}.jpg`) : void 0;
+  if (picture) writeFileSync21(picture, Buffer.from(drawn, "base64"));
   const data = { mac: mac4.name, kind, seconds: took, steps: steps.map((x, i) => ({ says: x.says, seconds: (steps[i + 1]?.at ?? end2.ended) - x.at })), log: logAt2, ...f, ...picture && { picture } }, inside7 = `cd work/${name2}${at4 ? `/${at4}` : ""}`, shell2 = `${!args.has("only-here") && everywhere2() ? "ssh" : `npx -y ${brand.cli} ssh`} ${mac4.host}`;
   if (end2.code) {
-    tell(does2(`told ${q6(key3)}`));
     if (f.desk) return { text: `Nobody is signed in at the desktop of ${mac4.name}, and without that no app can start there.
 Tell your person: open ${screen} and sign in. The password is under Show password, above the Mac’s desktop. Or restart the Mac under Your Macs, which signs it in too.
 Then run the same command again: ${run7}`, code: 2, data: { state: "needs_person", what: "Sign in at the Mac’s desktop, or restart it", link: screen } };
     return { text: lines2(`${end2.says} That was on ${mac4.name}, after ${time4(took)}. The part that says why:`, printed(telling(why(log2), true).text), `Full log: ${logAt2}`, picture && `Picture: ${picture}`, `Next: fix it here, then run the same command again: ${run7}. What’s installed there stays, so that’s quicker.`, was && `Is ${recordName} out of date? ${run7} --anew looks at the project afresh.`, `To look around there: ${shell2}, then ${inside7}`), code: end2.code === 1 ? 1 : 3, data: { state: "failed", ...data } };
   }
   const home4 = plan.store ? await finished(mac4, key3, args) : [];
-  tell(does2(`told ${q6(key3)}`));
+  if (!last2) tell(told);
   const wrote2 = keep(folder2, JSON.parse(JSON.stringify({
     kind,
     runs: found2.runs,
@@ -24344,9 +24421,9 @@ function files2(args, p) {
   const lacks2 = missing2(p.seen, kind).filter((m) => !along3.includes(m.file) && !stay2.includes(m.file)), sure = lacks2.filter((m) => m.by), one = sure.length === 1;
   p.maybe = lacks2.filter((m) => !m.by).map((m) => m.file);
   if (sure.length) throw new Problem("wrong_input", `The build needs ${list4(sure.map((m) => `${m.file} (${m.by} asks for it)`))}. Git ignores ${one ? "that file, so it stays" : "those files, so they stay"} on this computer. Nothing was sent.`, `Take ${one ? "it" : "them"} along: ${run7}${sure.map((m) => ` --with ${m.file}`).join("")}. Or build without ${one ? "it" : "them"}: ${run7}${sure.map((m) => ` --without ${m.file}`).join("")}`);
-  return { along: along3, stay: stay2, says: [
+  return { along: along3, stay: stay2, says: (inside7) => [
     `${title} is ${/^[EX]/.test(kind) ? "an" : "a"} ${kind === "Xcode" ? "Xcode project" : `${kind} app`}${was ? `, and ${recordName} says how it’s built` : ""}.`,
-    ...cannot3(p.seen, kind),
+    ...cannot3(p.seen, kind, inside7),
     ...along3.length ? [`${list4(along3)} ${along3.length === 1 ? "goes" : "go"} along${args.has("with") ? "" : `, because ${recordName} says so`}.`] : [],
     ...p.maybe.length ? [`${list4(p.maybe)} ${p.maybe.length === 1 ? "stays" : "stay"} on this computer, because Git ignores ${p.maybe.length === 1 ? "it" : "them"}. If the app needs ${p.maybe.length === 1 ? "it" : "one"}, take it along: --with ${p.maybe[0]}`] : []
   ] };
@@ -24362,22 +24439,22 @@ function signing(args, s2) {
   return { key: text5, id, issuer: args.one("issuer") ?? "", team };
 }
 function xcodeFile(args) {
-  const named4 = args.one("xcode");
-  if (named4 === void 0 || isVersion(named4)) {
+  const named5 = args.one("xcode");
+  if (named5 === void 0 || isVersion(named5)) {
     const had = load().xcode;
     return had && existsSync31(had) ? had : void 0;
   }
-  const whole2 = resolve9(named4.replace(/^~(?=[/\\])/, homedir15()));
-  if (!existsSync31(whole2) || !/\.(xip|aea)$/.test(whole2)) throw new Problem("wrong_input", `${named4} isn’t the file that Apple gives for Xcode.`, "It ends in .xip or .aea. Get it, signed in with a free Apple account: https://developer.apple.com/download/applications/");
+  const whole2 = resolve9(named5.replace(/^~(?=[/\\])/, homedir15()));
+  if (!existsSync31(whole2) || !/\.(xip|aea)$/.test(whole2)) throw new Problem("wrong_input", `${named5} isn’t the file that Apple gives for Xcode.`, "It ends in .xip or .aea. Get it, signed in with a free Apple account: https://developer.apple.com/download/applications/");
   change((h) => {
     h.xcode = whole2;
   });
   return whole2;
 }
 async function finished(mac4, key3, args) {
-  const from = `$HOME/${appFolder}/${key3}/home`, names5 = there2(mac4, `ls "${from}"`).out.split("\n").filter(Boolean), downloads = join39(homedir15(), "Downloads"), to = args.one("out") ? resolve9(args.one("out")) : existsSync31(downloads) ? downloads : filesOf(key3), all2 = [];
+  const from2 = `$HOME/${appFolder}/${key3}/home`, names5 = there2(mac4, `ls "${from2}"`).out.split("\n").filter(Boolean), downloads = join39(homedir15(), "Downloads"), to = args.one("out") ? resolve9(args.one("out")) : existsSync31(downloads) ? downloads : filesOf(key3), all2 = [];
   mkdirSync20(to, { recursive: true });
-  for (const n2 of names5) all2.push(await fetchTo(mac4, `${from}/${n2}`, join39(to, n2)));
+  for (const n2 of names5) all2.push(await fetchTo(mac4, `${from2}/${n2}`, join39(to, n2)));
   return all2;
 }
 function why(log2) {
@@ -24385,7 +24462,7 @@ function why(log2) {
   const bad2 = /(^|\s)(fatal )?error: |❌|^\s*[✖⨯✘]|^\[!\]|^ERROR:|^npm (ERR!|error)/, marked2 = text5.filter((l, i) => bad2.test(l) || i > 0 && /(^|\s)(fatal )?error: /.test(text5[i - 1]));
   return marked2.length ? [...new Set(marked2)].slice(0, 30).join("\n") : text5.slice(-40).join("\n");
 }
-var run7, q6, PATIENCE2, time4, list4, isVersion, lines2, said2, question, finishedSays;
+var run7, q6, PATIENCE2, time4, list4, isVersion, THEN, split, lines2, said2, question, finishedSays;
 var init_up = __esm({
   "packages/cli/src/up.ts"() {
     "use strict";
@@ -24415,6 +24492,13 @@ var init_up = __esm({
     };
     list4 = (names5) => names5.length < 2 ? names5.join("") : `${names5.slice(0, -1).join(", ")} and ${names5.at(-1)}`;
     isVersion = (text5) => text5 !== void 0 && /^\d+(\.\d+)*$/.test(text5);
+    THEN = "== and then ==";
+    split = (text5) => {
+      const i = text5.lastIndexOf(`
+${THEN}
+`);
+      return i < 0 ? [text5] : [text5.slice(0, i), text5.slice(i + THEN.length + 2)];
+    };
     lines2 = (...all2) => all2.filter(Boolean).join("\n");
     said2 = (was) => Object.fromEntries(Object.entries({ runs: was?.runs, node: was?.node, flutter: was?.flutter, brew: was?.brew, packages: was?.packages, project: was?.project, build: was?.build, app: was?.app, xcodebuild: was?.xcodebuild }).filter(([, v]) => v !== void 0));
     question = (x, screen) => lines2(
@@ -24781,13 +24865,13 @@ async function join41(target, args, way5, here3) {
   const began = Date.now(), atOnce = number4(args.one("at-once"), "at-once") ?? 1, given2 = args.one("token"), { ask: ask4, signedIn } = await github(), byHand = !signedIn;
   if (atOnce < 1 || atOnce > 4) throw new Problem("wrong_input", "--at-once has to be 1 to 4.");
   if (byHand && !given2) throw new Problem("not_signed_in", "This computer isn’t signed in to GitHub.", `Install gh (https://cli.github.com), run gh auth login, then run this again. Without gh: open ${target.url.replace("github.com/", target.repo ? "github.com/" : "github.com/organizations/")}/settings/actions/runners/new, copy the token after --token, which lasts an hour and only does this, and pass it here: ${run8} ${target.name} --token <token>`);
-  const from = programs2(ask4);
-  from.catch(() => {
+  const from2 = programs2(ask4);
+  from2.catch(() => {
   });
   const open4 = await may2(ask4, target, byHand);
   if (open4) await publicToo(way5, target);
   hasKey2(way5);
-  const [mac4, token, was, people, sorts] = await Promise.all([reach(args.one("mac"), way5, { anew: true }), given2 ?? tokenFor(ask4, target), byHand ? [] : list5(ask4, target), byHand || !target.repo ? [] : writers(ask4, target), from]), name2 = `${brand.short}-${short2(mac4.rental)}`, names5 = Array.from({ length: atOnce }, (_, i) => i ? `${name2}-${i + 1}` : name2);
+  const [mac4, token, was, people, sorts] = await Promise.all([reach(args.one("mac"), way5, { anew: true }), given2 ?? tokenFor(ask4, target), byHand ? [] : list5(ask4, target), byHand || !target.repo ? [] : writers(ask4, target), from2]), name2 = `${brand.short}-${short2(mac4.rental)}`, names5 = Array.from({ length: atOnce }, (_, i) => i ? `${name2}-${i + 1}` : name2);
   if (!byHand) {
     const now2 = was.filter((r) => isOf(r, name2));
     if (now2.some((r) => r.busy)) throw new Problem("conflict", `${mac4.name} is running a build for ${target.name} right now.`, "Leave it, it’s set up and working. To change it, try again when the build is done.");
@@ -25522,7 +25606,7 @@ async function show(options) {
   if (!/^https?:$/.test(url3.protocol)) throw new Problem("wrong_input", "This only works with http and https pages.", "Start a small server for the folder and pass its URL.");
   await answers2(url3, options.signal);
   const device = options.on ? toDevice(options.on) : null, script2 = options.script ?? await scriptText();
-  const looks2 = (version6) => !device ? {} : {
+  const looks3 = (version6) => !device ? {} : {
     viewport: { width: device.width, height: device.height },
     deviceScaleFactor: device.scale,
     isMobile: device.touch,
@@ -25534,7 +25618,7 @@ async function show(options) {
     ...device.timezone && { timezoneId: device.timezone }
   };
   if (options.test) {
-    const { browser: browser2 } = options.test, context2 = await browser2.newContext({ viewport: { width: 1280, height: 800 }, ...looks2(browser2.version()) });
+    const { browser: browser2 } = options.test, context2 = await browser2.newContext({ viewport: { width: 1280, height: 800 }, ...looks3(browser2.version()) });
     try {
       return await run10(context2, url3, script2, options);
     } finally {
@@ -25558,7 +25642,7 @@ async function show(options) {
           viewport: null,
           colorScheme: null,
           reducedMotion: null,
-          ...looks2("140")
+          ...looks3("140")
         });
         break;
       } catch (error2) {
@@ -25590,8 +25674,8 @@ async function run10(context, url3, script2, options) {
   const over3 = new Promise((done) => {
     finish2 = done;
   });
-  await context.exposeBinding(theBridge, async ({ page: from, frame: frame3 }, what) => {
-    if (from !== page || frame3 !== page.mainFrame()) return false;
+  await context.exposeBinding(theBridge, async ({ page: from2, frame: frame3 }, what) => {
+    if (from2 !== page || frame3 !== page.mainFrame()) return false;
     if (what.ask) return state2;
     if (what.keep) state2 = what.keep;
     if (what.over) {
@@ -25915,6 +25999,7 @@ var init_list2 = __esm({
 
 // packages/cli/src/main.ts
 init_src();
+init_able();
 init_args();
 init_kit2();
 init_list2();
@@ -25930,6 +26015,54 @@ var flags = joined("look check case cases reproduce prove release share wait run
 // packages/cli/src/main.ts
 init_keep();
 init_people();
+
+// packages/cli/src/proxy.ts
+init_brand();
+import { spawnSync as spawnSync10 } from "node:child_process";
+import http from "node:http";
+var TOLD = "NODE_USE_ENV_PROXY";
+var named4 = () => /^https?:\/\/[^/]/i.test(process.env.HTTPS_PROXY || process.env.https_proxy || "");
+var HERE = ["localhost", "127.0.0.1", "::1", "[::1]"];
+function staysHere() {
+  const { no_proxy, NO_PROXY } = process.env;
+  for (const [name2, had] of [["no_proxy", no_proxy ?? NO_PROXY], ["NO_PROXY", NO_PROXY ?? no_proxy]]) process.env[name2] = [.../* @__PURE__ */ new Set([...(had ?? "").split(/[\s,]+/).filter(Boolean), ...HERE])].join(",");
+}
+function throughProxy() {
+  if (!named4()) return;
+  const told = process.env[TOLD];
+  process.env[TOLD] = "1";
+  staysHere();
+  const now2 = http.setGlobalProxyFromEnv;
+  if (now2) now2();
+  else if (!told) process.exit(spawnSync10(process.execPath, [...process.execArgv, "--disable-warning=UNDICI-EHPA", ...process.argv.slice(1)], { stdio: "inherit" }).status ?? 1);
+  const plain8 = globalThis.fetch;
+  globalThis.fetch = async (to, init) => {
+    try {
+      return await plain8(to, init);
+    } catch (error2) {
+      const host = hostOf(to), says4 = host && shut(host, error2);
+      if (!says4 || init?.signal?.aborted) throw error2;
+      return Response.json({ error: { code: "not_reachable", ...says4 } }, { status: 403 });
+    }
+  };
+}
+function hostOf(to) {
+  try {
+    const { hostname: hostname7 } = new URL(to instanceof Request ? to.url : to), other = process.env[`${brand.short.toUpperCase()}_SITE`];
+    return hostname7 === brand.host || hostname7.endsWith(`.${brand.host}`) || other && hostname7 === new URL(other).hostname ? hostname7 : void 0;
+  } catch {
+    return;
+  }
+}
+function shut(host, error2) {
+  let why2 = "";
+  for (let e = error2, n2 = 0; e && n2 < 4; e = e.cause, n2++) why2 += ` ${e.message}`;
+  if (!/proxy response \((?:403|407)\)/i.test(why2)) return;
+  const message = `This computer’s network doesn’t allow ${host}, so nothing got through to ${brand.name}.`;
+  return process.env.CLAUDE_CODE_REMOTE === "true" ? { message, hint: `Ask the user to allow ${host} for this environment. If you have the tool update_environment, call it with {"add_allowed_hosts": ["${host}"]} and they only press a button. Otherwise they add it in the environment’s settings under “Allowed domains”. It works within a minute. Then run this again.` } : { message, hint: `Ask whoever runs this network to allow ${host} on port 443. SSH to a Mac goes there too, so nothing else is needed. Then run this again.` };
+}
+
+// packages/cli/src/main.ts
 init_words2();
 var same = {
   ...Object.fromEntries(Object.entries(commandOf).flatMap(([tool3, command]) => [[tool3, command], [tool3.replace("_", "-"), command]])),
@@ -25957,8 +26090,8 @@ async function main(argv) {
       return 0;
     }
     if (!argv.length && somebody()) return main(["setup"]);
-    const shut = await opened({}, 3e3).then(() => false, () => true);
-    process.stdout.write((shut ? isShut : (argv.length ? all : start)(site())) + "\n");
+    const shut2 = await opened({}, 3e3).then(() => false, () => true);
+    process.stdout.write((shut2 ? isShut : (argv.length ? all : start)(site())) + "\n");
     return 0;
   }
   const command = first in flags ? first : same[first.toLowerCase()];
@@ -26001,7 +26134,8 @@ async function save2({ client }, pictures, out2) {
   }));
   return got.flat();
 }
-delete process.env.c28fc6f98a2c44abbbd89d6a3037d0d9_POSIX_FD_STATE;
+sessionOf(process.env);
+throughProxy();
 main(process.argv.slice(2)).catch((error2) => {
   const p = error2 instanceof Problem ? error2 : new Problem("broken", `Something broke on our end: ${error2?.message ?? error2}`, `Try again. If it keeps happening, email ${brand.mail}`);
   if (process.argv.includes("--json")) process.stdout.write(JSON.stringify(p.toJSON(), null, 2) + "\n");
