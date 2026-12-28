@@ -13664,7 +13664,7 @@ var init_machines = __esm({
         keys: external_exports.record(external_exports.string(), external_exports.string()).optional(),
         headers: external_exports.record(external_exports.string(), external_exports.string()).optional().describe("Go along with every request to the site of the job, and to no other."),
         mayKeep: external_exports.literal(true).optional().describe("A project somebody sends to their own computer: a copy and its packages may stay there for the next time, and it may begin with what stayed. Without this word nothing stays, nothing that stayed is given, and no setting on the computer changes that. Only said to a program that says `kept` of itself, because an older one doesn't take a message with a word it doesn't know."),
-        sites: external_exports.object({ keys: SitesOf, headers: SitesOf }).strict().optional().describe("For each key the sites it may be typed into, and for each header that holds a secret the sites it may go to. Left out: they aren’t bound to any.")
+        sites: external_exports.object({ keys: SitesOf, headers: SitesOf, hides: external_exports.literal(true).optional().describe("Only into a field that hides what’s typed.") }).strict().optional().describe("For each key the sites it may be typed into, and for each header that holds a secret the sites it may go to. Left out: they aren’t bound to any.")
       }).strict(),
       external_exports.object({ say: external_exports.literal("stop"), job, why: external_exports.enum(["cancelled", "late"]) }).strict(),
       external_exports.object({ say: external_exports.literal("rest") }).strict().describe("Nothing more is coming: a computer of ours may switch itself off."),
@@ -13715,13 +13715,15 @@ function belongs(address2, sites) {
     return star ? at4.hostname.endsWith(`.${u.hostname}`) : home(at4.hostname) === home(u.hostname);
   });
 }
-var asked2, secretSitesOpen, home, wild, SecretSites;
+var env, asked2, secretSitesOpen, secretCodeOpen, home, wild, SecretSites;
 var init_belongs = __esm({
   "packages/contract/src/belongs.ts"() {
     "use strict";
     init_zod();
-    asked2 = globalThis.process?.env?.SECRET_SITES;
+    env = globalThis.process?.env;
+    asked2 = env?.SECRET_SITES;
     secretSitesOpen = asked2 === "1";
+    secretCodeOpen = env?.SECRET_CODE === "1";
     home = (host) => host === "[::1]" || /^127(\.\d{1,3}){3}$/.test(host) ? "localhost" : host;
     wild = /^(https?:\/\/)\*\./i;
     SecretSites = external_exports.array(external_exports.string().max(300)).max(20);
@@ -14012,7 +14014,7 @@ var init_macs = __esm({
     macSudo = `I need administrator rights (sudo), or an agent on it that looks at the screen and clicks by itself. That comes as your own macOS inside the Mac, with ${inside.small.memory} GB of memory and ${inside.small.free} GB free. Docker Desktop, Android emulators and the App Store don’t work in it.`;
     macStays = macWhole ? "macOS keeps the names of programs that ran, and nobody can delete that list. So the next customer could read those names, and nothing else of yours." : "";
     macBefore = [macInside, macStays].filter(Boolean).join(" ");
-    macMinutes = macWhole ? 2 : 1;
+    macMinutes = 1;
     minutesWord = (minutes) => minutes === 1 ? "a minute" : `${minutes} minutes`;
     soonWords = (minutes) => minutes ? { yours: `it’s usually yours in about ${minutesWord(minutes)}, within 24 hours at the latest`, sign: `usually yours in about ${minutesWord(minutes)}`, when: `usually in about ${minutesWord(minutes)}, within 24 hours at the latest` } : { yours: "it’s yours within a day", sign: "yours within a day", when: "within a day" };
     macSoon = soonWords(macMinutes);
@@ -15805,7 +15807,7 @@ function agent(client) {
 }
 async function opened(way4 = {}, patience = 8e3) {
   const base4 = site(way4.site);
-  if (seenOpen === base4 || way4.key || env("KEY") || load().keys[base4]) return;
+  if (seenOpen === base4 || way4.key || env2("KEY") || load().keys[base4]) return;
   let shut = false;
   try {
     const answer2 = await fetch(`${base4}/health`, { headers: { accept: "application/json", ...theWord() }, redirect: "manual", signal: AbortSignal.timeout(patience) });
@@ -15817,7 +15819,7 @@ async function opened(way4 = {}, patience = 8e3) {
   seenOpen = base4;
 }
 async function door(way4 = {}) {
-  const base4 = site(way4.site), given = way4.key ?? env("KEY");
+  const base4 = site(way4.site), given = way4.key ?? env2("KEY");
   if (given) return { client: api({ key: given, base: base4, signal: way4.signal }), key: given, base: base4 };
   let kept = await paired(base4) ?? load().keys[base4];
   if (kept?.trial && new Date(kept.trial.until) < /* @__PURE__ */ new Date() && await ended(kept, base4)) {
@@ -15832,7 +15834,7 @@ async function door(way4 = {}) {
 }
 async function known(way4) {
   const base4 = site(way4.site);
-  return !!(way4.key ?? env("KEY") ?? await paired(base4) ?? load().keys[base4]);
+  return !!(way4.key ?? env2("KEY") ?? await paired(base4) ?? load().keys[base4]);
 }
 async function ended(kept, base4) {
   try {
@@ -15867,7 +15869,7 @@ async function begin(base4, way4) {
     const theirs2 = load().keys[base4];
     if (theirs2 && !(theirs2.trial && new Date(theirs2.trial.until) < /* @__PURE__ */ new Date())) return theirs2;
     if (!way4.quiet) say2(`No account yet, so this starts a free trial. We ask nothing about you. To see what it includes: npx -y ${brand.cli} status. By continuing you accept ${base4}/terms`);
-    const t2 = await api({ base: base4, signal: way4.signal }).trial({ name: agent(way4.client), source: (way4.source ?? env("SOURCE") ?? (way4.client ? "mcp" : agent() === nobody ? "terminal" : "command")).slice(0, 80), door: way4.job });
+    const t2 = await api({ base: base4, signal: way4.signal }).trial({ name: agent(way4.client), source: (way4.source ?? env2("SOURCE") ?? (way4.client ? "mcp" : agent() === nobody ? "terminal" : "command")).slice(0, 80), door: way4.job });
     const kept = { secret: t2.secret, workspace: t2.workspace, at: (/* @__PURE__ */ new Date()).toISOString(), trial: { until: t2.until, claim: t2.claim } };
     change((h) => {
       h.keys[base4] = kept;
@@ -15894,14 +15896,14 @@ async function paired(base4) {
   });
   return load().keys[base4];
 }
-var env, site, say2, nobody, isAgent, isShut, seenOpen;
+var env2, site, say2, nobody, isAgent, isShut, seenOpen;
 var init_door = __esm({
   "packages/cli/src/door.ts"() {
     "use strict";
     init_src();
     init_home();
-    env = (name2) => process.env[`${brand.short.toUpperCase()}_${name2}`];
-    site = (given) => (given ?? env("SITE") ?? brand.site).replace(/\/$/, "");
+    env2 = (name2) => process.env[`${brand.short.toUpperCase()}_${name2}`];
+    site = (given) => (given ?? env2("SITE") ?? brand.site).replace(/\/$/, "");
     say2 = (text5) => {
       process.stderr.write(text5 + "\n");
     };
@@ -16680,10 +16682,10 @@ function watchLinux(family) {
   } };
 }
 function watchMac(family, folder2) {
-  const start2 = Date.now(), ours4 = /* @__PURE__ */ new Set(), env2 = { PATH: "/usr/bin:/bin", LC_ALL: "C" };
+  const start2 = Date.now(), ours4 = /* @__PURE__ */ new Set(), env3 = { PATH: "/usr/bin:/bin", LC_ALL: "C" };
   const ask4 = (file3, args) => {
     try {
-      const c = spawn(file3, args, { env: env2, stdio: ["ignore", "pipe", "ignore"] });
+      const c = spawn(file3, args, { env: env3, stdio: ["ignore", "pipe", "ignore"] });
       c.once("error", () => {
         family.shut = true;
       });
@@ -16899,9 +16901,9 @@ async function fetchBrowsers(engines3) {
   say2(`Downloading the browsers: ${engines3.join(", ")}. About 100 MB each, into ${browsersFolder()}`);
   await run(process.execPath, [join7(partsFolder(), "node_modules", "playwright-core", "cli.js"), "install", "--only-shell", ...engines3], partsFolder(), { PLAYWRIGHT_BROWSERS_PATH: browsersFolder() });
 }
-function run(program3, args, cwd, env2 = {}) {
+function run(program3, args, cwd, env3 = {}) {
   return new Promise((yes2, no2) => {
-    const child = spawn2(program3, args, { cwd, env: { ...process.env, ...env2 }, stdio: ["ignore", "pipe", "pipe"], shell: platform2() === "win32" && program3.endsWith(".cmd") });
+    const child = spawn2(program3, args, { cwd, env: { ...process.env, ...env3 }, stdio: ["ignore", "pipe", "pipe"], shell: platform2() === "win32" && program3.endsWith(".cmd") });
     let out2 = "";
     const add = (d) => {
       out2 = (out2 + d).slice(-2e4);
@@ -16978,9 +16980,9 @@ ${printed(telling(r.out, true, 1500).text)}`, `Pass another setup command with $
       return { ...r.used ?? { seconds: job2.seconds }, code: r.code, ...r.code && { why: telling(r.out, true, 1500).text }, job: job2.id, computer: `one of our computers, Linux${r.used ? `, ${r.used.cores} cores` : ""}` };
     },
     async here() {
-      const env2 = { ...process.env };
-      delete env2[`${brand.short.toUpperCase()}_KEY`];
-      const r = await count({ shell: run11 }, { cwd, env: env2, signal: g.signal });
+      const env3 = { ...process.env };
+      delete env3[`${brand.short.toUpperCase()}_KEY`];
+      const r = await count({ shell: run11 }, { cwd, env: env3, signal: g.signal });
       return { ...r.load, code: r.code, ...r.code && { why: telling(r.said, true, 1500).text } };
     }
   };
@@ -17195,7 +17197,7 @@ var init_kit2 = __esm({
     init_args();
     init_door();
     init_home();
-    version3 = false ? "0.0.0" : "1.0.10";
+    version3 = false ? "0.0.0" : "1.0.11";
     run2 = `npx -y ${brand.cli}`;
     way2 = (args) => ({ site: args.one("site"), key: args.one("key"), source: args.one("source"), quiet: args.has("quiet") });
     hasKey = (args) => !!(args.one("key") || process.env[`${brand.short.toUpperCase()}_KEY`] || load().keys[site(args.one("site"))]);
@@ -17568,7 +17570,7 @@ unset r_ n_ p_ f_
     on2 = () => `${front()}# An agent leaves its own line open on the input of some commands. Its number tells that from something handed to one.
 if [ -S /dev/fd/0 ] || [ -p /dev/fd/0 ]; then ${IN}=$(${process.platform === "darwin" ? "/usr/bin/stat -f" : "stat -L -c"} %i /dev/fd/0 2>/dev/null); export ${IN}; fi
 `;
-    shells = (env2) => ({ ...env2.ZDOTDIR && env2.ZDOTDIR !== at2("zsh") && { [ZSH]: env2.ZDOTDIR }, ZDOTDIR: at2("zsh"), ...env2.BASH_ENV && env2.BASH_ENV !== at2("bash.sh") && { [BASH]: env2.BASH_ENV }, BASH_ENV: at2("bash.sh") });
+    shells = (env3) => ({ ...env3.ZDOTDIR && env3.ZDOTDIR !== at2("zsh") && { [ZSH]: env3.ZDOTDIR }, ZDOTDIR: at2("zsh"), ...env3.BASH_ENV && env3.BASH_ENV !== at2("bash.sh") && { [BASH]: env3.BASH_ENV }, BASH_ENV: at2("bash.sh") });
     hook = () => `# Runs once when the agent starts.
 me=${q2(at2())}
 [ -n "\${CLAUDE_ENV_FILE-}" ] && printf '%s\\n' ${q2(`[ ! -r ${q2(at2("on.sh"))} ] || . ${q2(at2("on.sh"))}`)} >> "$CLAUDE_ENV_FILE"
@@ -18195,9 +18197,9 @@ var init_net = __esm({
 // packages/runner/src/box-linux.ts
 import { existsSync as existsSync10 } from "node:fs";
 import { dirname as dirname6, join as join13 } from "node:path";
-async function onLinux({ work, as = "/work", home: home4, node: node3, browsers, port: port2, env: env2, said: said3, shut }) {
+async function onLinux({ work, as = "/work", home: home4, node: node3, browsers, port: port2, env: env3, said: said3, shut }) {
   const socket = join13(dirname6(home4), "door.sock"), inside6 = await carry(socket, port2);
-  const vars = env2({ home: "/home/agent", port: 3128, temporary: "/tmp", path: "/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin", ...node3 && { node: NODE } });
+  const vars = env3({ home: "/home/agent", port: 3128, temporary: "/tmp", path: "/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin", ...node3 && { node: NODE } });
   return {
     env: { PATH: process.env.PATH },
     said: said3,
@@ -18284,7 +18286,7 @@ import { execFile as execFile3 } from "node:child_process";
 import { readdirSync as readdirSync4, writeFileSync as writeFileSync8 } from "node:fs";
 import { homedir as homedir6 } from "node:os";
 import { dirname as dirname7, join as join14 } from "node:path";
-function onMac({ work, home: home4, node: node3, port: port2, env: env2, said: said3, shut, apart: apart2, whole: whole2 }) {
+function onMac({ work, home: home4, node: node3, port: port2, env: env3, said: said3, shut, apart: apart2, whole: whole2 }) {
   const beside = dirname7(home4), others = apart2 ? apart2.others() : whole2 ? DOORS.filter((p) => p !== port2) : [];
   const q9 = (p) => JSON.stringify(p), all2 = (paths) => paths.map((p) => `(subpath ${q9(p)})`).join(""), mine2 = all2([work, home4, ...apart2?.own ? OWN.map((d) => join14(apart2.own, d)) : []]);
   const theirs2 = all2([dirname7(homedir6()), place3, "/Users", "/private/var/folders", "/private/tmp", "/private/var/tmp", "/Volumes", "/Library/Keychains", "/opt/homebrew/var", "/usr/local/var"]);
@@ -18293,7 +18295,7 @@ function onMac({ work, home: home4, node: node3, port: port2, env: env2, said: s
 (deny file-read* file-link ${theirs2})(allow file-read-metadata ${theirs2})(allow file-read* file-link ${mine2})${node3 ? `(allow file-read* ${all2([`${node3}/bin`, `${node3}/lib/node_modules/npm`])})` : ""}${apart2 ? "" : `(deny file-read-data (literal ${q9(beside)}))(allow file-read-data (literal ${q9(join14(beside, MARK))}))`}
 (deny process-info* (target others))(deny signal (target others))(deny appleevent-send)(deny job-creation)(deny lsopen)(deny user-preference-read)
 (deny mach-lookup)(allow mach-lookup ${SERVICES.map((n2) => `(global-name ${q9(n2)})`).join("")}(global-name-regex #"^[A-Za-z.]+\\.MachPortRendezvousServer\\.[0-9]+$"))`;
-  const vars = { ...env2({ home: home4, port: port2, temporary: home4, path: "/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin", node: node3 }), LANG: "en_US.UTF-8" };
+  const vars = { ...env3({ home: home4, port: port2, temporary: home4, path: "/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin", node: node3 }), LANG: "en_US.UTF-8" };
   if (apart2) return { env: { PATH: "/usr/bin:/bin" }, said: said3, wrap: (line7) => apart2.starts(vars, "/usr/bin/sandbox-exec", "-p", profile, "/bin/sh", "-c", line7), end: (how2) => apart2.end(how2), close: shut, ends: () => apart2.end() };
   writeFileSync8(join14(beside, MARK), "");
   return { env: vars, said: said3, wrap: (line7) => ({ program: "/usr/bin/sandbox-exec", args: ["-p", profile, "/bin/sh", "-c", line7] }), ends: () => endAll(beside), close: async () => {
@@ -18377,7 +18379,7 @@ ${no2.join("\n")}` : "";
   };
   const trust = Object.fromEntries(certificates.flatMap((name2) => tools3.own.behindWall && process.env[name2] ? [[name2, process.env[name2]]] : []));
   const free2 = tools3.own.takes ? String(await freePort()) : void 0;
-  const env2 = ({ home: home5, port: port2, temporary, path, node: node4 }) => {
+  const env3 = ({ home: home5, port: port2, temporary, path, node: node4 }) => {
     const url3 = `http://127.0.0.1:${port2}`;
     return {
       CI: "1",
@@ -18411,7 +18413,7 @@ ${no2.join("\n")}` : "";
   };
   const browsers = atHand(tools3.own.cloud);
   if (browsers.length) await lay2(home4);
-  const room = { work, ...as && { as }, home: await realpath(home4), node: node3, browsers, port: way4.port, shut: way4.close, said: said3, env: env2, apart: apart2, whole: tools3.own.whole };
+  const room = { work, ...as && { as }, home: await realpath(home4), node: node3, browsers, port: way4.port, shut: way4.close, said: said3, env: env3, apart: apart2, whole: tools3.own.whole };
   return { ...await (process.platform === "darwin" ? onMac(room) : onLinux(room)), at: work, home: home4, alone: way4.shutAll };
 }
 async function oneOf(ports, opens3) {
@@ -18685,7 +18687,7 @@ function lasting(node3) {
     return node3;
   }
 }
-function makes2({ owner, node: node3, many: many4, env: env2 = {} }) {
+function makes2({ owner, node: node3, many: many4, env: env3 = {} }) {
   if (!Number.isInteger(owner) || owner < 500 || !Number.isInteger(many4) || many4 < 1 || many4 > MOST5 || !/^\/[^\n\0]*\/bin\/node$/.test(node3)) throw new Error("That is not something to make.");
   const beside = node3.replace(/\/bin\/node$/, ""), uses = along2(node3) ? `${place3}/node/bin/node` : node3, jobs = Array.from({ length: many4 }, (_, i) => names4.job(i + 1));
   return `${BEGIN}
@@ -18725,7 +18727,7 @@ ${lay3(plist(services.wall), "644", service(services.wall, ["/usr/bin/perl", `${
   <key>StandardOutPath</key><string>${logs}/wall.log</string><key>StandardErrorPath</key><string>${logs}/wall.log</string>`))}
 sed -i '' -e "s/>OWN</>$own</" ${jobs.map((j, i) => `-e "s/>UID${i + 1}</>$(id -u ${j})</"`).join(" ")} ${plist(services.wall)} || no 'Could not write who is who.'
 ${lay3(plist(services.machine), "644", service(services.machine, ["/bin/sh", "-c", `until [ -f ${mine}/machine/machine.mjs ] && [ -x "$0" ]; do sleep 1; done; exec "$0" ${mine}/machine/machine.mjs`, uses], `<key>UserName</key><string>${names4.own}</string><key>GroupName</key><string>${names4.own}</string><key>WorkingDirectory</key><string>${place3}/home</string>
-  <key>EnvironmentVariables</key><dict>${pairs2({ PATH: `${uses.replace(/\/node$/, "")}:/usr/bin:/bin:/usr/sbin:/sbin`, HOME: `${place3}/home`, TMPDIR: `${place3}/home/tmp`, ...env2 })}</dict>
+  <key>EnvironmentVariables</key><dict>${pairs2({ PATH: `${uses.replace(/\/node$/, "")}:/usr/bin:/bin:/usr/sbin:/sbin`, HOME: `${place3}/home`, TMPDIR: `${place3}/home/tmp`, ...env3 })}</dict>
   <key>KeepAlive</key><true/><key>ThrottleInterval</key><integer>10</integer>
   <key>StandardOutPath</key><string>${logs}/machine.log</string><key>StandardErrorPath</key><string>${logs}/machine.log</string>`))}
 for j in ${jobs.join(" ")}; do sudo -n -u ${names4.own} -- /usr/bin/sudo -n -u "$j" -- /usr/bin/true || no 'Our account cannot start anything in the accounts for projects.'; done
@@ -18902,11 +18904,11 @@ var init_mac = __esm({
 
 // packages/cli/src/opens.ts
 import { spawn as spawn5 } from "node:child_process";
-function opener(system3, env2) {
-  if (env2.SSH_CONNECTION || env2.SSH_CLIENT || env2.SSH_TTY) return;
+function opener(system3, env3) {
+  if (env3.SSH_CONNECTION || env3.SSH_CLIENT || env3.SSH_TTY) return;
   if (system3 === "darwin") return ["/usr/bin/open"];
   if (system3 === "win32") return ["rundll32.exe", "url.dll,FileProtocolHandler"];
-  if (system3 === "linux" && (env2.DISPLAY || env2.WAYLAND_DISPLAY)) return ["xdg-open"];
+  if (system3 === "linux" && (env3.DISPLAY || env3.WAYLAND_DISPLAY)) return ["xdg-open"];
 }
 async function opens2(link, base4) {
   const by2 = somebody() && !isAgent() ? opener(process.platform, process.env) : void 0;
@@ -19039,13 +19041,13 @@ import { existsSync as existsSync15, mkdirSync as mkdirSync10, rmSync as rmSync8
 import { homedir as homedir8, platform as platform7, userInfo } from "node:os";
 import { dirname as dirname9, join as join20 } from "node:path";
 function serviceText() {
-  const node3 = process.execPath, env2 = { PATH: process.env.PATH ?? "", ...computeOpen && process.env.COMPUTE_OPEN && { COMPUTE_OPEN: "1" } };
+  const node3 = process.execPath, env3 = { PATH: process.env.PATH ?? "", ...computeOpen && process.env.COMPUTE_OPEN && { COMPUTE_OPEN: "1" } };
   if (platform7() === "darwin") return `<?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0"><dict>
   <key>Label</key><string>${name}</string>
   <key>ProgramArguments</key><array><string>${escape(node3)}</string><string>${escape(program())}</string></array>
-  <key>EnvironmentVariables</key><dict>${Object.entries(env2).map(([k, v]) => `<key>${k}</key><string>${escape(v)}</string>`).join("")}</dict>
+  <key>EnvironmentVariables</key><dict>${Object.entries(env3).map(([k, v]) => `<key>${k}</key><string>${escape(v)}</string>`).join("")}</dict>
   <key>RunAtLoad</key><true/><key>KeepAlive</key><dict><key>SuccessfulExit</key><false/></dict><key>ThrottleInterval</key><integer>15</integer>
   <key>StandardOutPath</key><string>${escape(log())}</string><key>StandardErrorPath</key><string>${escape(log())}</string>
 </dict></plist>
@@ -19056,7 +19058,7 @@ Description=${brand.name}: this computer works for your workspace
 
 [Service]
 ExecStart="${node3}" "${program()}"
-${Object.entries(env2).map(([k, v]) => `Environment="${k}=${v}"`).join("\n")}
+${Object.entries(env3).map(([k, v]) => `Environment="${k}=${v}"`).join("\n")}
 Restart=on-failure
 RestartSec=15
 StandardOutput=append:${log()}
@@ -21151,8 +21153,8 @@ async function withAgent(typed2) {
   });
   else await look();
   if (!existsSync20(join29(at2(), "on.sh"))) return 3;
-  const env2 = { ...process.env, ...shells(process.env), ...held?.env, ...held && !process.env.CLAUDE_ENV_FILE && { CLAUDE_ENV_FILE: at2("on.sh") } };
-  const c = spawn9("/bin/sh", ["-c", '. "$0"; exec "$@"', at2("on.sh"), ...typed2], { stdio: "inherit", env: env2 });
+  const env3 = { ...process.env, ...shells(process.env), ...held?.env, ...held && !process.env.CLAUDE_ENV_FILE && { CLAUDE_ENV_FILE: at2("on.sh") } };
+  const c = spawn9("/bin/sh", ["-c", '. "$0"; exec "$@"', at2("on.sh"), ...typed2], { stdio: "inherit", env: env3 });
   const none3 = () => {
   }, pass = (s2) => {
     c.kill(s2);
@@ -21848,23 +21850,23 @@ import { spawnSync as spawnSync6 } from "node:child_process";
 import { copyFileSync as copyFileSync5, lstatSync as lstatSync6, mkdtempSync as mkdtempSync3, readFileSync as readFileSync21, readdirSync as readdirSync8, realpathSync as realpathSync6, rmSync as rmSync16, statSync as statSync8 } from "node:fs";
 import { homedir as homedir12, hostname as hostname6, tmpdir as tmpdir7 } from "node:os";
 import { basename as basename2, join as join30, relative as relative6, sep as sep3 } from "node:path";
-function git2(at4, args, { env: env2, input: input2 } = {}) {
-  const r = spawnSync6("git", [...quietly, ...args], { cwd: at4, encoding: "utf8", maxBuffer: 256e6, input: input2, env: { ...process.env, ...env2 } });
+function git2(at4, args, { env: env3, input: input2 } = {}) {
+  const r = spawnSync6("git", [...quietly, ...args], { cwd: at4, encoding: "utf8", maxBuffer: 256e6, input: input2, env: { ...process.env, ...env3 } });
   if (r.status !== 0) throw new Problem("broken", `“git ${args[0]}” failed: ${(r.stderr || r.error?.message || "").trim().split("\n")[0]}`);
   return r.stdout.trim();
 }
 function now(root) {
   const head3 = maybe(root, "rev-parse", "-q", "--verify", "HEAD^{commit}");
   if (!head3) throw new Problem("wrong_input", "This project has no commits yet.", 'git add -A && git commit -m "First commit", then run this again.');
-  const dir = mkdtempSync3(join30(tmpdir7(), "bring-")), index = join30(dir, "index"), env2 = { GIT_INDEX_FILE: index, GIT_AUTHOR_NAME: brand.name, GIT_AUTHOR_EMAIL: `none@${brand.host}`, GIT_COMMITTER_NAME: brand.name, GIT_COMMITTER_EMAIL: `none@${brand.host}` };
+  const dir = mkdtempSync3(join30(tmpdir7(), "bring-")), index = join30(dir, "index"), env3 = { GIT_INDEX_FILE: index, GIT_AUTHOR_NAME: brand.name, GIT_AUTHOR_EMAIL: `none@${brand.host}`, GIT_COMMITTER_NAME: brand.name, GIT_COMMITTER_EMAIL: `none@${brand.host}` };
   try {
     try {
       copyFileSync5(join30(root, git2(root, ["rev-parse", "--git-path", "index"])), index);
     } catch {
-      git2(root, ["read-tree", "HEAD"], { env: env2 });
+      git2(root, ["read-tree", "HEAD"], { env: env3 });
     }
-    git2(root, ["add", "-u", ":/"], { env: env2 });
-    const top = git2(root, ["rev-parse", "--show-toplevel"]), list6 = (...args) => git2(top, args, { env: env2 }).split("\0").filter(Boolean);
+    git2(root, ["add", "-u", ":/"], { env: env3 });
+    const top = git2(root, ["rev-parse", "--show-toplevel"]), list6 = (...args) => git2(top, args, { env: env3 }).split("\0").filter(Boolean);
     const every = [...list6("ls-files", "-z"), ...list6("ls-files", "-o", "--exclude-standard", "-z")], asked3 = keeps(top, every), went = [];
     const secret2 = (p) => {
       if (!lstatSync6(join30(top, p), { throwIfNoEntry: false })?.isFile()) return false;
@@ -21879,17 +21881,17 @@ function now(root) {
       return r.status === 0 && stays(p, r.stdout) === "key";
     };
     const changed = list6("diff", "--cached", "--name-only", "--no-renames", "--diff-filter=AMT", "-z", "HEAD").filter((p) => secret2(p) && !had(p));
-    if (changed.length) git2(top, ["reset", "-q", "HEAD", "--pathspec-from-file=-", "--pathspec-file-nul"], { env: env2, input: changed.map((p) => `:(literal)${p}`).join("\0") });
+    if (changed.length) git2(top, ["reset", "-q", "HEAD", "--pathspec-from-file=-", "--pathspec-file-nul"], { env: env3, input: changed.map((p) => `:(literal)${p}`).join("\0") });
     const fresh = list6("ls-files", "-o", "--exclude-standard", "-z"), left2 = [...changed, ...fresh.filter((p) => {
       const s2 = lstatSync6(join30(top, p), { throwIfNoEntry: false });
       return !s2 || !(s2.isFile() || s2.isSymbolicLink()) || secret2(p);
     })];
     const goes = fresh.filter((p) => !left2.includes(p));
-    if (goes.length) git2(top, ["add", "--pathspec-from-file=-", "--pathspec-file-nul"], { env: env2, input: goes.map((p) => `:(literal)${p}`).join("\0") });
-    const tree = git2(root, ["write-tree"], { env: env2 }), open4 = git2(root, ["diff-tree", "-r", "--name-only", head3, tree]).split("\n").filter(Boolean).length;
+    if (goes.length) git2(top, ["add", "--pathspec-from-file=-", "--pathspec-file-nul"], { env: env3, input: goes.map((p) => `:(literal)${p}`).join("\0") });
+    const tree = git2(root, ["write-tree"], { env: env3 }), open4 = git2(root, ["diff-tree", "-r", "--name-only", head3, tree]).split("\n").filter(Boolean).length;
     const ignored2 = git2(top, ["ls-files", "-o", "-i", "--exclude-standard", "-z", "--directory", "--no-empty-directory"]).split("\0").filter((p) => p && !p.endsWith("/") && opens(p, () => ""));
     const stayed = [.../* @__PURE__ */ new Set([...left2, ...ignored2])], held = asked3.filter((p) => stayed.includes(p));
-    return { named: { went, held, lost: asked3.filter((p) => !held.includes(p) && !every.includes(p)) }, head: head3, tree, all: git2(root, ["commit-tree", tree, "-p", head3, "-m", "As it lay there"], { env: env2 }), branch: maybe(root, "symbolic-ref", "-q", "--short", "HEAD") ?? "here", open: open4, left: stayed, along: git2(top, ["ls-tree", "-r", "--name-only", "-z", "HEAD"]).split("\0").filter((p) => p && !/example|sample|template|\.dist$/i.test(p) && opens(p, () => "")) };
+    return { named: { went, held, lost: asked3.filter((p) => !held.includes(p) && !every.includes(p)) }, head: head3, tree, all: git2(root, ["commit-tree", tree, "-p", head3, "-m", "As it lay there"], { env: env3 }), branch: maybe(root, "symbolic-ref", "-q", "--short", "HEAD") ?? "here", open: open4, left: stayed, along: git2(top, ["ls-tree", "-r", "--name-only", "-z", "HEAD"]).split("\0").filter((p) => p && !/example|sample|template|\.dist$/i.test(p) && opens(p, () => "")) };
   } finally {
     rmSync16(dir, { recursive: true, force: true });
   }

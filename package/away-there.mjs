@@ -20055,7 +20055,9 @@ function hider(secrets, { everyday = true } = {}) {
 }
 
 // packages/contract/src/belongs.ts
-var asked2 = globalThis.process?.env?.SECRET_SITES;
+var env = globalThis.process?.env;
+var asked2 = env?.SECRET_SITES;
+var secretCodeOpen = env?.SECRET_CODE === "1";
 var home = (host) => host === "[::1]" || /^127(\.\d{1,3}){3}$/.test(host) ? "localhost" : host;
 var wild = /^(https?:\/\/)\*\./i;
 function belongs(address, sites) {
@@ -20169,7 +20171,7 @@ var shuts = (ports) => {
   const other = (i) => `(allow network-outbound (literal "/dev/null/${i}"))`;
   return ports.length ? other(0) + ports.map((p, i) => `(deny network-outbound (remote ip "localhost:${p}"))${other(i + 1)}`).join("") : "";
 };
-function onMac({ work, home: home2, node: node3, port, env, said, shut, apart, whole: whole2 }) {
+function onMac({ work, home: home2, node: node3, port, env: env2, said, shut, apart, whole: whole2 }) {
   const beside = dirname(home2), others = apart ? apart.others() : whole2 ? DOORS.filter((p) => p !== port) : [];
   const q = (p) => JSON.stringify(p), all = (paths) => paths.map((p) => `(subpath ${q(p)})`).join(""), mine = all([work, home2, ...apart?.own ? OWN.map((d) => join(apart.own, d)) : []]);
   const theirs = all([dirname(homedir()), place, "/Users", "/private/var/folders", "/private/tmp", "/private/var/tmp", "/Volumes", "/Library/Keychains", "/opt/homebrew/var", "/usr/local/var"]);
@@ -20178,7 +20180,7 @@ function onMac({ work, home: home2, node: node3, port, env, said, shut, apart, w
 (deny file-read* file-link ${theirs})(allow file-read-metadata ${theirs})(allow file-read* file-link ${mine})${node3 ? `(allow file-read* ${all([`${node3}/bin`, `${node3}/lib/node_modules/npm`])})` : ""}${apart ? "" : `(deny file-read-data (literal ${q(beside)}))(allow file-read-data (literal ${q(join(beside, MARK))}))`}
 (deny process-info* (target others))(deny signal (target others))(deny appleevent-send)(deny job-creation)(deny lsopen)(deny user-preference-read)
 (deny mach-lookup)(allow mach-lookup ${SERVICES.map((n) => `(global-name ${q(n)})`).join("")}(global-name-regex #"^[A-Za-z.]+\\.MachPortRendezvousServer\\.[0-9]+$"))`;
-  const vars = { ...env({ home: home2, port, temporary: home2, path: "/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin", node: node3 }), LANG: "en_US.UTF-8" };
+  const vars = { ...env2({ home: home2, port, temporary: home2, path: "/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin", node: node3 }), LANG: "en_US.UTF-8" };
   if (apart) return { env: { PATH: "/usr/bin:/bin" }, said, wrap: (line) => apart.starts(vars, "/usr/bin/sandbox-exec", "-p", profile, "/bin/sh", "-c", line), end: (how2) => apart.end(how2), close: shut, ends: () => apart.end() };
   writeFileSync(join(beside, MARK), "");
   return { env: vars, said, wrap: (line) => ({ program: "/usr/bin/sandbox-exec", args: ["-p", profile, "/bin/sh", "-c", line] }), ends: () => endAll(beside), close: async () => {
@@ -20662,9 +20664,9 @@ content-length: 0\r
 var relay = join2(import.meta.dirname, "relay.ts");
 var NODE = "/run/nodejs";
 var system = ["/usr", "/bin", "/sbin", "/lib", "/lib64", "/etc", "/opt"].filter((p) => existsSync(p));
-async function onLinux({ work, as = "/work", home: home2, node: node3, browsers, port, env, said, shut }) {
+async function onLinux({ work, as = "/work", home: home2, node: node3, browsers, port, env: env2, said, shut }) {
   const socket = join2(dirname2(home2), "door.sock"), inside2 = await carry(socket, port);
-  const vars = env({ home: "/home/agent", port: 3128, temporary: "/tmp", path: "/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin", ...node3 && { node: NODE } });
+  const vars = env2({ home: "/home/agent", port: 3128, temporary: "/tmp", path: "/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin", ...node3 && { node: NODE } });
   return {
     env: { PATH: process.env.PATH },
     said,
@@ -21197,7 +21199,7 @@ ${no2.join("\n")}` : "";
   };
   const trust = Object.fromEntries(certificates.flatMap((name) => tools.own.behindWall && process.env[name] ? [[name, process.env[name]]] : []));
   const free = tools.own.takes ? String(await freePort()) : void 0;
-  const env = ({ home: home3, port, temporary, path, node: node4 }) => {
+  const env2 = ({ home: home3, port, temporary, path, node: node4 }) => {
     const url2 = `http://127.0.0.1:${port}`;
     return {
       CI: "1",
@@ -21231,7 +21233,7 @@ ${no2.join("\n")}` : "";
   };
   const browsers = atHand(tools.own.cloud);
   if (browsers.length) await lay(home2);
-  const room = { work, ...as && { as }, home: await realpath(home2), node: node3, browsers, port: way.port, shut: way.close, said, env, apart, whole: tools.own.whole };
+  const room = { work, ...as && { as }, home: await realpath(home2), node: node3, browsers, port: way.port, shut: way.close, said, env: env2, apart, whole: tools.own.whole };
   return { ...await (process.platform === "darwin" ? onMac(room) : onLinux(room)), at: work, home: home2, alone: way.shutAll };
 }
 async function oneOf(ports, opens) {
@@ -21431,10 +21433,10 @@ function watchLinux(family) {
 }
 var none = /* @__PURE__ */ new Set();
 function watchMac(family, folder) {
-  const start = Date.now(), ours = /* @__PURE__ */ new Set(), env = { PATH: "/usr/bin:/bin", LC_ALL: "C" };
+  const start = Date.now(), ours = /* @__PURE__ */ new Set(), env2 = { PATH: "/usr/bin:/bin", LC_ALL: "C" };
   const ask2 = (file3, args) => {
     try {
-      const c = spawn(file3, args, { env, stdio: ["ignore", "pipe", "ignore"] });
+      const c = spawn(file3, args, { env: env2, stdio: ["ignore", "pipe", "ignore"] });
       c.once("error", () => {
         family.shut = true;
       });
@@ -21965,7 +21967,7 @@ async function* whole(path, size) {
   }
   if (n !== size) throw new Error("A file changed while it was being read.");
 }
-async function bringing({ env }, { work, home: home2, root, alone: alone2, room }, tools) {
+async function bringing({ env: env2 }, { work, home: home2, root, alone: alone2, room }, tools) {
   if (room) await room.opens();
   else await listens(home2);
   home2 = await realpath2(home2);
@@ -21973,7 +21975,7 @@ async function bringing({ env }, { work, home: home2, root, alone: alone2, room 
   let held = 0;
   return {
     line(run2) {
-      const { NODE_OPTIONS = "", ...rest } = env, unset = OURS.filter((n) => !(n in rest));
+      const { NODE_OPTIONS = "", ...rest } = env2, unset = OURS.filter((n) => !(n in rest));
       return `unset ${unset.join(" ") || "_"}; ${Object.entries(rest).map(([k, v]) => `export ${k}=${quoted(v)}; `).join("")}export NODE_OPTIONS="--require=$HOME/.asks.cjs "${quoted(NODE_OPTIONS)}
 ${run2}`;
     },
@@ -22193,12 +22195,12 @@ function plainEnv() {
   for (const name of ["PATH", "HOME", "USER", "LOGNAME", "SHELL", "LANG", "LC_ALL", "TMPDIR", "TZ", "SYSTEMROOT", "DEVELOPER_DIR"]) if (process.env[name]) out[name] = process.env[name];
   return out;
 }
-async function run(line, { cwd, env, tools, hide: hide2, count, tap, end: endThere }) {
+async function run(line, { cwd, env: env2, tools, hide: hide2, count, tap, end: endThere }) {
   const { signal } = tools;
   signal.throwIfAborted();
-  if ("program" in line && !isThere2(line.program, cwd, env.PATH)) throw new Cannot(`There’s no program ${line.program} on this machine.`);
-  const start = performance.now(), counted = count ? begin(line, { cwd, env, detached: true, first: LEASH }) : void 0;
-  const child = counted?.child ?? spawn2("/bin/sh", leashed("shell" in line ? ["/bin/sh", "-c", line.shell] : [line.program, ...line.args]), { cwd, env, detached: true, stdio: ["ignore", "pipe", "pipe", "ignore", "pipe"] });
+  if ("program" in line && !isThere2(line.program, cwd, env2.PATH)) throw new Cannot(`There’s no program ${line.program} on this machine.`);
+  const start = performance.now(), counted = count ? begin(line, { cwd, env: env2, detached: true, first: LEASH }) : void 0;
+  const child = counted?.child ?? spawn2("/bin/sh", leashed("shell" in line ? ["/bin/sh", "-c", line.shell] : [line.program, ...line.args]), { cwd, env: env2, detached: true, stdio: ["ignore", "pipe", "pipe", "ignore", "pipe"] });
   child.stdio[4]?.on("error", () => {
   });
   let out = "", cut = false, hung = false, quiet;
@@ -22547,7 +22549,7 @@ async function live(s, first, all, { at, own: own4, full: full2 }) {
     }
   };
   const goes = (line, { tools, shut }, count, tap) => run(shut.wrap(line, count), { cwd: shut.at, env: shut.env, tools, hide: hider([]), count, tap, end: shut.end });
-  const one = async (n, line, env) => {
+  const one = async (n, line, env2) => {
     const stop = new AbortController(), began = performance.now();
     runs.set(n, stop);
     let r;
@@ -22556,7 +22558,7 @@ async function live(s, first, all, { at, own: own4, full: full2 }) {
     try {
       r = await room(AbortSignal.any([stop.signal, over.signal]));
       if (own4.whole) await itsBrowsers(r.shut.home);
-      const all2 = await bringing({ at: back, env }, { work: r.shut.at, home: r.shut.home, root: as ?? r.shut.at, alone: r.shut.alone }, r.tools), ready2 = (performance.now() - began) / 1e3;
+      const all2 = await bringing({ at: back, env: env2 }, { work: r.shut.at, home: r.shut.home, root: as ?? r.shut.at, alone: r.shut.alone }, r.tools), ready2 = (performance.now() - began) / 1e3;
       const { used, ...result } = await goes(all2.line(line), r, true, all2.tap);
       await r.shut.close();
       await all2.end(r.shut.at, result.code);

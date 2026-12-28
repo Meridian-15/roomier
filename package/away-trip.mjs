@@ -20624,7 +20624,7 @@ var Down = external_exports.discriminatedUnion("say", [
     keys: external_exports.record(external_exports.string(), external_exports.string()).optional(),
     headers: external_exports.record(external_exports.string(), external_exports.string()).optional().describe("Go along with every request to the site of the job, and to no other."),
     mayKeep: external_exports.literal(true).optional().describe("A project somebody sends to their own computer: a copy and its packages may stay there for the next time, and it may begin with what stayed. Without this word nothing stays, nothing that stayed is given, and no setting on the computer changes that. Only said to a program that says `kept` of itself, because an older one doesn't take a message with a word it doesn't know."),
-    sites: external_exports.object({ keys: SitesOf, headers: SitesOf }).strict().optional().describe("For each key the sites it may be typed into, and for each header that holds a secret the sites it may go to. Left out: they aren’t bound to any.")
+    sites: external_exports.object({ keys: SitesOf, headers: SitesOf, hides: external_exports.literal(true).optional().describe("Only into a field that hides what’s typed.") }).strict().optional().describe("For each key the sites it may be typed into, and for each header that holds a secret the sites it may go to. Left out: they aren’t bound to any.")
   }).strict(),
   external_exports.object({ say: external_exports.literal("stop"), job, why: external_exports.enum(["cancelled", "late"]) }).strict(),
   external_exports.object({ say: external_exports.literal("rest") }).strict().describe("Nothing more is coming: a computer of ours may switch itself off."),
@@ -20652,8 +20652,10 @@ var PairAnswer = external_exports.object({
 }).strict();
 
 // packages/contract/src/belongs.ts
-var asked2 = globalThis.process?.env?.SECRET_SITES;
+var env = globalThis.process?.env;
+var asked2 = env?.SECRET_SITES;
 var secretSitesOpen = asked2 === "1";
+var secretCodeOpen = env?.SECRET_CODE === "1";
 var SecretSites = external_exports.array(external_exports.string().max(300)).max(20);
 
 // packages/contract/src/hosts.ts
@@ -20867,7 +20869,7 @@ var macInside = macWhole ? `It’s the whole Mac, and nobody else is on it. You�
 var macSudo = `I need administrator rights (sudo), or an agent on it that looks at the screen and clicks by itself. That comes as your own macOS inside the Mac, with ${inside.small.memory} GB of memory and ${inside.small.free} GB free. Docker Desktop, Android emulators and the App Store don’t work in it.`;
 var macStays = macWhole ? "macOS keeps the names of programs that ran, and nobody can delete that list. So the next customer could read those names, and nothing else of yours." : "";
 var macBefore = [macInside, macStays].filter(Boolean).join(" ");
-var macMinutes = macWhole ? 2 : 1;
+var macMinutes = 1;
 var minutesWord = (minutes) => minutes === 1 ? "a minute" : `${minutes} minutes`;
 var soonWords = (minutes) => minutes ? { yours: `it’s usually yours in about ${minutesWord(minutes)}, within 24 hours at the latest`, sign: `usually yours in about ${minutesWord(minutes)}`, when: `usually in about ${minutesWord(minutes)}, within 24 hours at the latest` } : { yours: "it’s yours within a day", sign: "yours within a day", when: "within a day" };
 var macSoon = soonWords(macMinutes);
@@ -22685,8 +22687,8 @@ function sums(all) {
 import { setTimeout as wait } from "node:timers/promises";
 
 // packages/cli/src/door.ts
-var env = (name) => process.env[`${brand.short.toUpperCase()}_${name}`];
-var site = (given) => (given ?? env("SITE") ?? brand.site).replace(/\/$/, "");
+var env2 = (name) => process.env[`${brand.short.toUpperCase()}_${name}`];
+var site = (given) => (given ?? env2("SITE") ?? brand.site).replace(/\/$/, "");
 var isShut = `${brand.name} isn’t open yet, so this did nothing: none of your files were sent or changed. The same command will work once we open.`;
 
 // packages/cli/src/away/land.ts
@@ -22908,8 +22910,8 @@ var QUIET = /(^|\.)(telemetry\.nextjs\.org|telemetry\.astro\.build|telemetry\.ve
 function mustHaveAll(came, s2, root, sent = shell()) {
   if (came.over) throw new Stays("it writes more than 100 MB");
   const of = (kind) => came.asked.filter(([k]) => k === kind).map(([, v]) => v);
-  const env2 = of("env").find((n2) => s2.names.has(n2)) ?? of("env").find((n2) => process.env[n2] !== void 0 && !(n2 in sent) && !HARMLESS.test(n2));
-  if (env2) throw new Stays(s2.names.has(env2) ? `it asks for ${env2} from your .env` : `it asks for ${env2} from your shell`);
+  const env3 = of("env").find((n2) => s2.names.has(n2)) ?? of("env").find((n2) => process.env[n2] !== void 0 && !(n2 in sent) && !HARMLESS.test(n2));
+  if (env3) throw new Stays(s2.names.has(env3) ? `it asks for ${env3} from your .env` : `it asks for ${env3} from your shell`);
   if (s2.named && of("blind").length) throw new Stays("it may ask for something of your .env without us hearing it");
   const host = [...came.hosts, ...of("host")].find((h) => !QUIET.test(h) && !fontHosts.includes(h));
   if (host) throw new Stays(`it wants to reach ${host.slice(0, 100)}`);
@@ -23552,10 +23554,10 @@ async function stood(asked3, book, usual, door) {
     c.close();
   }
 }
-var bare2 = (asked3, root, one, env2) => {
+var bare2 = (asked3, root, one, env3) => {
   const at3 = relative5(root, asked3.cwd), run = at3 ? `cd ${quoted3([at3])} && ${asked3.line}` : asked3.line;
   return { data: new Uint8Array(), name: "", line: { run: one ? `{ ${run}
-} 2>&1` : run }, root, env: env2 };
+} 2>&1` : run }, root, env: env3 };
 };
 var same = () => {
   try {
@@ -23593,7 +23595,7 @@ function leash(job2) {
   };
 }
 async function go(asked3, book, usual, root, s2, c, proof, stands) {
-  const { cwd, line: line3 } = asked3, since = Date.now(), sure = !!proof && !proof.alike, env2 = stands ? { ...shell(), ...typed(stands.began, s2) } : shell(), a = stands ? bare2(asked3, root, same(), env2) : await packed(asked3, root, c, same(), s2.values, book.writes), stop = new AbortController();
+  const { cwd, line: line3 } = asked3, since = Date.now(), sure = !!proof && !proof.alike, env3 = stands ? { ...shell(), ...typed(stands.began, s2) } : shell(), a = stands ? bare2(asked3, root, same(), env3) : await packed(asked3, root, c, same(), s2.values, book.writes), stop = new AbortController();
   if (!stands && !sure && a.left?.length) return marks("trying").length ? { why: "another job was being tried there" } : both(asked3, book, root, s2, c);
   let ended, done;
   const quit = (how2) => {
@@ -23620,7 +23622,7 @@ async function go(asked3, book, usual, root, s2, c, proof, stands) {
     });
     done?.();
     try {
-      mustHaveAll(came, s2, root, env2);
+      mustHaveAll(came, s2, root, env3);
     } catch (e) {
       if (e instanceof Stays) stays2(e.message, WEEK, e);
       throw e;

@@ -21509,7 +21509,7 @@ var init_machines = __esm({
         keys: external_exports.record(external_exports.string(), external_exports.string()).optional(),
         headers: external_exports.record(external_exports.string(), external_exports.string()).optional().describe("Go along with every request to the site of the job, and to no other."),
         mayKeep: external_exports.literal(true).optional().describe("A project somebody sends to their own computer: a copy and its packages may stay there for the next time, and it may begin with what stayed. Without this word nothing stays, nothing that stayed is given, and no setting on the computer changes that. Only said to a program that says `kept` of itself, because an older one doesn't take a message with a word it doesn't know."),
-        sites: external_exports.object({ keys: SitesOf, headers: SitesOf }).strict().optional().describe("For each key the sites it may be typed into, and for each header that holds a secret the sites it may go to. Left out: they aren’t bound to any.")
+        sites: external_exports.object({ keys: SitesOf, headers: SitesOf, hides: external_exports.literal(true).optional().describe("Only into a field that hides what’s typed.") }).strict().optional().describe("For each key the sites it may be typed into, and for each header that holds a secret the sites it may go to. Left out: they aren’t bound to any.")
       }).strict(),
       external_exports.object({ say: external_exports.literal("stop"), job, why: external_exports.enum(["cancelled", "late"]) }).strict(),
       external_exports.object({ say: external_exports.literal("rest") }).strict().describe("Nothing more is coming: a computer of ours may switch itself off."),
@@ -21560,11 +21560,13 @@ function belongs(address, sites) {
     return star ? at.hostname.endsWith(`.${u.hostname}`) : home(at.hostname) === home(u.hostname);
   });
 }
-var asked2, home, wild, SecretSites;
+var env, asked2, secretCodeOpen, home, wild, SecretSites;
 var init_belongs = __esm({
   "packages/contract/src/belongs.ts"() {
     init_zod();
-    asked2 = globalThis.process?.env?.SECRET_SITES;
+    env = globalThis.process?.env;
+    asked2 = env?.SECRET_SITES;
+    secretCodeOpen = env?.SECRET_CODE === "1";
     home = (host) => host === "[::1]" || /^127(\.\d{1,3}){3}$/.test(host) ? "localhost" : host;
     wild = /^(https?:\/\/)\*\./i;
     SecretSites = external_exports.array(external_exports.string().max(300)).max(20);
@@ -21724,7 +21726,7 @@ var init_macs = __esm({
     macSudo = `I need administrator rights (sudo), or an agent on it that looks at the screen and clicks by itself. That comes as your own macOS inside the Mac, with ${inside.small.memory} GB of memory and ${inside.small.free} GB free. Docker Desktop, Android emulators and the App Store don’t work in it.`;
     macStays = macWhole ? "macOS keeps the names of programs that ran, and nobody can delete that list. So the next customer could read those names, and nothing else of yours." : "";
     macBefore = [macInside, macStays].filter(Boolean).join(" ");
-    macMinutes = macWhole ? 2 : 1;
+    macMinutes = 1;
     minutesWord = (minutes) => minutes === 1 ? "a minute" : `${minutes} minutes`;
     soonWords = (minutes) => minutes ? { yours: `it’s usually yours in about ${minutesWord(minutes)}, within 24 hours at the latest`, sign: `usually yours in about ${minutesWord(minutes)}`, when: `usually in about ${minutesWord(minutes)}, within 24 hours at the latest` } : { yours: "it’s yours within a day", sign: "yours within a day", when: "within a day" };
     macSoon = soonWords(macMinutes);
@@ -22198,9 +22200,9 @@ all /bin/rm -rf; all /usr/bin/chflags -R nouchg,nouappnd; all /bin/chmod -R -N; 
         this.folder = join2(at, "rooms", account.user);
       }
       /** The line that starts a job. `sudo` takes our settings away, so its own come behind it. */
-      starts(env, program, ...args) {
+      starts(env2, program, ...args) {
         const { user } = this.account;
-        return { program: "/usr/bin/sudo", args: as(this.account, "/usr/bin/env", "-i", ...Object.entries({ ...env, USER: user, LOGNAME: user, SHELL: "/bin/sh" }).map(([k, v]) => `${k}=${v}`), program, ...args) };
+        return { program: "/usr/bin/sudo", args: as(this.account, "/usr/bin/env", "-i", ...Object.entries({ ...env2, USER: user, LOGNAME: user, SHELL: "/bin/sh" }).map(([k, v]) => `${k}=${v}`), program, ...args) };
       }
       /** What others listen on right now, as the guard wrote it down. The lock of the job shuts it once more, for the firewall can be switched off by another program. */
       others() {
@@ -22302,7 +22304,7 @@ import { execFile as execFile3 } from "node:child_process";
 import { readdirSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { dirname as dirname2, join as join3 } from "node:path";
-function onMac({ work, home: home2, node: node3, port, env, said: said2, shut, apart: apart2, whole: whole2 }) {
+function onMac({ work, home: home2, node: node3, port, env: env2, said: said2, shut, apart: apart2, whole: whole2 }) {
   const beside = dirname2(home2), others2 = apart2 ? apart2.others() : whole2 ? DOORS.filter((p) => p !== port) : [];
   const q = (p) => JSON.stringify(p), all = (paths) => paths.map((p) => `(subpath ${q(p)})`).join(""), mine = all([work, home2, ...apart2?.own ? OWN.map((d) => join3(apart2.own, d)) : []]);
   const theirs2 = all([dirname2(homedir()), place2, "/Users", "/private/var/folders", "/private/tmp", "/private/var/tmp", "/Volumes", "/Library/Keychains", "/opt/homebrew/var", "/usr/local/var"]);
@@ -22311,7 +22313,7 @@ function onMac({ work, home: home2, node: node3, port, env, said: said2, shut, a
 (deny file-read* file-link ${theirs2})(allow file-read-metadata ${theirs2})(allow file-read* file-link ${mine})${node3 ? `(allow file-read* ${all([`${node3}/bin`, `${node3}/lib/node_modules/npm`])})` : ""}${apart2 ? "" : `(deny file-read-data (literal ${q(beside)}))(allow file-read-data (literal ${q(join3(beside, MARK))}))`}
 (deny process-info* (target others))(deny signal (target others))(deny appleevent-send)(deny job-creation)(deny lsopen)(deny user-preference-read)
 (deny mach-lookup)(allow mach-lookup ${SERVICES.map((n2) => `(global-name ${q(n2)})`).join("")}(global-name-regex #"^[A-Za-z.]+\\.MachPortRendezvousServer\\.[0-9]+$"))`;
-  const vars = { ...env({ home: home2, port, temporary: home2, path: "/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin", node: node3 }), LANG: "en_US.UTF-8" };
+  const vars = { ...env2({ home: home2, port, temporary: home2, path: "/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin", node: node3 }), LANG: "en_US.UTF-8" };
   if (apart2) return { env: { PATH: "/usr/bin:/bin" }, said: said2, wrap: (line2) => apart2.starts(vars, "/usr/bin/sandbox-exec", "-p", profile, "/bin/sh", "-c", line2), end: (how2) => apart2.end(how2), close: shut, ends: () => apart2.end() };
   writeFileSync(join3(beside, MARK), "");
   return { env: vars, said: said2, wrap: (line2) => ({ program: "/usr/bin/sandbox-exec", args: ["-p", profile, "/bin/sh", "-c", line2] }), ends: () => endAll(beside), close: async () => {
@@ -23137,13 +23139,13 @@ function kit() {
   }
   function missed() {
     if (!late) return [];
-    const out = [], known3 = new Set(failed.map((f) => f.url));
-    for (const r of performance.getEntriesByType("resource")) if ((r.responseStatus ?? 0) >= 400 && !known3.has(r.name)) {
-      known3.add(r.name);
+    const out = [], known4 = new Set(failed.map((f) => f.url));
+    for (const r of performance.getEntriesByType("resource")) if ((r.responseStatus ?? 0) >= 400 && !known4.has(r.name)) {
+      known4.add(r.name);
       out.push({ url: r.name, why: `It returned ${r.responseStatus}.` });
     }
-    for (const i of document.images) if (i.complete && !i.naturalWidth && i.currentSrc && !known3.has(i.currentSrc) && !/\.svg(\?|$)|^data:image\/svg/.test(i.currentSrc)) {
-      known3.add(i.currentSrc);
+    for (const i of document.images) if (i.complete && !i.naturalWidth && i.currentSrc && !known4.has(i.currentSrc) && !/\.svg(\?|$)|^data:image\/svg/.test(i.currentSrc)) {
+      known4.add(i.currentSrc);
       out.push({ url: i.currentSrc, why: "It didn’t load." });
     }
     return out.slice(0, 50);
@@ -24129,17 +24131,17 @@ function shown(f, view, page2) {
   return out;
 }
 function oneCut(list) {
-  const all = list.filter((f) => f.kind === "cut"), told = [], known3 = /* @__PURE__ */ new Map();
+  const all = list.filter((f) => f.kind === "cut"), told = [], known4 = /* @__PURE__ */ new Map();
   for (const page2 of new Set(all.map((f) => f.page))) {
-    const here = all.filter((f) => f.page === page2), fresh = here.filter((f) => !known3.has(f.about)), worst = fresh.find((f) => f.picture) ?? fresh[0];
-    for (const f of here) known3.get(f.about)?.add(page2);
+    const here = all.filter((f) => f.page === page2), fresh = here.filter((f) => !known4.has(f.about)), worst = fresh.find((f) => f.picture) ?? fresh[0];
+    for (const f of here) known4.get(f.about)?.add(page2);
     if (!worst) continue;
     const on = /* @__PURE__ */ new Set([page2]), rest2 = fresh.filter((f) => f !== worst);
-    for (const f of fresh) known3.set(f.about, on);
+    for (const f of fresh) known4.set(f.about, on);
     told.push({ ...worst, got: { ...worst.got, ...rest2.length && { more: rest2.length, all: rest2.slice(0, 8).map((f) => `"${plain4(String(f.got.text)).slice(0, 60)}"`).join(", ") } } });
   }
   for (const f of told) {
-    const many = known3.get(f.about).size;
+    const many = known4.get(f.about).size;
     if (many > 1) f.pages = many;
   }
   return [...list.filter((f) => f.kind !== "cut"), ...told];
@@ -24173,11 +24175,11 @@ function errors(h, page2) {
   if (mismatch) out.push(raw("mismatch", "the page", { says: mismatch.slice(0, 160) }));
   return out;
 }
-function heldBack(h, page2, again2, known3 = () => false) {
+function heldBack(h, page2, again2, known4 = () => false) {
   const host = hostOf(page2), own4 = (u) => sameOwner(hostOf(u), host) || stores.test(hostOf(u)), came = new Set(h.loads.filter((l) => l.status >= 200 && l.status < 400).map((l) => l.url));
   const styles = (type, url2) => type === "stylesheet" && !fonts.test(hostOf(url2)), dressed = h.loads.some((l) => styles(l.type, l.url) && came.has(l.url)), main = h.loads.find((l) => l.type === "document" && !(l.status >= 300 && l.status < 400));
   const no2 = ({ url: url2, type, status }) => {
-    if (came.has(url2) || /\/(cdn-cgi|_vercel)\//.test(url2) || !status && known3(hostOf(url2))) return false;
+    if (came.has(url2) || /\/(cdn-cgi|_vercel)\//.test(url2) || !status && known4(hostOf(url2))) return false;
     const busy = status === 429 || status === 503 || !status;
     if (type === "document") return !again2 && !!status && busy && url2 === main?.url;
     if (styles(type, url2)) return (busy || status === 403) && (own4(url2) || !dressed);
@@ -24287,7 +24289,7 @@ var init_judge2 = __esm({
 
 // packages/runner/src/veil.ts
 function veil() {
-  const secrets = [], known3 = /* @__PURE__ */ new Set();
+  const secrets = [], known4 = /* @__PURE__ */ new Set();
   const marks = "highlights" in CSS ? new Highlight() : void 0;
   let watch2, sheet, ranges = [], drawn2 = true, tone = 138;
   const say = (n2) => Array.from({ length: n2 }, () => document.createElement("i"));
@@ -24310,8 +24312,8 @@ function veil() {
       return !!had.get(r.startContainer).add(r.startOffset);
     });
     for (const root2 of roots2) {
-      if (!known3.has(root2)) {
-        known3.add(root2);
+      if (!known4.has(root2)) {
+        known4.add(root2);
         if (marks) root2.adoptedStyleSheets = [...root2.adoptedStyleSheets, sheet];
         watch2.observe(root2, { subtree: true, childList: true, characterData: true, attributes: true });
       }
@@ -24518,7 +24520,7 @@ async function reach(page2, on, signal, most2, at, how2 = "press") {
     await pause2("why" in now2 ? 80 : 40);
   }
 }
-async function step(page2, s2, { url: url2, signal, keys, sites, hide: hide2 = (v) => v, patience = PATIENCE }) {
+async function step(page2, s2, { url: url2, signal, keys, sites, hides, hide: hide2 = (v) => v, patience = PATIENCE }) {
   const target = (on, at, how2) => reach(page2, on, signal, patience, at, how2).catch((error62) => {
     throw error62 instanceof Stuck ? new Stuck(about(on, error62.message)) : error62;
   });
@@ -24545,7 +24547,7 @@ async function step(page2, s2, { url: url2, signal, keys, sites, hide: hide2 = (
       const text4 = secret2 ?? s2.text ?? "", p = await target(s2.on, void 0, "type");
       if (/^(date|time|month|week|datetime-local|color|range|file)$/.test(p.type)) throw new Stuck(about(s2.on, p.type === "file" ? "It takes files, and a step can’t upload one yet." : `It’s a ${p.type} field. Use press with arrow keys and numbers.`));
       if (secret2 !== void 0) {
-        if (sites && p.type !== "password" && !await page2.ask("isKept", s2.on)) throw new Stuck(about(s2.on, `It isn’t a password field, so we didn’t type the secret ${s2.secret}. A saved secret only goes into a field that hides what’s typed. Use text for anything that isn’t secret.`));
+        if (hides && p.type !== "password" && !await page2.ask("isKept", s2.on)) throw new Stuck(about(s2.on, `It isn’t a password field, so we didn’t type the secret ${s2.secret}. A saved secret only goes into a field that hides what’s typed. Use text for anything that isn’t secret.`));
         await page2.ask("keep", s2.on);
       }
       if (secret2 !== void 0) {
@@ -24675,7 +24677,7 @@ var init_steps2 = __esm({
 });
 
 // packages/runner/src/only.ts
-async function mayType({ name, sites }, address, field, same) {
+async function mayType({ name, sites }, address, field, same, put2) {
   const place4 = (raw2) => {
     try {
       const u = new URL(raw2);
@@ -24687,7 +24689,9 @@ async function mayType({ name, sites }, address, field, same) {
   if (!belongs(address, sites)) throw new Stuck(`We didn’t type the secret ${name}: ${place4(address)} isn’t one of its sites. It may be used on ${sites.join(", ") || "no site yet"}. A person can add one where the secret is saved.`);
   const at = await field();
   if (at && !belongs(at, sites)) throw new Stuck(`We didn’t type the secret ${name}: the field is in a frame of ${place4(at)}, which isn’t one of its sites. A person can add it where the secret is saved.`);
-  if (!at || !await same()) throw new Stuck(`We didn’t type the secret ${name}: the page took the cursor out of the field, or opened another page.`);
+  const done = at && await same() ? await put2?.(at) ?? 1 : 0;
+  if (done === 2) throw new Stuck(`We didn’t type the whole secret ${name}: it has a line break, and the field has only one line. Save it without the line break.`);
+  if (!done) throw new Stuck(`We didn’t type the secret ${name}: the page took the cursor out of the field, or opened another page.`);
 }
 var leftFirst;
 var init_only = __esm({
@@ -24699,12 +24703,64 @@ var init_only = __esm({
   }
 });
 
+// packages/runner/src/hand.ts
+function hand(c, at, says3) {
+  const isField = (e) => /^(INPUT|TEXTAREA)$/.test(e.tagName) || e.isContentEditable;
+  const inside4 = (e) => {
+    try {
+      return /^I?FRAME$/.test(e.tagName) ? e.contentDocument : null;
+    } catch {
+      return null;
+    }
+  };
+  const siteOf2 = (e) => {
+    const l = (e.ownerDocument.defaultView ?? window).location;
+    return /^https?:$/.test(l.protocol) ? l.origin : window.location.origin;
+  };
+  const there = () => {
+    let a2 = document.activeElement;
+    for (; ; ) {
+      const next2 = a2 && (a2.shadowRoot ?? inside4(a2))?.activeElement;
+      if (!next2) break;
+      a2 = next2;
+    }
+    return a2 && isField(a2) && siteOf2(a2) === at ? a2 : void 0;
+  };
+  const pairs2 = [["  ", 32, "Space"], [";:", 186, "Semicolon"], ["=+", 187, "Equal"], [",<", 188, "Comma"], ["-_", 189, "Minus"], [".>", 190, "Period"], ["/?", 191, "Slash"], ["`~", 192, "Backquote"], ["[{", 219, "BracketLeft"], ["\\|", 220, "Backslash"], ["]}", 221, "BracketRight"], [`'"`, 222, "Quote"], ...[...")!@#$%^&*("].map((s2, n2) => [n2 + s2, 48 + n2, `Digit${n2}`])];
+  const line2 = c === "\n", name = line2 ? "Enter" : c, big = c.toUpperCase(), pair2 = pairs2.find(([two]) => two.includes(c)), letter2 = /^[A-Z]$/.test(big);
+  const code3 = line2 ? 13 : letter2 ? big.charCodeAt(0) : pair2?.[1] ?? 0, place4 = line2 ? "Enter" : letter2 ? `Key${big}` : pair2?.[2] ?? "", shiftKey = letter2 ? c === big : !!pair2 && c !== " " && c === pair2[0][1];
+  const key2 = (what, on, number5) => on.dispatchEvent(new KeyboardEvent(what, { key: name, code: place4, keyCode: number5, which: number5, charCode: what === "keypress" ? number5 : 0, shiftKey, bubbles: true, cancelable: true, composed: true }));
+  let a = there();
+  if (!a) return 0;
+  if (line2 && a.tagName === "INPUT") return 2;
+  const goes = key2("keydown", a, code3);
+  if (!(a = there())) return 0;
+  if (goes && key2("keypress", a, line2 ? 13 : c.codePointAt(0))) {
+    if (!(a = there())) return 0;
+    const comes = says3 || a.dispatchEvent(new InputEvent("beforeinput", { data: line2 ? null : c, inputType: line2 ? "insertLineBreak" : "insertText", bubbles: true, cancelable: true, composed: true }));
+    if (!(a = there())) return 0;
+    if (comes) a.ownerDocument.execCommand("insertText", false, c);
+  }
+  if (a = there()) key2("keyup", a, code3);
+  return 1;
+}
+var known3, handy, letter, letterThere;
+var init_hand = __esm({
+  "packages/runner/src/hand.ts"() {
+    "use strict";
+    init_playwright_core();
+    handy = () => known3 ??= selectors.register("hand", `(() => { const hand = ${hand}; return { queryAll(_, body) { const { c, at, says } = JSON.parse(decodeURIComponent(body.replace(/../g, '%$&'))); return Array.from({ length: hand(c, at, says) }, () => document.createElement('i')) } } })()`, { contentScript: true });
+    letter = (c, at, says3) => `hand=${Buffer.from(JSON.stringify({ c, at, says: says3 })).toString("hex")}`;
+    letterThere = (c, at, top) => `return window.location.origin === ${JSON.stringify(top)} ? (${hand})(${JSON.stringify(c)}, ${JSON.stringify(at)}, true) : 0`;
+  }
+});
+
 // packages/runner/src/box-linux.ts
 import { existsSync as existsSync2 } from "node:fs";
 import { dirname as dirname3, join as join5 } from "node:path";
-async function onLinux({ work, as: as2 = "/work", home: home2, node: node3, browsers, port, env, said: said2, shut }) {
+async function onLinux({ work, as: as2 = "/work", home: home2, node: node3, browsers, port, env: env2, said: said2, shut }) {
   const socket = join5(dirname3(home2), "door.sock"), inside4 = await carry(socket, port);
-  const vars = env({ home: "/home/agent", port: 3128, temporary: "/tmp", path: "/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin", ...node3 && { node: NODE } });
+  const vars = env2({ home: "/home/agent", port: 3128, temporary: "/tmp", path: "/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin", ...node3 && { node: NODE } });
   return {
     env: { PATH: process.env.PATH },
     said: said2,
@@ -24825,9 +24881,9 @@ import { access, cp, lstat, mkdir as mkdir3, open as open2, readdir as readdir2,
 import { platform as platform2, uptime } from "node:os";
 import { basename, dirname as dirname4, join as join7, sep } from "node:path";
 import { setImmediate as breath } from "node:timers/promises";
-async function readState(folder, known3, apart2 = true) {
+async function readState(folder, known4, apart2 = true) {
   const state = /* @__PURE__ */ new Map(), made2 = [], brings = /* @__PURE__ */ new Set();
-  for (const path of known3.keys()) for (let i = path.indexOf("node_modules/"); i >= 0; i = path.indexOf("node_modules/", i + 1)) if (!i || path[i - 1] === "/") brings.add(path.slice(0, i + 12));
+  for (const path of known4.keys()) for (let i = path.indexOf("node_modules/"); i >= 0; i = path.indexOf("node_modules/", i + 1)) if (!i || path[i - 1] === "/") brings.add(path.slice(0, i + 12));
   const files = [];
   const walk2 = async (at) => {
     for (const e of await readdir2(join7(folder, at), { withFileTypes: true })) {
@@ -24836,7 +24892,7 @@ async function readState(folder, known3, apart2 = true) {
         if (typeof apart2 === "object" ? apart2.includes(path) : apart2 && e.name === "node_modules" && !brings.has(path)) made2.push(path);
         else await walk2(path);
       } else if (e.isSymbolicLink()) state.set(path, thing("l", (await readlink(join7(folder, path))).replaceAll(windows ? "\\" : "/", "/")));
-      else if (e.isFile()) files.push({ path, runs: windows ? known3.get(path)?.[0] === "x" : ((await lstat(join7(folder, path))).mode & 64) > 0 });
+      else if (e.isFile()) files.push({ path, runs: windows ? known4.get(path)?.[0] === "x" : ((await lstat(join7(folder, path))).mode & 64) > 0 });
       else state.set(path, "something else");
     }
   };
@@ -25277,7 +25333,7 @@ ${no2.join("\n")}` : "";
   };
   const trust = Object.fromEntries(certificates.flatMap((name) => tools.own.behindWall && process.env[name] ? [[name, process.env[name]]] : []));
   const free2 = tools.own.takes ? String(await freePort()) : void 0;
-  const env = ({ home: home3, port, temporary, path, node: node4 }) => {
+  const env2 = ({ home: home3, port, temporary, path, node: node4 }) => {
     const url2 = `http://127.0.0.1:${port}`;
     return {
       CI: "1",
@@ -25311,7 +25367,7 @@ ${no2.join("\n")}` : "";
   };
   const browsers = atHand(tools.own.cloud);
   if (browsers.length) await lay(home2);
-  const room = { work, ...as2 && { as: as2 }, home: await realpath(home2), node: node3, browsers, port: way2.port, shut: way2.close, said: said2, env, apart: apart2, whole: tools.own.whole };
+  const room = { work, ...as2 && { as: as2 }, home: await realpath(home2), node: node3, browsers, port: way2.port, shut: way2.close, said: said2, env: env2, apart: apart2, whole: tools.own.whole };
   return { ...await (process.platform === "darwin" ? onMac(room) : onLinux(room)), at: work, home: home2, alone: way2.shutAll };
 }
 async function oneOf(ports, opens) {
@@ -25615,7 +25671,7 @@ var init_ready2 = __esm({
     keepAwake = "To keep it awake while it works: Settings, then Display & Brightness, then Auto-Lock, then Never.";
     short = (s2) => s2.replace(/^Could not create a session:\s*/, "").split("\n")[0].slice(0, 200);
     safaris = async () => (await run("/usr/bin/pgrep", ["-x", "-U", String(process.getuid?.() ?? 0), "Safari"])).split(/\s+/).filter(Boolean).map(Number);
-    VERSION = "0.1.0";
+    VERSION = "0.2.0";
   }
 });
 
@@ -26274,15 +26330,14 @@ function safariPage(s2, { phone: phone2, guard, calm: calm2, broken: broken2 }) 
       await pointer(phone2 ? "touch" : "mouse", [to(x, y), down(), wait(phone2 ? 120 : 40), to((x + a) / 2, (y + b) / 2, 200), to(a, b, 200), wait(60), up2()]);
     },
     async type(text4, only2) {
-      const window2 = only2 && await s2.send("GET", "/window"), sure = async () => {
-        if (only2) await mayType(only2, await address(), () => ask4("typing"), async () => await s2.send("GET", "/window") === window2);
-      };
-      if (!phone2 && only2) {
+      if (only2) {
+        const window2 = await s2.send("GET", "/window");
         for (const c of text4) {
-          const value = c === "\n" ? "" : c;
-          await sure();
-          only2.typed = (only2.typed ?? 0) + c.length;
-          await s2.send("POST", "/actions", { actions: [{ type: "key", id: "keys", actions: [{ type: "keyDown", value }, { type: "keyUp", value }] }] });
+          const top = await address();
+          await mayType(only2, top, () => ask4("typing"), async () => await s2.send("GET", "/window") === window2, (at) => {
+            only2.typed = (only2.typed ?? 0) + c.length;
+            return execute(letterThere(c, at, new URL(top).origin)).catch(() => 0);
+          });
         }
         return;
       }
@@ -26296,7 +26351,6 @@ function safariPage(s2, { phone: phone2, guard, calm: calm2, broken: broken2 }) 
       }
       const field = Object.values(await s2.send("GET", "/element/active"))[0];
       if (!field) throw new Stuck("Nothing on the page is accepting text right now.");
-      await sure();
       await s2.send("POST", `/element/${field}/value`, { text: text4.replace(/\n/g, "") });
     },
     async press(key2) {
@@ -26374,6 +26428,7 @@ var init_safari = __esm({
   "packages/runner/src/safari.ts"() {
     "use strict";
     init_src();
+    init_hand();
     init_kit();
     init_net();
     init_hide2();
@@ -26534,6 +26589,7 @@ init_hide2();
 init_page();
 init_chrome();
 init_only();
+init_hand();
 init_veil();
 import { arch, platform, release } from "node:os";
 var kinds2 = { chromium, webkit, firefox };
@@ -26593,6 +26649,7 @@ async function openPlaywright({ device, proxy, signal, mitm, own: own4 }) {
     async fresh(as2 = device) {
       signal.throwIfAborted();
       await ready();
+      await handy();
       const context = await up2.newContext({
         viewport: { width: as2.width, height: as2.height },
         deviceScaleFactor: as2.scale,
@@ -26827,13 +26884,18 @@ function page(first, touch, end, phone2) {
     type: async (text4, only2) => {
       const t2 = tab;
       for (const c of text4) {
-        if (only2) await framesThere(only2.name);
-        if (only2) await mayType(only2, t2.url(), async () => {
+        if (!only2) {
+          await t2.keyboard.press(c === "\n" ? "Enter" : c).catch(() => t2.keyboard.insertText(c));
+          continue;
+        }
+        await framesThere(only2.name);
+        await mayType(only2, t2.url(), async () => {
           const got = await unlessLeft(t2.evaluate(ask("typing", [])).catch(() => void 0));
           return got?.is ?? "";
-        }, () => tab === t2 && !t2.isClosed() && !coming.has(t2.mainFrame()));
-        if (only2) only2.typed = (only2.typed ?? 0) + c.length;
-        await t2.keyboard.press(c === "\n" ? "Enter" : c).catch(() => t2.keyboard.insertText(c));
+        }, () => tab === t2 && !t2.isClosed() && !coming.has(t2.mainFrame()), (at) => {
+          only2.typed = (only2.typed ?? 0) + c.length;
+          return unlessLeft(t2.locator(letter(c, at, t2.context().browser()?.browserType().name() === "webkit")).count().catch(() => 0));
+        });
       }
     },
     press: (key2) => tab.keyboard.press(key2),
@@ -27098,7 +27160,7 @@ async function play(input2, tools) {
         await ear.listen(true);
         marks[i] = Date.now();
         try {
-          await step(taps(page2, reel, ear), s2, { url: url2, signal, keys: tools.keys, sites: tools.sites?.keys, hide: hide2, patience: run3.state === "failed" ? 1500 : void 0 });
+          await step(taps(page2, reel, ear), s2, { url: url2, signal, keys: tools.keys, sites: tools.sites?.keys, hides: tools.sites?.hides, hide: hide2, patience: run3.state === "failed" ? 1500 : void 0 });
         } catch (error62) {
           await refused(up2, turned, page2);
           if (!(error62 instanceof Stuck)) throw error62;
@@ -27397,20 +27459,20 @@ function facts(k, ear, phone2) {
   const above = !react && !!ear && [...roots2].some((r) => ear(r).some((t2) => /^(click|mousedown|pointerdown|touchend)$/.test(t2)));
   function heard2(e) {
     if (!ear || above) return null;
-    let known3 = !react;
+    let known4 = !react;
     for (let n2 = e; n2 && !roots2.has(n2); n2 = n2.parentElement ?? n2.getRootNode().host ?? null) {
       if (ear(n2).some((t2) => touches.test(t2)) || n2.hasAttribute("onclick") || typeof n2.onclick === "function") return true;
       for (const key2 of Object.getOwnPropertyNames(n2)) {
         if (/^(__click|\$\$click|_vei|__vnode|__k|jQuery\d+)/.test(key2) && !(key2 === "__vnode" || key2 === "__k")) return true;
         if (!key2.startsWith("__reactProps$")) continue;
-        if (n2 === e) known3 = true;
+        if (n2 === e) known4 = true;
         const props = n2[key2];
         if (Object.keys(props).some((p) => /^on(Click|Pointer|Mouse(Down|Up)|Touch|Key|Submit|Press|Select)/.test(p) && typeof props[p] === "function")) return true;
         if (typeof props.formAction === "function" || typeof props.action === "function") return true;
       }
       if (n2.tagName === "ASTRO-ISLAND") return null;
     }
-    return known3 ? false : null;
+    return known4 ? false : null;
   }
   const inCode = (e) => !!e.closest("code,pre,kbd,samp,textarea,[contenteditable=true],svg,[aria-hidden=true]");
   const samples = [], values = [], seen = /* @__PURE__ */ new Set(), isLogo = (e) => !!e.closest('a[href="/"],[class*=logo i],[id*=logo i]');
@@ -27765,9 +27827,9 @@ function formOf(v) {
     const rank = (p) => up.test(p.name) ? 5 : byMail.test(p.name) ? 4 : begin.test(p.name) || goOn.test(p.name) ? 3 : into.test(p.name) ? 2 : id >= 0 && !p.to ? 1 : 0;
     const press = mine.filter((p) => rank(p)).sort((a, b) => rank(b) - rank(a) || Number(b.n > last2) - Number(a.n > last2) || a.n - b.n)[0], said2 = press?.name ?? "", about3 = `${v.heads} ${at}`;
     const news = !words3 && (/subscribe|newsletter|notify|wait.?list|early access|abonnieren|s.abonner|suscrib|request|contact|send message|get updates|keep me/i.test(said2) || fields.some((f) => f.type === "textarea") || v.fields.length === fields.length && /wait.?list|newsletter/i.test(v.heads));
-    const known3 = fields.some((f) => /current-password/.test(f.hint)) || into.test(said2) && !up.test(said2) || /\b(?:log.?in|sign.?in|anmelden|welcome back)\b/i.test(about3) && !/sign.?up|register|create|registrieren/i.test(`${about3} ${said2}`);
+    const known4 = fields.some((f) => /current-password/.test(f.hint)) || into.test(said2) && !up.test(said2) || /\b(?:log.?in|sign.?in|anmelden|welcome back)\b/i.test(about3) && !/sign.?up|register|create|registrieren/i.test(`${about3} ${said2}`);
     const fresh = words3 > 1 || fields.some((f) => /new-password/.test(f.hint)) || up.test(said2) || kinds3.some((k) => /^(first|last|name|company|terms)$/.test(k)) && words3 > 0 || /sign.?up|register|create (?:an? |your )?account|join|get.?started|registrieren|inscription/i.test(about3);
-    const kind = news ? "news" : fresh && !(known3 && into.test(said2) && words3 < 2) ? "new" : known3 ? "known" : words3 || goOn.test(said2) || byMail.test(said2) ? "new" : "news";
+    const kind = news ? "news" : fresh && !(known4 && into.test(said2) && words3 < 2) ? "new" : known4 ? "known" : words3 || goOn.test(said2) || byMail.test(said2) ? "new" : "news";
     const score = (kind === "new" ? 4 : kind === "known" ? 2 : 0) + words3;
     if (!best || score > best.score) best = { form: { kind, fields, ...press && { press } }, score };
   }
@@ -28011,8 +28073,8 @@ async function tryIt(view, email3, site, input2, tools, beat, pictures, mark = "
           if (wrong) return await end("no", `${wrong.name}: ${wrong.wrong}`);
           return await end("nothing");
         }
-        const letter = sent && (!form || form.kind === "news") && speaksOfMail(v.words);
-        if (letter) return await end("mail", letter);
+        const letter2 = sent && (!form || form.kind === "news") && speaksOfMail(v.words);
+        if (letter2) return await end("mail", letter2);
         if (sent && (!form || form.kind === "news")) return await end(words3 && here.pathname + here.hash !== new URL(input2.url).pathname ? "in" : "unsure");
         if (!to) {
           const who = onlyOthers(v);
@@ -28161,15 +28223,15 @@ var pageOf = (url2) => {
   const u = new URL(url2);
   return bare3(u.host) + (u.pathname.replace(/\/+$/, "") || "/") + (/^#!?\//.test(u.hash) ? u.hash : "");
 };
-function next(f, known3, alike) {
+function next(f, known4, alike) {
   const here = new URL(f.address), out = [];
   for (const l of f.links) {
     if (l.state !== "fine" || !/^https?:/.test(l.to)) continue;
     const u = new URL(l.to);
     if (bare3(u.host) !== bare3(here.host) || isLocal(u.hostname) !== isLocal(here.hostname) || never2.test(u.pathname) || notTheirs.test(u.pathname) || file2.test(u.pathname)) continue;
     const name = pageOf(u.href), folder = name.replace(/[^/]*$/, "");
-    if (known3.has(name)) continue;
-    known3.add(name);
+    if (known4.has(name)) continue;
+    known4.add(name);
     if (folder.split("/").length > 2) {
       const many = (alike.get(folder) ?? 0) + 1;
       alike.set(folder, many);
@@ -28358,7 +28420,7 @@ async function checkup(input2, tools, { on = viewNames, weigh: weigh2 = true } =
     return one;
   };
   const save = async (page3, name) => put(tools, `${name}.jpg`, await shoot(page3), "image/jpeg");
-  const known3 = /* @__PURE__ */ new Set([pageOf(input2.url)]), alike = /* @__PURE__ */ new Map(), line2 = [], asked3 = /* @__PURE__ */ new Set();
+  const known4 = /* @__PURE__ */ new Set([pageOf(input2.url)]), alike = /* @__PURE__ */ new Map(), line2 = [], asked3 = /* @__PURE__ */ new Set();
   let ahead = input2.pages > 1 && on.includes("android");
   const time4 = () => Date.now() - begun < WALK;
   const page2 = async (nth) => {
@@ -28507,8 +28569,8 @@ async function checkup(input2, tools, { on = viewNames, weigh: weigh2 = true } =
         const name = pageOf(f.address);
         if (stop.robot || stop.finding || new URL(f.address).host !== new URL(url2).host) return false;
         if (view === "android" && addresses[nth] !== url2) {
-          if (name !== pageOf(url2) && known3.has(name)) return false;
-          known3.add(name);
+          if (name !== pageOf(url2) && known4.has(name)) return false;
+          known4.add(name);
           where2 = pages.push(shownAs(f)) - 1;
           addresses[where2] = url2;
         }
@@ -28600,10 +28662,10 @@ async function checkup(input2, tools, { on = viewNames, weigh: weigh2 = true } =
       await take(mine);
       if (view === "android") {
         await take(await visitor(tab, f, heard2.loads, input2, asked3, gently ? 1 : 5));
-        const more = next(f, known3, alike);
+        const more = next(f, known4, alike);
         if (input2.pages > 1) line2.push(...more);
         else leads = more.length;
-      } else if (first && whole2) others2 = Math.max(others2, next(f, new Set(known3), /* @__PURE__ */ new Map()).length);
+      } else if (first && whole2) others2 = Math.max(others2, next(f, new Set(known4), /* @__PURE__ */ new Map()).length);
       return true;
     } catch (error62) {
       signal.throwIfAborted();
@@ -28885,10 +28947,10 @@ function watchLinux(family) {
 }
 var none2 = /* @__PURE__ */ new Set();
 function watchMac(family, folder) {
-  const start2 = Date.now(), ours2 = /* @__PURE__ */ new Set(), env = { PATH: "/usr/bin:/bin", LC_ALL: "C" };
+  const start2 = Date.now(), ours2 = /* @__PURE__ */ new Set(), env2 = { PATH: "/usr/bin:/bin", LC_ALL: "C" };
   const ask4 = (file3, args) => {
     try {
-      const c = spawn2(file3, args, { env, stdio: ["ignore", "pipe", "ignore"] });
+      const c = spawn2(file3, args, { env: env2, stdio: ["ignore", "pipe", "ignore"] });
       c.once("error", () => {
         family.shut = true;
       });
@@ -29410,7 +29472,7 @@ async function* whole(path, size3) {
   }
   if (n2 !== size3) throw new Error("A file changed while it was being read.");
 }
-async function bringing({ env }, { work, home: home2, root: root2, alone: alone3, room }, tools) {
+async function bringing({ env: env2 }, { work, home: home2, root: root2, alone: alone3, room }, tools) {
   if (room) await room.opens();
   else await listens(home2);
   home2 = await realpath2(home2);
@@ -29418,7 +29480,7 @@ async function bringing({ env }, { work, home: home2, root: root2, alone: alone3
   let held = 0;
   return {
     line(run3) {
-      const { NODE_OPTIONS = "", ...rest2 } = env, unset = OURS.filter((n2) => !(n2 in rest2));
+      const { NODE_OPTIONS = "", ...rest2 } = env2, unset = OURS.filter((n2) => !(n2 in rest2));
       return `unset ${unset.join(" ") || "_"}; ${Object.entries(rest2).map(([k, v]) => `export ${k}=${quoted2(v)}; `).join("")}export NODE_OPTIONS="--require=$HOME/.asks.cjs "${quoted2(NODE_OPTIONS)}
 ${run3}`;
     },
@@ -29639,12 +29701,12 @@ function plainEnv() {
   for (const name of ["PATH", "HOME", "USER", "LOGNAME", "SHELL", "LANG", "LC_ALL", "TMPDIR", "TZ", "SYSTEMROOT", "DEVELOPER_DIR"]) if (process.env[name]) out[name] = process.env[name];
   return out;
 }
-async function run2(line2, { cwd, env, tools, hide: hide2, count, tap, end: endThere }) {
+async function run2(line2, { cwd, env: env2, tools, hide: hide2, count, tap, end: endThere }) {
   const { signal } = tools;
   signal.throwIfAborted();
-  if ("program" in line2 && !isThere2(line2.program, cwd, env.PATH)) throw new Cannot(`There’s no program ${line2.program} on this machine.`);
-  const start2 = performance.now(), counted = count ? begin2(line2, { cwd, env, detached: true, first: LEASH }) : void 0;
-  const child = counted?.child ?? spawn3("/bin/sh", leashed("shell" in line2 ? ["/bin/sh", "-c", line2.shell] : [line2.program, ...line2.args]), { cwd, env, detached: true, stdio: ["ignore", "pipe", "pipe", "ignore", "pipe"] });
+  if ("program" in line2 && !isThere2(line2.program, cwd, env2.PATH)) throw new Cannot(`There’s no program ${line2.program} on this machine.`);
+  const start2 = performance.now(), counted = count ? begin2(line2, { cwd, env: env2, detached: true, first: LEASH }) : void 0;
+  const child = counted?.child ?? spawn3("/bin/sh", leashed("shell" in line2 ? ["/bin/sh", "-c", line2.shell] : [line2.program, ...line2.args]), { cwd, env: env2, detached: true, stdio: ["ignore", "pipe", "pipe", "ignore", "pipe"] });
   child.stdio[4]?.on("error", () => {
   });
   let out = "", cut2 = false, hung = false, quiet;
