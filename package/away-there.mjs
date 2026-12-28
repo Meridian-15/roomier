@@ -19775,6 +19775,35 @@ var liveOpen = computeOpen && globalThis.process?.env?.COMPUTE_LIVE === "1";
 var isCache = (path) => /(^|\/)(node_modules|\.git|\.cache|\.turbo|\.parcel-cache|\.next\/(cache|trace[\w-]*|diagnostics)|\.eslintcache|\.stylelintcache|[^/]*\.tsbuildinfo)(\/|$)/.test(path);
 var fontHosts = ["fonts.googleapis.com", "fonts.gstatic.com", "fonts.bunny.net"];
 
+// packages/contract/src/belongs.ts
+var env = globalThis.process?.env;
+var asked2 = env?.SECRET_SITES;
+var secretSitesOpen = asked2 !== "0";
+var secretCodeOpen = env?.SECRET_CODE === "1";
+var home = (host) => host === "[::1]" || /^127(\.\d{1,3}){3}$/.test(host) ? "localhost" : host;
+var wild = /^(https?:\/\/)\*\./i;
+function belongs(address, sites) {
+  let at;
+  try {
+    at = new URL(address);
+  } catch {
+    return false;
+  }
+  if (!/^https?:$/.test(at.protocol)) return false;
+  return sites.some((site) => {
+    const star = wild.test(site);
+    let u;
+    try {
+      u = new URL(site.replace(wild, "$1"));
+    } catch {
+      return false;
+    }
+    if (u.protocol !== at.protocol || u.port !== at.port) return false;
+    return star ? at.hostname.endsWith(`.${u.hostname}`) : home(at.hostname) === home(u.hostname);
+  });
+}
+var SecretSites = external_exports.array(external_exports.string().max(300)).max(20);
+
 // packages/contract/src/foreign.ts
 var foreign = (words3) => words3.replace(/\s+/g, " ").replace(/["“”]/g, "'");
 
@@ -19799,7 +19828,7 @@ var Step = external_exports.discriminatedUnion("do", [
   external_exports.object({ do: external_exports.literal("goto"), path: external_exports.string().max(2e3).describe("A path on the site, like /checkout?step=2") }).strict(),
   external_exports.object({ do: external_exports.literal("click"), on: Target, twice: external_exports.boolean().optional(), right: external_exports.boolean().optional(), at: external_exports.tuple([external_exports.number().min(0).max(1), external_exports.number().min(0).max(1)]).optional().describe("Where on it, from 0,0 (top left) to 1,1.") }).strict(),
   external_exports.object({ do: external_exports.literal("hover"), on: Target }).strict(),
-  external_exports.object({ do: external_exports.literal("type"), on: Target, text: external_exports.string().max(5e3).optional().describe("The full contents of the field afterwards. Replaces what was there."), secret: external_exports.string().regex(/^[A-Z][A-Z0-9_]{0,63}$/).optional().describe("The name of a secret in this workspace. Its value never shows up in a result.") }).strict(),
+  external_exports.object({ do: external_exports.literal("type"), on: Target, text: external_exports.string().max(5e3).optional().describe("The full contents of the field afterwards. Replaces what was there."), secret: external_exports.string().regex(/^[A-Z][A-Z0-9_]{0,63}$/).optional().describe("The name of a secret in this workspace. Its value never shows up in a result." + (secretSitesOpen ? " It’s only typed on the sites its person named for it. An agent can’t add one: ask them." : "")) }).strict(),
   external_exports.object({ do: external_exports.literal("press"), key: external_exports.string().min(1).max(40).describe("Like Enter, Escape, Tab, Control+K"), on: Target.optional() }).strict(),
   external_exports.object({ do: external_exports.literal("choose"), on: Target, option: external_exports.string().max(500) }).strict(),
   external_exports.object({ do: external_exports.literal("scroll"), to: external_exports.union([external_exports.enum(["top", "bottom"]), external_exports.number().int().min(0).max(1e6)]).optional(), by: external_exports.number().int().min(-1e5).max(1e5).optional(), on: Target.optional().describe("Scroll until this is in the window. With `by`: the box to scroll."), over: ms.optional().describe("How long the scroll takes, in milliseconds. A person takes about 800.") }).strict(),
@@ -20053,34 +20082,6 @@ function hider(secrets, { everyday = true } = {}) {
   const into = (v) => typeof v === "string" ? text3(v) : Array.isArray(v) ? v.map(into) : v && typeof v === "object" && !ArrayBuffer.isView(v) ? Object.fromEntries(Object.entries(v).map(([k, x]) => [text3(k), into(x)])) : v;
   return (value) => all.length ? into(value) : value;
 }
-
-// packages/contract/src/belongs.ts
-var env = globalThis.process?.env;
-var asked2 = env?.SECRET_SITES;
-var secretCodeOpen = env?.SECRET_CODE === "1";
-var home = (host) => host === "[::1]" || /^127(\.\d{1,3}){3}$/.test(host) ? "localhost" : host;
-var wild = /^(https?:\/\/)\*\./i;
-function belongs(address, sites) {
-  let at;
-  try {
-    at = new URL(address);
-  } catch {
-    return false;
-  }
-  if (!/^https?:$/.test(at.protocol)) return false;
-  return sites.some((site) => {
-    const star = wild.test(site);
-    let u;
-    try {
-      u = new URL(site.replace(wild, "$1"));
-    } catch {
-      return false;
-    }
-    if (u.protocol !== at.protocol || u.port !== at.port) return false;
-    return star ? at.hostname.endsWith(`.${u.hostname}`) : home(at.hostname) === home(u.hostname);
-  });
-}
-var SecretSites = external_exports.array(external_exports.string().max(300)).max(20);
 
 // packages/contract/src/ready.ts
 var locks = ["pnpm-lock.yaml", "yarn.lock", "bun.lock", "bun.lockb", "package-lock.json", "npm-shrinkwrap.json", "uv.lock", "poetry.lock", "Pipfile.lock", "requirements.txt"];

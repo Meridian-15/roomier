@@ -3,7 +3,7 @@
   "name": "dev.roomier/roomier",
   "title": "Roomier: computers for AI agents",
   "description": "Rent a real Mac, run tests and builds off your laptop, and prove in three browsers that a fix works.",
-  "version": "1.0.11",
+  "version": "1.0.12",
   "websiteUrl": "https://roomier.dev",
   "repository": {
     "url": "https://github.com/Meridian-15/roomier",
@@ -13,7 +13,7 @@
     {
       "registryType": "npm",
       "identifier": "roomier",
-      "version": "1.0.11",
+      "version": "1.0.12",
       "transport": {
         "type": "stdio"
       },
