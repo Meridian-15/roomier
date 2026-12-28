@@ -4,7 +4,7 @@ Computers for AI agents. Rent a real Mac, run your tests and builds somewhere el
 
 ## A Mac of your own
 
-For Xcode, real Safari and anything else that takes a Mac: a Mac mini M6 with 12 cores, 12 GB of memory, 119 GB of disk (88 GB free), for US$15 a day, capped at US$59 a week and US$139 a month (when none is available, only by the month). Tax is added in the US and Canada.
+For Xcode, real Safari and anything else that takes a Mac: a Mac mini M6 with 12 cores, 16 GB of memory, 245 GB of disk (130 GB free), for US$15 a day, capped at US$59 a week and US$139 a month (when they’re all taken, you can pre-order the next one). Tax is added in the US and Canada.
 
 ```sh
 npx -y roomier mac                    # which ones you can rent, what they cost, and when you'd get one
@@ -16,7 +16,7 @@ These commands charge nothing. You get a link where a person sees the price and 
 
 Run `up` in the folder of an Expo, React Native, Flutter, Capacitor, Tauri, Electron or Xcode project. It copies the project to the Mac, installs what it needs, builds the app and starts it, and saves a picture of an iPhone app here. For an iPhone app a person signs in to Apple once, because Apple gives Xcode only to someone who's signed in. [How it works](https://roomier.dev/docs/macs#run-your-app-on-it).
 
-It's yours alone, with its desktop in the browser, a shell (`npx -y roomier ssh`) and administrator rights, and your agents use it like any machine you own. Cancel anytime: you only pay for the days you had it, and the rest goes back to your card. [More about the Macs](https://roomier.dev/docs/macs).
+It's the whole Mac and yours alone, with its desktop in the browser and a shell (`npx -y roomier ssh`), and your agents use it like any machine you own. You're a standard user on it: Xcode and Homebrew install without a password, but `sudo` doesn't work. Need administrator rights? Add `--sudo` when you order. You get your own macOS inside that Mac instead, with 12 GB of memory, for the same price. Cancel anytime: you only pay for the days you had it, and the rest goes back to your card. [More about the Macs](https://roomier.dev/docs/macs).
 
 Any agent can ask which Mac is available now and what it costs, without a key or an account. Give it this MCP server. It has one tool, which returns the prices and the link a person orders with. It can't order or charge anything itself.
 

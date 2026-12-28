@@ -179,9 +179,9 @@ function floatSafeRemainder(val, step2) {
     return 0;
   return ratio - roundedRatio;
 }
-function defineLazy(object2, key, getter) {
+function defineLazy(object2, key2, getter) {
   let value = void 0;
-  Object.defineProperty(object2, key, {
+  Object.defineProperty(object2, key2, {
     get() {
       if (value === EVALUATING) {
         return void 0;
@@ -193,7 +193,7 @@ function defineLazy(object2, key, getter) {
       return value;
     },
     set(v) {
-      Object.defineProperty(object2, key, {
+      Object.defineProperty(object2, key2, {
         value: v
         // configurable: true,
       });
@@ -219,47 +219,47 @@ function rawShape(def) {
 function sourceShape(schema) {
   return rawShape(schema._zod.def) ?? schema._zod.def.shape;
 }
-function deferProp(target, key, getter) {
-  Object.defineProperty(target, key, {
+function deferProp(target, key2, getter) {
+  Object.defineProperty(target, key2, {
     get() {
       const value = getter();
-      assignProp(this, key, value);
+      assignProp(this, key2, value);
       return value;
     },
     enumerable: true,
     configurable: true
   });
 }
-function putProp(target, key, value) {
-  if (key in target)
-    assignProp(target, key, value);
+function putProp(target, key2, value) {
+  if (key2 in target)
+    assignProp(target, key2, value);
   else
-    target[key] = value;
+    target[key2] = value;
 }
 function mirrorShape(target, source, keys, wrap) {
   const raw2 = sourceShape(source);
-  for (const key of keys) {
-    const desc = Object.getOwnPropertyDescriptor(raw2, key);
+  for (const key2 of keys) {
+    const desc = Object.getOwnPropertyDescriptor(raw2, key2);
     if (!desc.enumerable)
       continue;
     if (desc.get) {
-      deferProp(target, key, () => {
-        const value = source._zod.def.shape[key];
-        return wrap ? wrap(value, key) : value;
+      deferProp(target, key2, () => {
+        const value = source._zod.def.shape[key2];
+        return wrap ? wrap(value, key2) : value;
       });
     } else
-      putProp(target, key, wrap ? wrap(desc.value, key) : desc.value);
+      putProp(target, key2, wrap ? wrap(desc.value, key2) : desc.value);
   }
 }
 function mirrorProps(target, source) {
-  for (const key of Reflect.ownKeys(source)) {
-    const desc = Object.getOwnPropertyDescriptor(source, key);
+  for (const key2 of Reflect.ownKeys(source)) {
+    const desc = Object.getOwnPropertyDescriptor(source, key2);
     if (!desc.enumerable)
       continue;
     if (desc.get)
-      deferProp(target, key, () => source[key]);
+      deferProp(target, key2, () => source[key2]);
     else
-      putProp(target, key, desc.value);
+      putProp(target, key2, desc.value);
   }
 }
 function mergeDefs(...defs) {
@@ -276,11 +276,11 @@ function cloneDef(schema) {
 function getElementAtPath(obj, path) {
   if (!path)
     return obj;
-  return path.reduce((acc, key) => acc?.[key], obj);
+  return path.reduce((acc, key2) => acc?.[key2], obj);
 }
 function promiseAllObject(promisesObj) {
   const keys = Object.keys(promisesObj);
-  const promises = keys.map((key) => promisesObj[key]);
+  const promises = keys.map((key2) => promisesObj[key2]);
   return Promise.all(promises).then((results2) => {
     const resolvedObj = {};
     for (let i = 0; i < keys.length; i++) {
@@ -335,8 +335,8 @@ function shallowClone(o) {
 }
 function numKeys(data) {
   let keyCount = 0;
-  for (const key in data) {
-    if (Object.prototype.hasOwnProperty.call(data, key)) {
+  for (const key2 in data) {
+    if (Object.prototype.hasOwnProperty.call(data, key2)) {
       keyCount++;
     }
   }
@@ -426,12 +426,12 @@ function pick(schema, mask) {
 function maskedKeys(schema, mask) {
   const raw2 = sourceShape(schema);
   const keys = [];
-  for (const key of Reflect.ownKeys(mask)) {
-    if (!Object.getOwnPropertyDescriptor(raw2, key)?.enumerable) {
-      throw new Error(`Unrecognized key: "${String(key)}"`);
+  for (const key2 of Reflect.ownKeys(mask)) {
+    if (!Object.getOwnPropertyDescriptor(raw2, key2)?.enumerable) {
+      throw new Error(`Unrecognized key: "${String(key2)}"`);
     }
-    if (mask[key])
-      keys.push(key);
+    if (mask[key2])
+      keys.push(key2);
   }
   return keys;
 }
@@ -444,7 +444,7 @@ function omit(schema, mask) {
   }
   const omitted = new Set(maskedKeys(schema, mask));
   const newShape = {};
-  mirrorShape(newShape, schema, Reflect.ownKeys(sourceShape(schema)).filter((key) => !omitted.has(key)));
+  mirrorShape(newShape, schema, Reflect.ownKeys(sourceShape(schema)).filter((key2) => !omitted.has(key2)));
   return clone(schema, mergeDefs(currDef, { shape: newShape, checks: [] }));
 }
 function extend(schema, shape) {
@@ -455,8 +455,8 @@ function extend(schema, shape) {
   const hasChecks = checks && checks.length > 0;
   if (hasChecks) {
     const existingShape = sourceShape(schema);
-    for (const key of Reflect.ownKeys(shape)) {
-      if (Object.getOwnPropertyDescriptor(existingShape, key) !== void 0) {
+    for (const key2 of Reflect.ownKeys(shape)) {
+      if (Object.getOwnPropertyDescriptor(existingShape, key2) !== void 0) {
         throw new Error("Cannot overwrite keys on object schemas containing refinements. Use `.safeExtend()` instead.");
       }
     }
@@ -503,15 +503,15 @@ function partial(Class2, schema, mask, name = "partial") {
   }
   const selected = mask ? new Set(maskedKeys(schema, mask)) : void 0;
   const newShape = {};
-  mirrorShape(newShape, schema, Reflect.ownKeys(sourceShape(schema)), Class2 && ((value, key) => selected && !selected.has(key) ? value : new Class2({ type: "optional", innerType: value })));
+  mirrorShape(newShape, schema, Reflect.ownKeys(sourceShape(schema)), Class2 && ((value, key2) => selected && !selected.has(key2) ? value : new Class2({ type: "optional", innerType: value })));
   return clone(schema, mergeDefs(schema._zod.def, { shape: newShape, checks: [] }));
 }
 function required(Class2, schema, mask) {
   const selected = mask ? new Set(maskedKeys(schema, mask)) : void 0;
   const newShape = {};
-  mirrorShape(newShape, schema, Reflect.ownKeys(sourceShape(schema)), (value, key) => (
+  mirrorShape(newShape, schema, Reflect.ownKeys(sourceShape(schema)), (value, key2) => (
     // overwrite with non-optional
-    selected && !selected.has(key) ? value : new Class2({ type: "nonoptional", innerType: value })
+    selected && !selected.has(key2) ? value : new Class2({ type: "nonoptional", innerType: value })
   ));
   return clone(schema, mergeDefs(schema._zod.def, { shape: newShape }));
 }
@@ -693,46 +693,46 @@ function uint8ArrayToHex(bytes) {
   return Array.from(bytes).map((b) => b.toString(16).padStart(2, "0")).join("");
 }
 function members(proto, table) {
-  for (const key in table) {
-    const desc = Object.getOwnPropertyDescriptor(table, key);
+  for (const key2 in table) {
+    const desc = Object.getOwnPropertyDescriptor(table, key2);
     if (desc.get)
-      Object.defineProperty(proto, key, { ...desc, enumerable: false });
+      Object.defineProperty(proto, key2, { ...desc, enumerable: false });
     else
-      defineBound(proto, key, desc.value);
+      defineBound(proto, key2, desc.value);
   }
 }
-function own(inst, key, value, enumerable = true) {
-  Object.defineProperty(inst, key, { configurable: true, writable: true, enumerable, value });
+function own(inst, key2, value, enumerable = true) {
+  Object.defineProperty(inst, key2, { configurable: true, writable: true, enumerable, value });
   return value;
 }
-function hide(inst, key, value) {
-  return own(inst, key, value, false);
+function hide(inst, key2, value) {
+  return own(inst, key2, value, false);
 }
 // @__NO_SIDE_EFFECTS__
 function derived(computes, table) {
-  for (const key in computes) {
-    const compute = computes[key];
-    Object.defineProperty(table, key, {
+  for (const key2 in computes) {
+    const compute = computes[key2];
+    Object.defineProperty(table, key2, {
       configurable: true,
       enumerable: true,
       get() {
-        return own(this, key, compute(this));
+        return own(this, key2, compute(this));
       },
       set(value) {
-        own(this, key, value);
+        own(this, key2, value);
       }
     });
   }
   return table;
 }
-function defineBound(proto, key, fn) {
-  Object.defineProperty(proto, key, {
+function defineBound(proto, key2, fn) {
+  Object.defineProperty(proto, key2, {
     configurable: true,
     get() {
-      return this == null ? fn : own(this, key, fn.bind(this));
+      return this == null ? fn : own(this, key2, fn.bind(this));
     },
     set(value) {
-      own(this, key, value);
+      own(this, key2, value);
     }
   });
 }
@@ -740,53 +740,53 @@ function claim(inst, sentinel) {
   const proto = Object.getPrototypeOf(inst);
   return sentinel in proto ? void 0 : proto;
 }
-function defineLazyInternal(inst, key, compute) {
+function defineLazyInternal(inst, key2, compute) {
   const proto = Object.getPrototypeOf(inst._zod);
-  if (key in proto && installing !== inst._zod) {
+  if (key2 in proto && installing !== inst._zod) {
     installing = void 0;
     return;
   }
   installing = inst._zod;
-  Object.defineProperty(proto, key, {
+  Object.defineProperty(proto, key2, {
     configurable: true,
     get() {
-      Object.defineProperty(this, key, breaker);
+      Object.defineProperty(this, key2, breaker);
       const outer = broke;
       broke = false;
       try {
         const value = compute(this);
         if (broke)
-          delete this[key];
+          delete this[key2];
         else
-          Object.defineProperty(this, key, { configurable: true, writable: true, value });
+          Object.defineProperty(this, key2, { configurable: true, writable: true, value });
         broke = broke || outer;
         return value;
       } catch (err) {
-        delete this[key];
+        delete this[key2];
         broke = broke || outer;
         throw err;
       }
     },
     set(value) {
-      Object.defineProperty(this, key, { configurable: true, writable: true, value });
+      Object.defineProperty(this, key2, { configurable: true, writable: true, value });
     }
   });
 }
-function installLazyProp(inst, key, make, enumerable) {
-  const proto = claim(inst, key);
+function installLazyProp(inst, key2, make, enumerable) {
+  const proto = claim(inst, key2);
   if (!proto)
     return;
-  Object.defineProperty(proto, key, {
+  Object.defineProperty(proto, key2, {
     configurable: true,
     get() {
       const desc = { configurable: true, writable: true, enumerable, value: void 0 };
-      Object.defineProperty(this, key, desc);
+      Object.defineProperty(this, key2, desc);
       desc.value = make(this);
-      Object.defineProperty(this, key, desc);
+      Object.defineProperty(this, key2, desc);
       return desc.value;
     },
     set(value) {
-      Object.defineProperty(this, key, { configurable: true, writable: true, enumerable, value });
+      Object.defineProperty(this, key2, { configurable: true, writable: true, enumerable, value });
     }
   });
 }
@@ -1048,15 +1048,15 @@ function _getMessage() {
 function _setMessage(value) {
   this._zod.message = value;
 }
-function node(obj, key, make) {
-  if (!Object.prototype.hasOwnProperty.call(obj, key)) {
-    if (key === "__proto__") {
-      Object.defineProperty(obj, key, { value: make(), writable: true, enumerable: true, configurable: true });
+function node(obj, key2, make) {
+  if (!Object.prototype.hasOwnProperty.call(obj, key2)) {
+    if (key2 === "__proto__") {
+      Object.defineProperty(obj, key2, { value: make(), writable: true, enumerable: true, configurable: true });
     } else {
-      obj[key] = make();
+      obj[key2] = make();
     }
   }
-  return obj[key];
+  return obj[key2];
 }
 function flattenError(error62, mapper = (issue2) => issue2.message) {
   const fieldErrors = {};
@@ -2027,16 +2027,16 @@ var init_checks = __esm({
           payload.issues.push({ expected: "object", code: "invalid_type", input: payload.value, inst });
           return void 0;
         }
-        entries ?? (entries = Reflect.ownKeys(def.shape).map((key) => [key, def.shape[key]]));
+        entries ?? (entries = Reflect.ownKeys(def.shape).map((key2) => [key2, def.shape[key2]]));
         const input2 = payload.value;
         let proms;
-        for (const [key, schema] of entries) {
-          const result = schema._zod.run({ value: input2[key], issues: [] }, {});
+        for (const [key2, schema] of entries) {
+          const result = schema._zod.run({ value: input2[key2], issues: [] }, {});
           if (result instanceof Promise) {
             proms ?? (proms = []);
-            proms.push(result.then((result2) => handleCheckPropertyResult(result2, payload, key)));
+            proms.push(result.then((result2) => handleCheckPropertyResult(result2, payload, key2)));
           } else {
-            handleCheckPropertyResult(result, payload, key);
+            handleCheckPropertyResult(result, payload, key2);
           }
         }
         if (proms)
@@ -2249,12 +2249,12 @@ function isIso7064Mod97(iban3) {
   let remainder = 0;
   const len = iban3.length;
   for (let i = 4; i < len; i++) {
-    const code2 = iban3.charCodeAt(i);
-    remainder = (code2 >= 65 ? remainder * 100 + (code2 - 55) : remainder * 10 + (code2 - 48)) % 97;
+    const code3 = iban3.charCodeAt(i);
+    remainder = (code3 >= 65 ? remainder * 100 + (code3 - 55) : remainder * 10 + (code3 - 48)) % 97;
   }
   for (let i = 0; i < 4; i++) {
-    const code2 = iban3.charCodeAt(i);
-    remainder = (code2 >= 65 ? remainder * 100 + (code2 - 55) : remainder * 10 + (code2 - 48)) % 97;
+    const code3 = iban3.charCodeAt(i);
+    remainder = (code3 >= 65 ? remainder * 100 + (code3 - 55) : remainder * 10 + (code3 - 48)) % 97;
   }
   return remainder === 1;
 }
@@ -2311,8 +2311,8 @@ function handleArrayResult(result, final, index) {
   }
   final.value[index] = result.value;
 }
-function handlePropertyResult(result, final, key, input2, optin, optout) {
-  const isPresent = key in input2;
+function handlePropertyResult(result, final, key2, input2, optin, optout) {
+  const isPresent = key2 in input2;
   const isOptionalOut = optout === "optional";
   if (!isPresent && isOptionalOut && optin === "optional") {
     return;
@@ -2321,7 +2321,7 @@ function handlePropertyResult(result, final, key, input2, optin, optout) {
     if (optin !== void 0 && isOptionalOut && !isPresent) {
       return;
     }
-    final.issues.push(...prefixIssues(key, result.issues));
+    final.issues.push(...prefixIssues(key2, result.issues));
   }
   if (!isPresent && optin === void 0) {
     if (!result.issues.length) {
@@ -2329,17 +2329,17 @@ function handlePropertyResult(result, final, key, input2, optin, optout) {
         code: "invalid_type",
         expected: "nonoptional",
         input: void 0,
-        path: [key]
+        path: [key2]
       });
     }
     return;
   }
   if (result.value === void 0) {
     if (isPresent || optin === "defaulted" && !isOptionalOut) {
-      final.value[key] = void 0;
+      final.value[key2] = void 0;
     }
   } else {
-    final.value[key] = result.value;
+    final.value[key2] = result.value;
   }
 }
 function normalizeDef(def) {
@@ -2371,28 +2371,28 @@ function handleCatchall(proms, input2, payload, ctx, def, inst, abortEarly) {
   const optin = _catchall.optin;
   const optout = _catchall.optout;
   let seen = 0;
-  for (const key in input2) {
+  for (const key2 in input2) {
     if (abortEarly && payload.issues.length !== seen) {
       if (aborted(payload, seen))
         break;
       seen = payload.issues.length;
     }
-    if (keySet.has(key))
+    if (keySet.has(key2))
       continue;
-    if (key === "__proto__") {
+    if (key2 === "__proto__") {
       if (t2 === "never")
-        unrecognized.push(key);
+        unrecognized.push(key2);
       continue;
     }
     if (t2 === "never") {
-      unrecognized.push(key);
+      unrecognized.push(key2);
       continue;
     }
-    const r = _catchall.run({ value: input2[key], issues: [] }, ctx);
+    const r = _catchall.run({ value: input2[key2], issues: [] }, ctx);
     if (r instanceof Promise) {
-      proms.push(r.then((r2) => handlePropertyResult(r2, payload, key, input2, optin, optout)));
+      proms.push(r.then((r2) => handlePropertyResult(r2, payload, key2, input2, optin, optout)));
     } else {
-      handlePropertyResult(r, payload, key, input2, optin, optout);
+      handlePropertyResult(r, payload, key2, input2, optin, optout);
     }
   }
   if (unrecognized.length) {
@@ -2499,21 +2499,21 @@ function mergeValues(a, b) {
   }
   if (isPlainObject(a) && isPlainObject(b)) {
     const bKeys = Object.keys(b);
-    const sharedKeys = Object.keys(a).filter((key) => bKeys.indexOf(key) !== -1);
+    const sharedKeys = Object.keys(a).filter((key2) => bKeys.indexOf(key2) !== -1);
     const newObj = { ...a, ...b };
     if (Object.prototype.hasOwnProperty.call(newObj, "__proto__"))
       delete newObj.__proto__;
-    for (const key of sharedKeys) {
-      if (key === "__proto__")
+    for (const key2 of sharedKeys) {
+      if (key2 === "__proto__")
         continue;
-      const sharedValue = mergeValues(a[key], b[key]);
+      const sharedValue = mergeValues(a[key2], b[key2]);
       if (!sharedValue.valid) {
         return {
           valid: false,
-          mergeErrorPath: [key, ...sharedValue.mergeErrorPath]
+          mergeErrorPath: [key2, ...sharedValue.mergeErrorPath]
         };
       }
-      newObj[key] = sharedValue.data;
+      newObj[key2] = sharedValue.data;
     }
     return { valid: true, data: newObj };
   }
@@ -2589,9 +2589,9 @@ function handleIntersectionResults(result, left2, right) {
   result.value = merged.data;
   return result;
 }
-function getTupleOptStart(items, key) {
+function getTupleOptStart(items, key2) {
   for (let i = items.length - 1; i >= 0; i--) {
-    const omittable = key === "optin" ? items[i]._zod.optin !== void 0 : items[i]._zod.optout === "optional";
+    const omittable = key2 === "optin" ? items[i]._zod.optin !== void 0 : items[i]._zod.optout === "optional";
     if (!omittable)
       return i + 1;
   }
@@ -2629,10 +2629,10 @@ function handleTupleResults(itemResults, final, items, input2, optoutStart) {
   }
   return final;
 }
-function handleMapResult(keyResult, valueResult, final, key, input2, inst, ctx) {
+function handleMapResult(keyResult, valueResult, final, key2, input2, inst, ctx) {
   if (keyResult.issues.length) {
-    if (propertyKeyTypes.has(typeof key)) {
-      final.issues.push(...prefixIssues(key, keyResult.issues));
+    if (propertyKeyTypes.has(typeof key2)) {
+      final.issues.push(...prefixIssues(key2, keyResult.issues));
     } else {
       final.issues.push({
         code: "invalid_key",
@@ -2644,15 +2644,15 @@ function handleMapResult(keyResult, valueResult, final, key, input2, inst, ctx) 
     }
   }
   if (valueResult.issues.length) {
-    if (propertyKeyTypes.has(typeof key)) {
-      final.issues.push(...prefixIssues(key, valueResult.issues));
+    if (propertyKeyTypes.has(typeof key2)) {
+      final.issues.push(...prefixIssues(key2, valueResult.issues));
     } else {
       final.issues.push({
         origin: "map",
         code: "invalid_element",
         input: input2,
         inst,
-        key,
+        key: key2,
         issues: valueResult.issues.map((iss) => finalizeIssue(iss, ctx, config()))
       });
     }
@@ -3473,16 +3473,16 @@ var init_schemas = __esm({
       defineLazyInternal(inst, "propValues", (zod) => {
         const shape = zod.def.shape;
         const propValues = {};
-        for (const key in shape) {
-          const field = shape[key]._zod;
+        for (const key2 in shape) {
+          const field = shape[key2]._zod;
           if (field.values) {
-            if (!Object.prototype.hasOwnProperty.call(propValues, key)) {
-              assignProp(propValues, key, /* @__PURE__ */ new Set());
+            if (!Object.prototype.hasOwnProperty.call(propValues, key2)) {
+              assignProp(propValues, key2, /* @__PURE__ */ new Set());
             }
             for (const v of field.values)
-              propValues[key].add(v);
+              propValues[key2].add(v);
             if (field.optin !== void 0)
-              propValues[key].add(void 0);
+              propValues[key2].add(void 0);
           }
         }
         return propValues;
@@ -3509,22 +3509,22 @@ var init_schemas = __esm({
         const shape = value.shape;
         const abortEarly = ctx?.abortEarly;
         let seen = payload.issues.length;
-        for (const key of value.allKeys) {
+        for (const key2 of value.allKeys) {
           if (abortEarly && payload.issues.length !== seen) {
             if (aborted(payload, seen))
               break;
             seen = payload.issues.length;
           }
-          if (key === "__proto__")
+          if (key2 === "__proto__")
             continue;
-          const el = shape[key];
+          const el = shape[key2];
           const optin = el._zod.optin;
           const optout = el._zod.optout;
-          const r = el._zod.run({ value: input2[key], issues: [] }, ctx);
+          const r = el._zod.run({ value: input2[key2], issues: [] }, ctx);
           if (r instanceof Promise) {
-            proms.push(r.then((r2) => handlePropertyResult(r2, payload, key, input2, optin, optout)));
+            proms.push(r.then((r2) => handlePropertyResult(r2, payload, key2, input2, optin, optout)));
           } else {
-            handlePropertyResult(r, payload, key, input2, optin, optout);
+            handlePropertyResult(r, payload, key2, input2, optin, optout);
           }
         }
         if (!catchall) {
@@ -3558,17 +3558,17 @@ var init_schemas = __esm({
         doc.write(`const input = payload.value;`);
         const ids = /* @__PURE__ */ Object.create(null);
         let counter = 0;
-        for (const key of normalized.allKeys) {
-          ids[key] = `key_${counter++}`;
+        for (const key2 of normalized.allKeys) {
+          ids[key2] = `key_${counter++}`;
         }
         doc.write(memo2 ? `const newResult = memo.alloc(inst, payload, {}, ctx);` : `const newResult = {};`);
-        for (const key of normalized.allKeys) {
-          if (key === "__proto__")
+        for (const key2 of normalized.allKeys) {
+          if (key2 === "__proto__")
             continue;
-          const id = ids[key];
-          const k = typeof key === "symbol" ? `syms[${syms.indexOf(key)}]` : esc(key);
+          const id = ids[key2];
+          const k = typeof key2 === "symbol" ? `syms[${syms.indexOf(key2)}]` : esc(key2);
           const isPresent = `${k} in input`;
-          const schema = shape[key];
+          const schema = shape[key2];
           const optin = schema?._zod?.optin;
           const isOptionalIn = optin !== void 0;
           const isOptionalOut = schema?._zod?.optout === "optional";
@@ -3917,12 +3917,12 @@ var init_schemas = __esm({
         if (values && !def.partial) {
           payload.value = memo2 ? memo2.alloc(inst, payload, {}, ctx) : {};
           const recordKeys = /* @__PURE__ */ new Set();
-          for (const key of values) {
-            if (typeof key === "string" || typeof key === "number" || typeof key === "symbol") {
-              recordKeys.add(typeof key === "number" ? key.toString() : key);
-              if (key === "__proto__")
+          for (const key2 of values) {
+            if (typeof key2 === "string" || typeof key2 === "number" || typeof key2 === "symbol") {
+              recordKeys.add(typeof key2 === "number" ? key2.toString() : key2);
+              if (key2 === "__proto__")
                 continue;
-              const keyResult = def.keyType._zod.run({ value: key, issues: [] }, ctx);
+              const keyResult = def.keyType._zod.run({ value: key2, issues: [] }, ctx);
               if (keyResult instanceof Promise) {
                 throw new Error("Async schemas not supported in object keys currently");
               }
@@ -3931,8 +3931,8 @@ var init_schemas = __esm({
                   code: "invalid_key",
                   origin: "record",
                   issues: keyResult.issues.map((iss) => finalizeIssue(iss, ctx, config())),
-                  input: key,
-                  path: [key],
+                  input: key2,
+                  path: [key2],
                   inst
                 });
                 continue;
@@ -3940,32 +3940,32 @@ var init_schemas = __esm({
               const outKey = keyResult.value;
               if (outKey === "__proto__")
                 continue;
-              const result = def.valueType._zod.run({ value: input2[key], issues: [] }, ctx);
+              const result = def.valueType._zod.run({ value: input2[key2], issues: [] }, ctx);
               if (result instanceof Promise) {
                 proms.push(result.then((result2) => {
                   if (result2.issues.length) {
-                    payload.issues.push(...prefixIssues(key, result2.issues));
+                    payload.issues.push(...prefixIssues(key2, result2.issues));
                   }
                   payload.value[outKey] = result2.value;
                 }));
               } else {
                 if (result.issues.length) {
-                  payload.issues.push(...prefixIssues(key, result.issues));
+                  payload.issues.push(...prefixIssues(key2, result.issues));
                 }
                 payload.value[outKey] = result.value;
               }
             }
           }
           let unrecognized;
-          for (const key in input2) {
-            if (!recordKeys.has(key)) {
+          for (const key2 in input2) {
+            if (!recordKeys.has(key2)) {
               if (def.mode === "loose") {
-                if (key === "__proto__")
+                if (key2 === "__proto__")
                   continue;
-                payload.value[key] = input2[key];
+                payload.value[key2] = input2[key2];
               } else {
                 unrecognized = unrecognized ?? [];
-                unrecognized.push(key);
+                unrecognized.push(key2);
               }
             }
           }
@@ -3981,18 +3981,18 @@ var init_schemas = __esm({
         } else {
           payload.value = memo2 ? memo2.alloc(inst, payload, {}, ctx) : {};
           let unrecognized;
-          for (const key of Reflect.ownKeys(input2)) {
-            if (key === "__proto__")
+          for (const key2 of Reflect.ownKeys(input2)) {
+            if (key2 === "__proto__")
               continue;
-            if (!Object.prototype.propertyIsEnumerable.call(input2, key))
+            if (!Object.prototype.propertyIsEnumerable.call(input2, key2))
               continue;
-            let keyResult = def.keyType._zod.run({ value: key, issues: [] }, ctx);
+            let keyResult = def.keyType._zod.run({ value: key2, issues: [] }, ctx);
             if (keyResult instanceof Promise) {
               throw new Error("Async schemas not supported in object keys currently");
             }
-            const checkNumericKey = typeof key === "string" && number.test(key) && keyResult.issues.length;
+            const checkNumericKey = typeof key2 === "string" && number.test(key2) && keyResult.issues.length;
             if (checkNumericKey) {
-              const retryResult = def.keyType._zod.run({ value: Number(key), issues: [] }, ctx);
+              const retryResult = def.keyType._zod.run({ value: Number(key2), issues: [] }, ctx);
               if (retryResult instanceof Promise) {
                 throw new Error("Async schemas not supported in object keys currently");
               }
@@ -4002,17 +4002,17 @@ var init_schemas = __esm({
             }
             if (keyResult.issues.length) {
               if (def.mode === "loose") {
-                payload.value[key] = input2[key];
+                payload.value[key2] = input2[key2];
               } else if (values) {
                 unrecognized = unrecognized ?? [];
-                unrecognized.push(key);
+                unrecognized.push(key2);
               } else {
                 payload.issues.push({
                   code: "invalid_key",
                   origin: "record",
                   issues: keyResult.issues.map((iss) => finalizeIssue(iss, ctx, config())),
-                  input: key,
-                  path: [key],
+                  input: key2,
+                  path: [key2],
                   inst
                 });
               }
@@ -4021,17 +4021,17 @@ var init_schemas = __esm({
             const outKey = keyResult.value;
             if (outKey === "__proto__")
               continue;
-            const result = def.valueType._zod.run({ value: input2[key], issues: [] }, ctx);
+            const result = def.valueType._zod.run({ value: input2[key2], issues: [] }, ctx);
             if (result instanceof Promise) {
               proms.push(result.then((result2) => {
                 if (result2.issues.length) {
-                  payload.issues.push(...prefixIssues(key, result2.issues));
+                  payload.issues.push(...prefixIssues(key2, result2.issues));
                 }
                 payload.value[outKey] = result2.value;
               }));
             } else {
               if (result.issues.length) {
-                payload.issues.push(...prefixIssues(key, result.issues));
+                payload.issues.push(...prefixIssues(key2, result.issues));
               }
               payload.value[outKey] = result.value;
             }
@@ -4071,20 +4071,20 @@ var init_schemas = __esm({
         payload.value = memo2 ? memo2.alloc(inst, payload, /* @__PURE__ */ new Map(), ctx) : /* @__PURE__ */ new Map();
         const abortEarly = ctx?.abortEarly;
         let seen = payload.issues.length;
-        for (const [key, value] of input2) {
+        for (const [key2, value] of input2) {
           if (abortEarly && payload.issues.length !== seen) {
             if (aborted(payload, seen))
               break;
             seen = payload.issues.length;
           }
-          const keyResult = def.keyType._zod.run({ value: key, issues: [] }, ctx);
+          const keyResult = def.keyType._zod.run({ value: key2, issues: [] }, ctx);
           const valueResult = def.valueType._zod.run({ value, issues: [] }, ctx);
           if (keyResult instanceof Promise || valueResult instanceof Promise) {
             proms.push(Promise.all([keyResult, valueResult]).then(([keyResult2, valueResult2]) => {
-              handleMapResult(keyResult2, valueResult2, payload, key, input2, inst, ctx);
+              handleMapResult(keyResult2, valueResult2, payload, key2, input2, inst, ctx);
             }));
           } else {
-            handleMapResult(keyResult, valueResult, payload, key, input2, inst, ctx);
+            handleMapResult(keyResult, valueResult, payload, key2, input2, inst, ctx);
           }
         }
         if (proms.length)
@@ -4605,8 +4605,8 @@ function isRecursive(inst, stack, resolve3) {
   };
   const shape = (sh, spread) => {
     let answer = NONE;
-    for (const key of Reflect.ownKeys(sh)) {
-      const desc = Object.getOwnPropertyDescriptor(sh, key);
+    for (const key2 of Reflect.ownKeys(sh)) {
+      const desc = Object.getOwnPropertyDescriptor(sh, key2);
       if (spread && !desc.enumerable)
         continue;
       const child = desc.get ? ASSUMED : desc.value?._zod ? isRecursive(desc.value, stack, resolve3) : NONE;
@@ -4702,8 +4702,8 @@ function isRecursive(inst, stack, resolve3) {
       break;
     default: {
       kind;
-      for (const key in def) {
-        const desc = Object.getOwnPropertyDescriptor(def, key);
+      for (const key2 in def) {
+        const desc = Object.getOwnPropertyDescriptor(def, key2);
         if (!desc || desc.get)
           continue;
         const value = desc.value;
@@ -7490,8 +7490,8 @@ var init_he = __esm({
           case "invalid_union":
             return "קלט לא תקין";
           case "invalid_element": {
-            const place3 = withDefinite(issue2.origin ?? "array");
-            return `ערך לא תקין ב${place3}`;
+            const place4 = withDefinite(issue2.origin ?? "array");
+            return `ערך לא תקין ב${place4}`;
           }
           default:
             return `קלט לא תקין`;
@@ -9019,11 +9019,11 @@ var init_ko = __esm({
 // node_modules/zod/v4/locales/lt.js
 function getUnitTypeFromNumber(number5) {
   const abs = Math.abs(number5);
-  const last = abs % 10;
-  const last2 = abs % 100;
-  if (last2 >= 11 && last2 <= 19 || last === 0)
+  const last2 = abs % 10;
+  const last22 = abs % 100;
+  if (last22 >= 11 && last22 <= 19 || last2 === 0)
     return "many";
-  if (last === 1)
+  if (last2 === 1)
     return "one";
   return "few";
 }
@@ -13022,12 +13022,12 @@ function compileFn(schema, options) {
   doc.write(outputAccessor === null ? `return true;` : `return ${outputAccessor};`);
   const constantNames = ["INVALID", ...ctx.constants.keys()];
   const constantValues = [INVALID, ...ctx.constants.values()];
-  const code2 = doc.content.join("\n");
+  const code3 = doc.content.join("\n");
   const fullCode = options?.debug ? constantNames.length > 0 ? `// Constants: ${constantNames.join(", ")}
-${code2}` : code2 : "";
+${code3}` : code3 : "";
   const F = Function;
   const factoryCode = `return (input) => {
-${code2}
+${code3}
 }`;
   let fn;
   try {
@@ -13277,11 +13277,11 @@ function generatePropertiesChecks(doc, ctx, def, accessor) {
   }
   doc.write(`if (${accessor} == null) return INVALID;`);
   const shape = def.shape;
-  for (const key of Reflect.ownKeys(shape)) {
-    const keyExpr = typeof key === "symbol" ? addConstant(ctx, key) : esc(key);
+  for (const key2 of Reflect.ownKeys(shape)) {
+    const keyExpr = typeof key2 === "symbol" ? addConstant(ctx, key2) : esc(key2);
     const inputVar = newVar(ctx);
     doc.write(`const ${inputVar} = ${accessor}[${keyExpr}];`);
-    compileChild(doc, ctx, shape[key], inputVar, false);
+    compileChild(doc, ctx, shape[key2], inputVar, false);
   }
 }
 function generatePropertyCheck(doc, ctx, def, accessor) {
@@ -13648,9 +13648,9 @@ function generateObjectCheck(doc, ctx, schema, accessor, buildsValue = true) {
     throw new ZodCompileUnsupportedError('object shape key "__proto__"');
   }
   const propOutputs = /* @__PURE__ */ new Map();
-  for (const key of allKeys) {
-    const propSchema = propShape[key];
-    const kx = keyExpr(key);
+  for (const key2 of allKeys) {
+    const propSchema = propShape[key2];
+    const kx = keyExpr(key2);
     const inputVar = newVar(ctx);
     doc.write(`const ${inputVar} = ${accessor}[${kx}];`);
     if (propSchema._zod.optin !== void 0) {
@@ -13671,14 +13671,14 @@ function generateObjectCheck(doc, ctx, schema, accessor, buildsValue = true) {
       } else {
         doc.write(`if (${outputVar2} === INVALID) return INVALID;`);
       }
-      propOutputs.set(key, outputVar2);
+      propOutputs.set(key2, outputVar2);
     } else {
       if (requiresPresenceCheck(propSchema)) {
         doc.write(`if (!(${kx} in ${accessor})) return INVALID;`);
       }
       const outputAccessor = compileChild(doc, ctx, propSchema, inputVar, buildsValue);
       if (outputAccessor !== null)
-        propOutputs.set(key, outputAccessor);
+        propOutputs.set(key2, outputAccessor);
     }
   }
   const catchall = def.catchall;
@@ -14099,9 +14099,9 @@ function generateTupleCheck(doc, ctx, schema, accessor) {
   }
   return outputVar;
 }
-function getTupleOptStart2(items, key) {
+function getTupleOptStart2(items, key2) {
   for (let i = items.length - 1; i >= 0; i--) {
-    const omittable = key === "optin" ? items[i]._zod.optin !== void 0 : items[i]._zod.optout === "optional";
+    const omittable = key2 === "optin" ? items[i]._zod.optin !== void 0 : items[i]._zod.optout === "optional";
     if (!omittable)
       return i + 1;
   }
@@ -14231,16 +14231,16 @@ function generateRecordCheck(doc, ctx, schema, accessor) {
   const keyValues = recordDef.partial ? void 0 : def.keyType._zod.values;
   if (keyValues) {
     const inputKeys = [];
-    for (const key of keyValues) {
-      if (!(typeof key === "string" || typeof key === "number" || typeof key === "symbol")) {
-        throw new ZodCompileUnsupportedError(`record key value ${String(key)}`);
+    for (const key2 of keyValues) {
+      if (!(typeof key2 === "string" || typeof key2 === "number" || typeof key2 === "symbol")) {
+        throw new ZodCompileUnsupportedError(`record key value ${String(key2)}`);
       }
-      const inputKey = typeof key === "number" ? key.toString() : key;
+      const inputKey = typeof key2 === "number" ? key2.toString() : key2;
       if (inputKey === "__proto__") {
         throw new ZodCompileUnsupportedError('record key "__proto__"');
       }
       inputKeys.push(inputKey);
-      const keyConst = addConstant(ctx, key);
+      const keyConst = addConstant(ctx, key2);
       const outKey = generateCheck(doc, ctx, def.keyType, keyConst);
       const valueVar = newVar(ctx);
       doc.write(`const ${valueVar} = ${accessor}[${literalPropertyKey(ctx, inputKey)}];`);
@@ -14318,10 +14318,10 @@ function emitOwnKeys(doc, ctx, accessor, kVar, body, onSymbol) {
   });
   doc.write(`}`);
 }
-function literalPropertyKey(ctx, key) {
-  if (typeof key === "string")
-    return esc(key);
-  return addConstant(ctx, key);
+function literalPropertyKey(ctx, key2) {
+  if (typeof key2 === "string")
+    return esc(key2);
+  return addConstant(ctx, key2);
 }
 function generateMapCheck(doc, ctx, schema, accessor) {
   const def = schema._zod.def;
@@ -15619,9 +15619,9 @@ var init_api = __esm({
 // node_modules/zod/v4/core/to-json-schema.js
 function assignProps(target, ...sources) {
   for (const source of sources) {
-    for (const key of Reflect.ownKeys(source)) {
-      if (Object.prototype.propertyIsEnumerable.call(source, key)) {
-        assignProp(target, key, source[key]);
+    for (const key2 of Reflect.ownKeys(source)) {
+      if (Object.prototype.propertyIsEnumerable.call(source, key2)) {
+        assignProp(target, key2, source[key2]);
       }
     }
   }
@@ -15767,8 +15767,8 @@ function extractDefs(ctx, schema) {
     if (defId)
       seen.defId = defId;
     const schema2 = seen.schema;
-    for (const key in schema2) {
-      delete schema2[key];
+    for (const key2 in schema2) {
+      delete schema2[key2];
     }
     schema2.$ref = ref;
   };
@@ -15847,8 +15847,8 @@ function foldObjects(members2) {
   for (const member of members2) {
     if (typeof member !== "object" || member.type !== "object")
       return null;
-    for (const key in member) {
-      if (!FOLDABLE_KEYS.has(key))
+    for (const key2 in member) {
+      if (!FOLDABLE_KEYS.has(key2))
         return null;
     }
     objects.push(member);
@@ -15856,22 +15856,22 @@ function foldObjects(members2) {
   const properties = {};
   const required2 = /* @__PURE__ */ new Set();
   for (const object2 of objects) {
-    for (const key in object2.properties) {
-      if (Object.prototype.hasOwnProperty.call(properties, key))
+    for (const key2 in object2.properties) {
+      if (Object.prototype.hasOwnProperty.call(properties, key2))
         continue;
       const parts3 = [];
       for (const other of objects) {
-        const part = other.properties?.[key] ?? undeclaredConstraint(other);
+        const part = other.properties?.[key2] ?? undeclaredConstraint(other);
         if (part === null || part === void 0)
           continue;
         if (!parts3.some((seen) => JSON.stringify(seen) === JSON.stringify(part)))
           parts3.push(part);
       }
       const merged = parts3.length === 1 ? parts3[0] : foldObjects(parts3) ?? { allOf: parts3 };
-      assignProp(properties, key, merged);
+      assignProp(properties, key2, merged);
     }
-    for (const key of object2.required ?? [])
-      required2.add(key);
+    for (const key2 of object2.required ?? [])
+      required2.add(key2);
   }
   const folded = { type: "object", properties };
   if (required2.size)
@@ -15896,8 +15896,8 @@ function foldIntersection(json2) {
   const allOf = json2.allOf;
   if (!Array.isArray(allOf) || allOf.length < 2)
     return;
-  for (const key of FOLDABLE_KEYS)
-    if (key in json2)
+  for (const key2 of FOLDABLE_KEYS)
+    if (key2 in json2)
       return;
   const unions = allOf.filter((m) => UNION_KEYS.some((k) => Array.isArray(m[k])));
   let folded = null;
@@ -15944,20 +15944,20 @@ function finalize(ctx, schema) {
       assignProps(schema2, _cached);
       const isParentRef = zodSchema._zod.parent === ref;
       if (isParentRef) {
-        for (const key in schema2) {
-          if (key === "$ref" || key === "allOf")
+        for (const key2 in schema2) {
+          if (key2 === "$ref" || key2 === "allOf")
             continue;
-          if (!(key in _cached)) {
-            delete schema2[key];
+          if (!(key2 in _cached)) {
+            delete schema2[key2];
           }
         }
       }
       if (refSchema.$ref && refSeen.def) {
-        for (const key in schema2) {
-          if (key === "$ref" || key === "allOf")
+        for (const key2 in schema2) {
+          if (key2 === "$ref" || key2 === "allOf")
             continue;
-          if (key in refSeen.def && JSON.stringify(schema2[key]) === JSON.stringify(refSeen.def[key])) {
-            delete schema2[key];
+          if (key2 in refSeen.def && JSON.stringify(schema2[key2]) === JSON.stringify(refSeen.def[key2])) {
+            delete schema2[key2];
           }
         }
       }
@@ -15969,11 +15969,11 @@ function finalize(ctx, schema) {
       if (parentSeen?.schema.$ref) {
         schema2.$ref = parentSeen.schema.$ref;
         if (parentSeen.def) {
-          for (const key in schema2) {
-            if (key === "$ref" || key === "allOf")
+          for (const key2 in schema2) {
+            if (key2 === "$ref" || key2 === "allOf")
               continue;
-            if (key in parentSeen.def && JSON.stringify(schema2[key]) === JSON.stringify(parentSeen.def[key])) {
-              delete schema2[key];
+            if (key2 in parentSeen.def && JSON.stringify(schema2[key2]) === JSON.stringify(parentSeen.def[key2])) {
+              delete schema2[key2];
             }
           }
         }
@@ -16106,8 +16106,8 @@ function isTransforming(_schema, _ctx) {
     return isTransforming(def.in, ctx) || isTransforming(def.out, ctx);
   }
   if (def.type === "object") {
-    for (const key in def.shape) {
-      if (isTransforming(def.shape[key], ctx))
+    for (const key2 in def.shape) {
+      if (isTransforming(def.shape[key2], ctx))
         return true;
     }
     return false;
@@ -16284,9 +16284,9 @@ function toJSONSchema(input2, params) {
     };
     ctx2.external = external;
     for (const entry of registry2._idmap.entries()) {
-      const [key, schema] = entry;
+      const [key2, schema] = entry;
       extractDefs(ctx2, schema);
-      assignProp(schemas, key, finalize(ctx2, schema));
+      assignProp(schemas, key2, finalize(ctx2, schema));
     }
     if (Object.keys(defs).length > 0) {
       const defsSegment = ctx2.target === "draft-2020-12" ? "$defs" : "definitions";
@@ -16308,13 +16308,13 @@ var init_json_schema_processors = __esm({
     init_schemas();
     init_to_json_schema();
     init_util();
-    narrowMin = (agg, key, value) => {
-      if (agg[key] === void 0 || value > agg[key])
-        agg[key] = value;
+    narrowMin = (agg, key2, value) => {
+      if (agg[key2] === void 0 || value > agg[key2])
+        agg[key2] = value;
     };
-    narrowMax = (agg, key, value) => {
-      if (agg[key] === void 0 || value < agg[key])
-        agg[key] = value;
+    narrowMax = (agg, key2, value) => {
+      if (agg[key2] === void 0 || value < agg[key2])
+        agg[key2] = value;
     };
     narrowBoth = (agg, value) => {
       narrowMin(agg, "minimum", value);
@@ -16614,17 +16614,17 @@ var init_json_schema_processors = __esm({
       }
       json2.type = "object";
       json2.properties = {};
-      for (const key in shape) {
-        assignProp(json2.properties, key, processSchema(shape[key], ctx, {
+      for (const key2 in shape) {
+        assignProp(json2.properties, key2, processSchema(shape[key2], ctx, {
           ...params,
-          path: [...params.path, "properties", key]
+          path: [...params.path, "properties", key2]
         }));
       }
       const requiredKeys = [];
-      for (const key of Object.keys(shape)) {
-        const field = def.shape[key];
+      for (const key2 of Object.keys(shape)) {
+        const field = def.shape[key2];
         if (ctx.io === "input" ? inputOptin(field) === void 0 : field._zod.optout === void 0) {
-          requiredKeys.push(key);
+          requiredKeys.push(key2);
         }
       }
       if (requiredKeys.length > 0) {
@@ -17383,17 +17383,17 @@ var init_checks2 = __esm({
 });
 
 // node_modules/zod/v4/classic/errors.js
-function _lazyMethod(proto, key, make) {
-  Object.defineProperty(proto, key, {
+function _lazyMethod(proto, key2, make) {
+  Object.defineProperty(proto, key2, {
     configurable: true,
     enumerable: false,
     get() {
       const value = make(this);
-      Object.defineProperty(this, key, { value, configurable: true, writable: true });
+      Object.defineProperty(this, key2, { value, configurable: true, writable: true });
       return value;
     },
     set(value) {
-      Object.defineProperty(this, key, { value, configurable: true, writable: true });
+      Object.defineProperty(this, key2, { value, configurable: true, writable: true });
     }
   });
 }
@@ -19208,11 +19208,11 @@ function resolveRef(ref, ctx) {
   }
   const defsKey = ctx.version === "draft-2020-12" ? "$defs" : "definitions";
   if (path[0] === defsKey) {
-    const key = path[1] === void 0 ? void 0 : decodeJSONPointerSegment(path[1]);
-    if (!key || !ctx.defs[key]) {
+    const key2 = path[1] === void 0 ? void 0 : decodeJSONPointerSegment(path[1]);
+    if (!key2 || !ctx.defs[key2]) {
       throw new Error(`Reference not found: ${ref}`);
     }
-    return ctx.defs[key];
+    return ctx.defs[key2];
   }
   throw new Error(`Reference not found: ${ref}`);
 }
@@ -19247,16 +19247,16 @@ function checkObjectGuards(objectSchema, guards) {
       });
     }
     if (guards.keySchema) {
-      for (const key of keys) {
-        const result = guards.keySchema.safeParse(key);
+      for (const key2 of keys) {
+        const result = guards.keySchema.safeParse(key2);
         if (result.success)
           continue;
         payload.issues.push({
           code: "invalid_key",
           origin: "record",
           issues: result.error.issues,
-          input: key,
-          path: [key],
+          input: key2,
+          path: [key2],
           continue: true
         });
       }
@@ -19281,20 +19281,20 @@ function canonicalKey(value, seen) {
     if (Array.isArray(value)) {
       const parts4 = [];
       for (const item of value) {
-        const key = canonicalKey(item, seen);
-        if (key === null)
+        const key2 = canonicalKey(item, seen);
+        if (key2 === null)
           return null;
-        parts4.push(key);
+        parts4.push(key2);
       }
       return `a${parts4.length}:[${parts4.join(",")}]`;
     }
     const keys = Object.keys(value).sort();
     const parts3 = [];
     for (const k of keys) {
-      const key = canonicalKey(value[k], seen);
-      if (key === null)
+      const key2 = canonicalKey(value[k], seen);
+      if (key2 === null)
         return null;
-      parts3.push(`${k.length}:${k}=${key}`);
+      parts3.push(`${k.length}:${k}=${key2}`);
     }
     return `o${parts3.length}:{${parts3.join(",")}}`;
   } finally {
@@ -19308,10 +19308,10 @@ function containsRef(value) {
     return value.some(containsRef);
   if (typeof value.$ref === "string")
     return true;
-  return Object.entries(value).some(([key, sub]) => {
-    if (SCHEMA_KEYWORDS.has(key))
+  return Object.entries(value).some(([key2, sub]) => {
+    if (SCHEMA_KEYWORDS.has(key2))
       return containsRef(sub);
-    if (!SCHEMA_MAP_KEYWORDS.has(key) || typeof sub !== "object" || sub === null)
+    if (!SCHEMA_MAP_KEYWORDS.has(key2) || typeof sub !== "object" || sub === null)
       return false;
     return Object.values(sub).some(containsRef);
   });
@@ -19327,12 +19327,12 @@ function checkArrayGuards(arraySchema, guards) {
     if (guards.uniqueItems === true) {
       const firstSeen = /* @__PURE__ */ new Map();
       for (let i = 0; i < items.length; i++) {
-        const key = canonicalKey(items[i], /* @__PURE__ */ new Set());
-        if (key === null)
+        const key2 = canonicalKey(items[i], /* @__PURE__ */ new Set());
+        if (key2 === null)
           continue;
-        const first = firstSeen.get(key);
+        const first = firstSeen.get(key2);
         if (first === void 0) {
-          firstSeen.set(key, i);
+          firstSeen.set(key2, i);
           continue;
         }
         payload.issues.push({
@@ -19570,9 +19570,9 @@ function convertBaseSchema(schema, ctx) {
       const properties = schema.properties || {};
       const requiredSet = new Set(schema.required || []);
       const additionalSchema = typeof schema.additionalProperties === "object" ? convertSchema(schema.additionalProperties, ctx) : void 0;
-      for (const [key, propSchema] of Object.entries(properties)) {
+      for (const [key2, propSchema] of Object.entries(properties)) {
         const propZodSchema = convertSchema(propSchema, ctx);
-        assignProp(shape, key, requiredSet.has(key) ? propZodSchema : propZodSchema.optional());
+        assignProp(shape, key2, requiredSet.has(key2) ? propZodSchema : propZodSchema.optional());
       }
       if (schema.patternProperties) {
         const patternProps = schema.patternProperties;
@@ -19607,12 +19607,12 @@ function convertBaseSchema(schema, ctx) {
             if (!isPlainObject(payload.value))
               return;
             const unrecognized = [];
-            for (const key of Object.keys(payload.value)) {
-              if (propertyKeys.includes(key))
+            for (const key2 of Object.keys(payload.value)) {
+              if (propertyKeys.includes(key2))
                 continue;
-              if (patterns.some((regex) => regex.test(key)))
+              if (patterns.some((regex) => regex.test(key2)))
                 continue;
-              unrecognized.push(key);
+              unrecognized.push(key2);
             }
             if (unrecognized.length) {
               payload.issues.push({
@@ -19743,38 +19743,38 @@ function convertSchema(schema, ctx) {
   }
   const extraMeta = {};
   const coreMetadataKeys = ["$id", "id", "$comment", "$anchor", "$vocabulary", "$dynamicRef", "$dynamicAnchor"];
-  for (const key of coreMetadataKeys) {
-    if (key in schema) {
-      extraMeta[key] = schema[key];
+  for (const key2 of coreMetadataKeys) {
+    if (key2 in schema) {
+      extraMeta[key2] = schema[key2];
     }
   }
   const contentMetadataKeys = ["contentEncoding", "contentMediaType", "contentSchema"];
-  for (const key of contentMetadataKeys) {
-    if (key in schema) {
-      extraMeta[key] = schema[key];
+  for (const key2 of contentMetadataKeys) {
+    if (key2 in schema) {
+      extraMeta[key2] = schema[key2];
     }
   }
   if (schema.type === "object" && schema.$ref === void 0) {
     if (schema.propertyNames !== void 0 && !containsRef(schema.propertyNames)) {
       extraMeta.propertyNames = schema.propertyNames;
     }
-    for (const key of ["minProperties", "maxProperties"]) {
-      if (schema[key] !== void 0)
-        extraMeta[key] = schema[key];
+    for (const key2 of ["minProperties", "maxProperties"]) {
+      if (schema[key2] !== void 0)
+        extraMeta[key2] = schema[key2];
     }
   }
   if (schema.type === "array" && schema.$ref === void 0) {
     if (schema.contains !== void 0 && !containsRef(schema.contains)) {
       extraMeta.contains = schema.contains;
     }
-    for (const key of ["uniqueItems", "minContains", "maxContains"]) {
-      if (schema[key] !== void 0)
-        extraMeta[key] = schema[key];
+    for (const key2 of ["uniqueItems", "minContains", "maxContains"]) {
+      if (schema[key2] !== void 0)
+        extraMeta[key2] = schema[key2];
     }
   }
-  for (const key of Object.keys(schema)) {
-    if (!RECOGNIZED_KEYS.has(key)) {
-      assignProp(extraMeta, key, schema[key]);
+  for (const key2 of Object.keys(schema)) {
+    if (!RECOGNIZED_KEYS.has(key2)) {
+      assignProp(extraMeta, key2, schema[key2]);
     }
   }
   if (Object.keys(extraMeta).length > 0) {
@@ -20524,11 +20524,14 @@ var init_device = __esm({
 });
 
 // packages/contract/src/compute.ts
-var asked, computeOpen;
+var asked, computeOpen, liveOpen, isCache, fontHosts;
 var init_compute = __esm({
   "packages/contract/src/compute.ts"() {
     asked = globalThis.process?.env?.COMPUTE_OPEN;
     computeOpen = asked === "1";
+    liveOpen = computeOpen && globalThis.process?.env?.COMPUTE_LIVE === "1";
+    isCache = (path) => /(^|\/)(node_modules|\.git|\.cache|\.turbo|\.parcel-cache|\.next\/(cache|trace[\w-]*|diagnostics)|\.eslintcache|\.stylelintcache|[^/]*\.tsbuildinfo)(\/|$)/.test(path);
+    fontHosts = ["fonts.googleapis.com", "fonts.gstatic.com", "fonts.bunny.net"];
   }
 });
 
@@ -20672,7 +20675,7 @@ var init_compare = __esm({
 });
 
 // packages/contract/src/results.ts
-var FileName, JobFile, Box, CheckResult, Failed, PlayRun, PlayInput, PlayResult, LookInput, LookPage, LookResult, CommandInput, CommandResult;
+var FileName, JobFile, Box, CheckResult, Failed, PlayRun, PlayInput, PlayResult, LookInput, LookPage, LookResult, Back, backFile, CommandInput, CommandResult;
 var init_results = __esm({
   "packages/contract/src/results.ts"() {
     init_zod();
@@ -20745,6 +20748,11 @@ var init_results = __esm({
       moving: external_exports.boolean().optional().describe("It never stood still, so the picture shows one moment, and that can be a loading screen.")
     }).strict();
     LookResult = external_exports.object({ pages: external_exports.array(LookPage).max(100) }).strict();
+    Back = external_exports.object({
+      at: external_exports.string().max(1e3).describe("Where the project lies on the computer it came from."),
+      env: external_exports.record(external_exports.string().regex(/^[A-Za-z_]\w{0,79}$/), external_exports.string().max(500)).describe("Settings of its shell that change how a program prints. Never a key.")
+    }).strict();
+    backFile = "back.gz";
     CommandInput = external_exports.object({
       run: external_exports.string().min(1).max(4e3).describe("One shell command."),
       machine: external_exports.string().max(80).optional().describe(`Name or id of one of the user’s own machines${computeOpen ? ', or "mine" for any of them that’s awake, takes folders and has room' : ""}. Default: a fresh Linux computer in the cloud, deleted afterwards.`),
@@ -20754,7 +20762,8 @@ var init_results = __esm({
       folder: external_exports.string().max(80).optional().describe(computeOpen ? 'A folder you sent earlier (`POST /v1/folders`), for our cloud or, with "machine", for one of the user’s own machines that takes folders. Not together with "project" or "repo". It’s deleted with the job.' : "In our cloud: a folder you sent earlier (`POST /v1/folders`). It’s deleted with the job."),
       before: external_exports.string().max(1e3).optional().describe('A setup command, like "npm ci". Its time is counted separately.'),
       files: external_exports.array(external_exports.object({ path: external_exports.string().min(1).max(300), text: external_exports.string().max(2e5) }).strict()).max(50).optional().describe("Files to write there first."),
-      keep: external_exports.array(external_exports.string().min(1).max(300)).max(20).optional().describe("Files to bring back, by path or with * wildcards.")
+      keep: external_exports.array(external_exports.string().min(1).max(300)).max(20).optional().describe("Files to bring back, by path or with * wildcards."),
+      back: Back.optional().describe("Used by our own command. Leave it out.")
     }).strict();
     CommandResult = external_exports.object({ code: external_exports.number().int(), out: external_exports.string().max(1e5).describe("The end of its output."), cut: external_exports.boolean(), used: Used.optional() }).strict();
   }
@@ -20789,8 +20798,8 @@ var init_signup = __esm({
 
 // packages/contract/src/checkup.ts
 function addressIn(text4) {
-  const whole = text4.match(/https?:\/\/[^\s<>"'“”]+/gi) ?? [], bare4 = /\s/.test(text4) ? text4.match(/(?<![\w@./-])(?:[a-z0-9-]+\.)+[a-z]{2,}(?::\d+)?(?:[/?][^\s<>"'“”]*)?(?!@)/gi) ?? [] : [];
-  const one = whole.length === 1 ? whole[0] : !whole.length && bare4.length === 1 && text4.split(/\s+/).length > 2 ? bare4[0] : text4;
+  const whole2 = text4.match(/https?:\/\/[^\s<>"'“”]+/gi) ?? [], bare4 = /\s/.test(text4) ? text4.match(/(?<![\w@./-])(?:[a-z0-9-]+\.)+[a-z]{2,}(?::\d+)?(?:[/?][^\s<>"'“”]*)?(?!@)/gi) ?? [] : [];
+  const one = whole2.length === 1 ? whole2[0] : !whole2.length && bare4.length === 1 && text4.split(/\s+/).length > 2 ? bare4[0] : text4;
   return one.replace(/^[<("'“]+|[>)"'”.,;!]+$/g, "").replace(/^h?t{1,2}p(s?)[:;]?\/{1,3}(?=[^/])/i, (_, s2) => `http${s2}://`);
 }
 var phone, desk, views, viewNames, secretKinds, s, own2, n, low, also2, threw, secret, seconds, size, kinds, findingKinds, Finding, CheckAddress, NewCheck, CheckupInput, Looked, CheckupResult;
@@ -21240,16 +21249,16 @@ function grown(secrets) {
 function hider(secrets, { everyday = true } = {}) {
   const { all, long: long2, same, in64 } = lists(secrets), plain7 = long2.map(small2);
   const words3 = everyday ? all.filter((s2) => !rare(s2)).sort((a, b) => b.length - a.length).map(alone) : [];
-  const places2 = (s2) => {
-    const out = [], find2 = (text5, what, place3) => {
-      for (const w of what) for (let i = text5.indexOf(w); i >= 0; i = text5.indexOf(w, i + w.length)) out.push(place3(i, i + w.length));
+  const places = (s2) => {
+    const out = [], find2 = (text5, what, place4) => {
+      for (const w of what) for (let i = text5.indexOf(w); i >= 0; i = text5.indexOf(w, i + w.length)) out.push(place4(i, i + w.length));
     };
     find2(small2(s2), plain7, (a, b) => [a, b]);
-    const read3 = meant(s2), code2 = coded(s2);
+    const read3 = meant(s2), code3 = coded(s2);
     find2(read3.text, same, (a, b) => [read3.at(a, false), read3.at(b - 1, true)]);
-    find2(code2.text, in64, (a, b) => {
-      const to = code2.at(b - 1, true);
-      return [code2.at(a, false), to + /^[\w+/-]{0,2}={0,2}/.exec(s2.slice(to, to + 4))[0].length];
+    find2(code3.text, in64, (a, b) => {
+      const to = code3.at(b - 1, true);
+      return [code3.at(a, false), to + /^[\w+/-]{0,2}={0,2}/.exec(s2.slice(to, to + 4))[0].length];
     });
     return out;
   };
@@ -21258,7 +21267,7 @@ function hider(secrets, { everyday = true } = {}) {
     const found = [];
     if (long2.length) for (let at = 0; at < s2.length; at += PIECE) {
       const from = Math.max(0, at - BESIDE);
-      for (const [a, b] of places2(from || s2.length > PIECE ? s2.slice(from, at + PIECE + BESIDE) : s2)) found.push([a + from, b + from]);
+      for (const [a, b] of places(from || s2.length > PIECE ? s2.slice(from, at + PIECE + BESIDE) : s2)) found.push([a + from, b + from]);
     }
     let out = "", to = 0;
     for (const [a, b] of found.sort((x, y) => x[0] - y[0])) {
@@ -21327,8 +21336,8 @@ var init_hide = __esm({
     decode3 = (s2) => new TextDecoder().decode(Uint8Array.from(s2.match(/%(?:25)*[0-9a-f]{2}/gi), (x) => parseInt(x.slice(-2), 16)));
     meant = (s2) => {
       const read3 = new Read(s2).turn(/(?:%(?:25)*[0-9a-f]{2})+/gi, decode3).turn(/(?:\\{1,8}u[0-9a-f]{4})+/gi, (x) => x.match(/[0-9a-f]{4}/gi).map((c) => String.fromCharCode(parseInt(c, 16))).join("")).turn(/&(?:amp;)*(?:#\d{1,7}|#x[0-9a-f]{1,6}|[a-z]{2,8});/gi, (x) => {
-        const [, n2, h, name] = /(?:#(\d+)|#x([0-9a-f]+)|([a-z]+));$/i.exec(x), code2 = n2 ? +n2 : h ? parseInt(h, 16) : 0;
-        return name ? named2[name.toLowerCase()] ?? x : code2 <= 1114111 ? String.fromCodePoint(code2) : x;
+        const [, n2, h, name] = /(?:#(\d+)|#x([0-9a-f]+)|([a-z]+));$/i.exec(x), code3 = n2 ? +n2 : h ? parseInt(h, 16) : 0;
+        return name ? named2[name.toLowerCase()] ?? x : code3 <= 1114111 ? String.fromCodePoint(code3) : x;
       }).turn(/(?:[\s\u00ad\u200b+]|<br ?\/?>|\\+[nrt]?)+/gi, () => "");
       read3.text = small2(read3.text).replace(/["“”‘’]/g, "'");
       return read3;
@@ -21460,6 +21469,8 @@ var init_machines = __esm({
       anything: external_exports.boolean().default(false),
       /** A computer of its owner that takes a project somebody sends (`folder`): each in a new folder, locked in, gone afterwards. Left out means no, and a machine only ever sends true: an older cloud shuts the line at a word it doesn't know. */
       takes: external_exports.boolean().optional(),
+      /** The projects it still has from earlier, each by the hash of all that is in it. Whoever sends one of them again sends only what changed since. */
+      kept: external_exports.array(external_exports.string().regex(/^[0-9a-f]{64}$/)).max(20).optional(),
       /** It asks before every letter whether a saved password belongs on the page that is open. One that never says so gets no password that is bound to sites. */
       sites: external_exports.boolean().optional(),
       phone: external_exports.object({ name: external_exports.string().max(80), os: external_exports.string().max(40) }).strict().optional()
@@ -21497,6 +21508,7 @@ var init_machines = __esm({
         until: external_exports.string().describe("When it has to be over."),
         keys: external_exports.record(external_exports.string(), external_exports.string()).optional(),
         headers: external_exports.record(external_exports.string(), external_exports.string()).optional().describe("Go along with every request to the site of the job, and to no other."),
+        mayKeep: external_exports.literal(true).optional().describe("A project somebody sends to their own computer: a copy and its packages may stay there for the next time, and it may begin with what stayed. Without this word nothing stays, nothing that stayed is given, and no setting on the computer changes that. Only said to a program that says `kept` of itself, because an older one doesn't take a message with a word it doesn't know."),
         sites: external_exports.object({ keys: SitesOf, headers: SitesOf }).strict().optional().describe("For each key the sites it may be typed into, and for each header that holds a secret the sites it may go to. Left out: they aren’t bound to any.")
       }).strict(),
       external_exports.object({ say: external_exports.literal("stop"), job, why: external_exports.enum(["cancelled", "late"]) }).strict(),
@@ -21520,7 +21532,9 @@ var init_machines = __esm({
       yes: external_exports.boolean(),
       commands: external_exports.literal(true).optional(),
       /** Projects may be sent to it. Only where it asked for that. */
-      sent: external_exports.literal(true).optional()
+      sent: external_exports.literal(true).optional(),
+      /** The word of a trial, from the link. */
+      trial: external_exports.string().max(40).optional()
     }).strict();
   }
 });
@@ -21605,12 +21619,14 @@ var init_errors3 = __esm({
 });
 
 // packages/contract/src/takes.ts
-var connectLine, toTake;
+var connectLine, waitsFor, again, toTake;
 var init_takes = __esm({
   "packages/contract/src/takes.ts"() {
     init_brand();
     init_compute();
     connectLine = `npx -y ${brand.cli} connect --projects`;
+    waitsFor = "it waits by itself until that computer is ready";
+    again = `run this again right away: ${waitsFor}`;
     toTake = `This turns it on, there: npx -y ${brand.cli}@latest connect${computeOpen ? " --projects" : ""}.`;
   }
 });
@@ -21653,11 +21669,9 @@ var init_plans = __esm({
 });
 
 // packages/contract/src/doors.ts
-var posts, places, said, hostsOpen, hostsForAll;
+var said, hostsOpen, hostsForAll;
 var init_doors = __esm({
   "packages/contract/src/doors.ts"() {
-    posts = ["ad", "x", "bluesky", "linkedin", "hn", "appledevelopers", "iosprogramming", "sideproject", "agentsofai", "aiagents", "mcp", "swift", "reactiflux", "flutter", "indiehackers", "tiktok", "base44", "fidenubi", "cloudmac", "roost", "saashub", "alternativeto", "youtube", "expo", "devto", "mastodon", "partner", "newsletter", "skill", "action", "friend"];
-    places = ["search", "agent", "github", "npm", "store", ...posts, "link", "direct"];
     said = globalThis.process?.env;
     hostsOpen = said?.HOSTS_OPEN === "1";
     hostsForAll = said?.HOSTS_ALL === "1";
@@ -21685,25 +21699,43 @@ var init_later = __esm({
   }
 });
 
+// packages/contract/src/inside.ts
+var smallMemory, inside;
+var init_inside = __esm({
+  "packages/contract/src/inside.ts"() {
+    smallMemory = 12;
+    inside = { small: { cores: 12, memory: smallMemory, disk: 119, free: 88 }, big: { cores: 0, memory: 58, disk: 0, free: 0 } };
+  }
+});
+
 // packages/contract/src/macs.ts
-var MacModel, macTimes, MacTime, macMinutes, minutesWord, soonWords, macSoon, macFree, free, none, macPromise, heats, desks, NewRental, OrderHere, HOUR, DAY, behind;
+var MacModel, macTimes, MacTime, macAnew, macWhole, inside_, macInside, macSudo, macStays, macBefore, macMinutes, minutesWord, soonWords, macSoon, macFree, free, pre, none, macPromise, heats, desks, NewRental, OrderHere, HOUR, DAY, behind;
 var init_macs = __esm({
   "packages/contract/src/macs.ts"() {
     init_zod();
+    init_inside();
     MacModel = external_exports.enum(["small", "big"]);
     macTimes = ["day", "week", "month"];
     MacTime = external_exports.enum(macTimes);
-    macMinutes = 1;
+    macAnew = "under two minutes";
+    macWhole = true;
+    inside_ = "You get a fresh copy of macOS made just for you, and nobody else is on that Mac. It runs in a virtual machine on one of ours. So anything that needs its own virtual machine won’t run in it, like Docker Desktop or an Android emulator, and you can’t sign in to the Mac App Store app there.";
+    macInside = macWhole ? `It’s the whole Mac, and nobody else is on it. You’re a standard user there: Xcode and Homebrew install without a password, but sudo doesn’t work, and neither does an agent that looks at the screen and clicks by itself: only an administrator can allow that. Need administrator rights? Say so when you order, and you get your own macOS inside that Mac instead, with ${inside.small.memory} GB of memory. Docker Desktop, Android emulators and the App Store don’t work in that one.` : macAnew && inside_;
+    macSudo = `I need administrator rights (sudo), or an agent on it that looks at the screen and clicks by itself. That comes as your own macOS inside the Mac, with ${inside.small.memory} GB of memory and ${inside.small.free} GB free. Docker Desktop, Android emulators and the App Store don’t work in it.`;
+    macStays = macWhole ? "macOS keeps the names of programs that ran, and nobody can delete that list. So the next customer could read those names, and nothing else of yours." : "";
+    macBefore = [macInside, macStays].filter(Boolean).join(" ");
+    macMinutes = macWhole ? 2 : 1;
     minutesWord = (minutes) => minutes === 1 ? "a minute" : `${minutes} minutes`;
     soonWords = (minutes) => minutes ? { yours: `it’s usually yours in about ${minutesWord(minutes)}, within 24 hours at the latest`, sign: `usually yours in about ${minutesWord(minutes)}`, when: `usually in about ${minutesWord(minutes)}, within 24 hours at the latest` } : { yours: "it’s yours within a day", sign: "yours within a day", when: "within a day" };
     macSoon = soonWords(macMinutes);
     macFree = (minutes = macMinutes) => `you pay when you order, and ${soonWords(minutes).yours}`;
     free = macFree();
+    pre = "you pay when you order, and it’s yours within 24 hours, or you automatically get all of your money back";
     none = "you pay when you get it, by the third business day";
-    macPromise = { free, none, both: `If one is available, ${free}. If they’re all taken, ${none}.` };
+    macPromise = { free, pre, none, both: `If one is available, ${free}. If they’re all taken, you can pre-order the next one: ${pre}.` };
     heats = ["fine", "warm", "hot"];
     desks = ["gone", "locked"];
-    NewRental = external_exports.object({ model: MacModel, every: MacTime, goesOn: external_exports.boolean().optional(), name: external_exports.string().trim().min(1).max(60).optional() }).strict();
+    NewRental = external_exports.object({ model: MacModel, every: MacTime, goesOn: external_exports.boolean().optional(), name: external_exports.string().trim().min(1).max(60).optional(), sudo: external_exports.boolean().optional() }).strict();
     OrderHere = external_exports.object({ orderHere: external_exports.object({ links: external_exports.array(external_exports.object({ mac: MacModel, for: MacTime, url: external_exports.url() })).min(1), then: external_exports.string() }) });
     HOUR = 36e5;
     DAY = 24 * HOUR;
@@ -21736,6 +21768,10 @@ var init_unit = __esm({
         off: external_exports.literal(true).optional(),
         /** Its customer gets a macOS of their own inside it, which is thrown away after them, and nobody is ever let onto this Mac itself. rest: it keeps the next one ready. */
         copy: external_exports.literal(true).optional(),
+        /** Its customer gets this Mac itself: a user of their own who is no administrator, with home and Homebrew on disks of their own. After them both disks go, everything else of theirs too, and after the start that follows it says how much is left (`had`). Only to one that `can` do so. */
+        whole: external_exports.literal(true).optional(),
+        /** rest: whoever had this Mac itself last. It says how much is left of them (`had` in its answer), also when it does not know them any more. */
+        had: external_exports.string().max(60).optional(),
         /** ready, open: over at this moment, at most `OURS_AT_MOST` from now. It rests then by itself, also when it hears nothing of us, and also after a start. Milliseconds. */
         until: external_exports.number().int().optional(),
         /** open: who may come in by SSH. */
@@ -21794,6 +21830,15 @@ var init_unit = __esm({
       machine: external_exports.string().optional(),
       look: UnitLook.optional(),
       copy: UnitCopy.optional(),
+      /** What its program knows how to do. We are changed first and it follows, so nothing is asked of one that does not say it. */
+      can: external_exports.array(external_exports.string().max(20)).max(20).optional(),
+      /** Whoever had this Mac itself last (`whole`), and how many things of theirs were found on it after the start that followed. Said until somebody else has it. */
+      had: external_exports.object({
+        turn: external_exports.string().max(60),
+        left: external_exports.number().int().nonnegative(),
+        /** Where each of them lies and why it does not go, as far as macOS itself gave it its name. Never a name of theirs. */
+        what: names.optional()
+      }).strict().optional(),
       /** open: what answers in the home it stands in. Nothing else on it is looked at while somebody has it. */
       home: names.optional(),
       /** open: how its doors are known. The key SSH shows, and the key the screen is locked with. */
@@ -22018,54 +22063,308 @@ var init_src = __esm({
   }
 });
 
-// packages/runner/src/box-mac.ts
+// packages/runner/src/clone.ts
 import { execFile } from "node:child_process";
+var CLONE, unmark;
+var init_clone = __esm({
+  "packages/runner/src/clone.ts"() {
+    "use strict";
+    CLONE = `use strict; use Errno qw(EEXIST);
+sub lay { my ($a, $b) = @_; return if syscall(462, -2, $a, -2, $b, 1) == 0; die "$!\\n" unless $! == EEXIST;
+  if (-d $a && !-l $a && -d $b && !-l $b) { opendir my $d, $a or die "$!\\n"; for (readdir $d) { lay("$a/$_", "$b/$_") unless /^\\.\\.?\\z/ } }
+  elsif (-d $b && !-l $b) { die "A folder is in the way.\\n" } else { unlink $b or die "$!\\n"; lay($a, $b) } }
+while (@ARGV) { my ($a, $b) = splice @ARGV, 0, 2; lay($a, $b) }`;
+    unmark = (folder) => new Promise((done) => {
+      execFile("/usr/bin/find", [folder, "!", "-type", "l", "(", "-flags", "+uchg", "-o", "-flags", "+uappnd", ")", "-exec", "/usr/bin/chflags", "nouchg,nouappnd", "{}", "+"], { timeout: 6e4 }, () => done());
+    });
+  }
+});
+
+// packages/runner/src/page.ts
+var Cannot, Refused;
+var init_page = __esm({
+  "packages/runner/src/page.ts"() {
+    "use strict";
+    Cannot = class extends Error {
+      again;
+      constructor(why, again2 = false) {
+        super(why);
+        this.name = "Cannot";
+        this.again = again2;
+      }
+    };
+    Refused = class extends Error {
+      constructor(why) {
+        super(why);
+        this.name = "Refused";
+      }
+    };
+  }
+});
+
+// packages/runner/src/apart.ts
+import { execFile as execFile2, spawnSync } from "node:child_process";
+import { existsSync, readFileSync } from "node:fs";
+import { mkdir, readdir, rename, rm } from "node:fs/promises";
+import { userInfo } from "node:os";
+import { join as join2 } from "node:path";
+function made() {
+  try {
+    const m = JSON.parse(readFileSync(join2(place2, "made.json"), "utf8"));
+    return Array.isArray(m.rooms) && m.rooms.length ? m : void 0;
+  } catch {
+    return void 0;
+  }
+}
+function whyNotHere() {
+  if (last && Date.now() - last.at < (last.why ? 1e4 : 6e4)) return last.why;
+  const why = tried();
+  last = { at: Date.now(), why };
+  return why;
+}
+function tried() {
+  if (!existsSync("/usr/bin/sandbox-exec")) return "This Mac has no /usr/bin/sandbox-exec, the part of macOS that locks a project in.";
+  const rooms = accounts();
+  if (!rooms.length) return computeOpen ? `On a Mac each project runs in a user account of its own, and an administrator has to make those once. Run “npx -y ${brand.cli} connect” on that Mac, with somebody there who can type the password.` : "On a Mac that isn’t possible yet. It works on a Linux computer of yours, and in our cloud.";
+  for (let i = 0; ; i++) {
+    const got = spawnSync("/bin/sh", wall(rooms[0]), HOW).status ?? 1;
+    if (got === 0) return "";
+    if (i > 1 || got === 3) return `${means(got)} ${NEXT}`;
+  }
+}
+async function runsOf(uid, files, ps = "/bin/ps") {
+  const out = await new Promise((done) => {
+    execFile2(ps, ["-axo", "uid=,ruid=,pid=,ppid=,stat=,comm="], { maxBuffer: 64e6 }, (_, out2) => done(String(out2 ?? "")));
+  }), every = out.split("\n").map((l) => l.trim().split(/\s+/));
+  if (!every.some((l) => l[2] === String(process.pid))) return ["nobody knows what"];
+  const all = every.filter((l) => (l[0] === String(uid) || l[1] === String(uid)) && !l[4].startsWith("Z")).map((l) => l.slice(2).join(" ")), alone3 = all.filter((l) => /^\d+\s+1\s/.test(l));
+  if (!alone3.length) return all;
+  const from = /* @__PURE__ */ new Map();
+  let pid = "";
+  for (const l of (await files(alone3.map((l2) => l2.split(/\s/)[0]).join(","))).split("\n")) if (l[0] === "p") pid = l.slice(1);
+  else if (l[0] === "n" && !from.has(pid)) from.set(pid, l.slice(1));
+  return all.filter((l) => !alone3.includes(l) || !isHelper(from.get(l.split(/\s/)[0]) ?? ""));
+}
+var place2, accounts, PLAIN, as, code, does, WALL, wall, HOW, means, NEXT, last, EMPTY, OWN, isHelper, FILES, THROUGH, reads, Room, Rooms;
+var init_apart = __esm({
+  "packages/runner/src/apart.ts"() {
+    "use strict";
+    init_src();
+    init_clone();
+    init_page();
+    place2 = `/private/var/${brand.short}`;
+    accounts = () => {
+      const m = made();
+      return m && m.uid === process.getuid?.() ? m.rooms : [];
+    };
+    PLAIN = { PATH: "/usr/bin:/bin:/usr/sbin:/sbin", LANG: "C" };
+    as = (a, ...words3) => ["-n", "-H", "-u", a.user, "--", ...words3];
+    code = (error62) => !error62 ? 0 : typeof error62.code === "number" ? error62.code : 1;
+    does = (a, line2, ...words3) => new Promise((done) => {
+      execFile2("/usr/bin/sudo", as(a, "/bin/sh", "-c", line2, "sh", ...words3), { cwd: "/", timeout: 12e4, maxBuffer: 16e6, env: PLAIN }, (error62, out, err) => done({ code: code(error62), out: `${out}${err}`.trim() }));
+    });
+    WALL = `here() { /usr/bin/nc -z -G 1 "$1" "$2" >/dev/null 2>&1; }
+/usr/bin/nc -k -l 127.0.0.1 "$2" >/dev/null 2>&1 </dev/null & a=$!; /usr/bin/nc -k -l ::1 "$2" >/dev/null 2>&1 </dev/null & b=$!; trap 'kill $a $b 2>/dev/null' EXIT
+i=0; until here 127.0.0.1 "$2" && here ::1 "$2"; do i=$((i+1)); [ $i -gt 40 ] && exit 5; sleep 0.05; done
+/usr/bin/sudo -n -H -u "$1" -- /bin/sh -c 'here() { /usr/bin/nc -z -G 1 "$1" "$2" >/dev/null 2>&1; }
+i=0; while here 127.0.0.1 "$1" || here ::1 "$1"; do i=$((i+1)); [ $i -gt 40 ] && exit 3; sleep 0.05; done
+/usr/bin/nc -k -l 127.0.0.1 "$2" >/dev/null 2>&1 </dev/null & l=$!; i=0; until here 127.0.0.1 "$2"; do i=$((i+1)); [ $i -gt 40 ] && { kill $l; exit 4; }; sleep 0.05; done; kill $l; exit 0' sh "$2" "$3"`;
+    wall = (a) => {
+      const p = 2e4 + Math.floor(Math.random() * 2e4);
+      return ["-c", WALL, "sh", a.user, String(p), String(p + 1)];
+    };
+    HOW = { cwd: "/", timeout: 2e4, env: PLAIN };
+    means = (code3) => code3 === 3 ? "The firewall of this Mac doesn’t keep a project away from your own servers right now. Another program may have switched it off." : code3 === 4 ? "The firewall of this Mac doesn’t let a project reach a server it started itself." : code3 === 5 ? "Couldn’t check the firewall of this Mac." : "The accounts that projects run in can’t be used.";
+    NEXT = `Run “npx -y ${brand.cli} connect” on that Mac again. It puts back what is missing.`;
+    EMPTY = `for d in "$@"; do [ -d "\${d:?}" ] || continue
+all() { /usr/bin/find "\${d:?}" -mindepth 1 -maxdepth 1 -exec "$@" {} + 2>/dev/null; }
+all /bin/rm -rf; all /usr/bin/chflags -R nouchg,nouappnd; all /bin/chmod -R -N; all /bin/chmod -R u+rwx; all /bin/rm -rf; done; exit 0`;
+    OWN = ["0", "C", "T", "X"];
+    isHelper = (path) => /^\/(usr\/(libexec|sbin)|System\/Library)\//.test(path) && !/\/(bin\/|jsc$|osascript|perl|python|ruby|tclsh|awk|expect)/i.test(path);
+    FILES = "-w -n -P -a -d txt -Fpn -p";
+    THROUGH = ".in";
+    reads = (folder) => new Promise((done) => {
+      execFile2("/usr/bin/find", [folder, "(", "-type", "d", "!", "-perm", "-055", "-o", "-type", "f", "!", "-perm", "-044", ")", "-exec", "/bin/chmod", "go+rX", "{}", "+"], () => done());
+    });
+    Room = class {
+      account;
+      /** Only this account and our program get in here. */
+      folder;
+      /** Where macOS lets this account put things down for a while. Apple's compilers want it. */
+      own;
+      constructor(account, at = place2) {
+        if (account.uid === process.getuid?.() || account.uid < 300 || account.uid > 499) throw new Error(`${account.user} is no account for jobs.`);
+        this.account = account;
+        this.folder = join2(at, "rooms", account.user);
+      }
+      /** The line that starts a job. `sudo` takes our settings away, so its own come behind it. */
+      starts(env, program, ...args) {
+        const { user } = this.account;
+        return { program: "/usr/bin/sudo", args: as(this.account, "/usr/bin/env", "-i", ...Object.entries({ ...env, USER: user, LOGNAME: user, SHELL: "/bin/sh" }).map(([k, v]) => `${k}=${v}`), program, ...args) };
+      }
+      /** What others listen on right now, as the guard wrote it down. The lock of the job shuts it once more, for the firewall can be switched off by another program. */
+      others() {
+        try {
+          return readFileSync(join2(this.folder, "../../listens"), "utf8").split(" ").map(Number).filter((p) => p > 0 && p !== this.account.door);
+        } catch {
+          return [];
+        }
+      }
+      /** Ends everything that runs in this account, also what hid itself. An account has one job, so this never meets another one. */
+      async end(how2 = "KILL") {
+        if (how2 === "TERM") return void await does(this.account, "kill -TERM -1");
+        for (let i = 0; i < 12; i++) {
+          await does(this.account, "kill -KILL -1");
+          if (i && !(await this.runs()).length) return;
+        }
+        throw new Cannot("Something of the project would not end on that Mac.", true);
+      }
+      runs() {
+        return runsOf(this.account.uid, (pids) => does(this.account, `/usr/sbin/lsof ${FILES} "$1"; exit 0`, pids).then((got) => got.out));
+      }
+      /** Before a job, in case we were torn off in the middle of the last one, and after it. */
+      async empty() {
+        await this.end();
+        if (!this.own) {
+          const at = /^\/(?:private\/)?(var\/folders\/[\w+]+\/[\w+]+)\/T\/?$/.exec((await does(this.account, "/usr/bin/getconf DARWIN_USER_TEMP_DIR")).out)?.[1];
+          if (at) this.own = `/private/${at}`;
+        }
+        await rm(join2(this.folder, THROUGH), { recursive: true, force: true }).catch(() => {
+        });
+        await does(this.account, EMPTY, this.folder, ...this.own ? OWN.map((d) => join2(this.own, d)) : []);
+        if ((await readdir(this.folder)).length) throw new Cannot("What the last project left on that Mac could not be removed.", true);
+      }
+      /**
+       * The two folders of a job, which are its account's own: Git and others refuse to work in somebody else's. What we laid out goes in through a folder that only this account and we can open, and the account clones it from there.
+       * So it owns its copy from the first moment, and never sees where ours came from.
+       */
+      async fill(from, fromHome) {
+        const work = join2(this.folder, "work"), home2 = join2(this.folder, "home"), through = join2(this.folder, THROUGH), all = [[from, "work"], ...fromHome ? [[fromHome, "home"]] : []];
+        await mkdir(through);
+        for (const [at, name] of all) await rename(at, join2(through, name));
+        const got = await reads(through).then(() => does(this.account, `/usr/bin/perl -e "$1" "$2/work" "$3" && { [ ! -d "$2/home" ] || /usr/bin/perl -e "$1" "$2/home" "$4"; } && mkdir -p "$4"`, CLONE, through, work, home2)).finally(async () => {
+          for (const [at, name] of all) await rename(join2(through, name), at);
+          await rm(through, { recursive: true, force: true });
+        });
+        if (got.code) throw new Cannot(/No space left/i.test(got.out) ? "The disk of that computer is full." : `Couldn’t lay the project into its folder on that Mac: ${got.out.split("\n").at(-1)?.slice(0, 200)}`);
+        return { work, home: home2 };
+      }
+      /** Lets our program read all that lies there, once the line is over. A project may have made files that only its own account can open, and only those need it. */
+      async opens() {
+        await does(this.account, `/usr/bin/find "$2/work" "$2/home" '(' -type d ! -perm -005 -o -type f ! -perm -004 ')' -exec /bin/chmod +a "user:$1 allow list,search,read,execute,readattr,readextattr,readsecurity" {} + 2>/dev/null; exit 0`, userInfo().username, this.folder);
+      }
+      /** Is the wall between this job and everything else on this Mac standing right now? */
+      async walled() {
+        for (let i = 0; ; i++) {
+          const got = await new Promise((done) => {
+            execFile2("/bin/sh", wall(this.account), HOW, (error62) => done(code(error62)));
+          });
+          if (got === 0) return;
+          if (i > 1 || got === 3) {
+            last = void 0;
+            throw new Cannot(`${means(got)} So nothing ran. ${NEXT}`);
+          }
+        }
+      }
+    };
+    Rooms = class {
+      #free;
+      /** Whatever a run before this one left is ended and gone before the first job begins. */
+      #first;
+      constructor(all) {
+        this.#free = [...all];
+        this.#first = Promise.allSettled(all.map((r) => r.empty()));
+      }
+      async take() {
+        await this.#first;
+        const room = this.#free.shift();
+        if (!room) throw new Cannot("This machine is busy with other jobs.", true);
+        try {
+          await room.empty();
+          return room;
+        } catch (error62) {
+          this.#free.push(room);
+          throw error62;
+        }
+      }
+      /** What could not be emptied is asked again before the next job, and until then takes none. */
+      async back(room) {
+        await room.empty().catch(() => {
+        });
+        this.#free.push(room);
+      }
+    };
+  }
+});
+
+// packages/runner/src/box-mac.ts
+import { execFile as execFile3 } from "node:child_process";
+import { readdirSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
-import { dirname as dirname2 } from "node:path";
-function onMac({ work, home: home2, node: node3, port, env, said: said2, shut }) {
-  const q = (p) => JSON.stringify(p), all = (paths) => paths.map((p) => `(subpath ${q(p)})`).join(""), mine = all([work, home2]);
-  const theirs2 = all([dirname2(homedir()), "/Users", "/private/var/folders", "/private/tmp", "/private/var/tmp", "/Volumes", "/Library/Keychains", "/opt/homebrew/var", "/usr/local/var"]);
-  const profile = `(version 1)(allow default)(deny network*)(allow network-outbound (remote ip "localhost:${port}"))(allow network-bind network-inbound (local ip "localhost:*"))
+import { dirname as dirname2, join as join3 } from "node:path";
+function onMac({ work, home: home2, node: node3, port, env, said: said2, shut, apart: apart2, whole: whole2 }) {
+  const beside = dirname2(home2), others2 = apart2 ? apart2.others() : whole2 ? DOORS.filter((p) => p !== port) : [];
+  const q = (p) => JSON.stringify(p), all = (paths) => paths.map((p) => `(subpath ${q(p)})`).join(""), mine = all([work, home2, ...apart2?.own ? OWN.map((d) => join3(apart2.own, d)) : []]);
+  const theirs2 = all([dirname2(homedir()), place2, "/Users", "/private/var/folders", "/private/tmp", "/private/var/tmp", "/Volumes", "/Library/Keychains", "/opt/homebrew/var", "/usr/local/var"]);
+  const profile = `(version 1)(allow default)(deny network*)(allow network-outbound (remote ip "localhost:${apart2 || whole2 ? "*" : port}"))${shuts(others2)}(allow network-bind network-inbound (local ip "localhost:*"))
 (deny file-write*)(allow file-write* ${mine}(literal "/dev/null")(literal "/dev/tty")(literal "/dev/stdout")(literal "/dev/stderr")(regex #"^/dev/fd/"))
-(deny file-read* file-link ${theirs2})(allow file-read-metadata ${theirs2})(allow file-read* file-link ${mine})${node3 ? `(allow file-read* ${all([`${node3}/bin`, `${node3}/lib/node_modules/npm`])})` : ""}
+(deny file-read* file-link ${theirs2})(allow file-read-metadata ${theirs2})(allow file-read* file-link ${mine})${node3 ? `(allow file-read* ${all([`${node3}/bin`, `${node3}/lib/node_modules/npm`])})` : ""}${apart2 ? "" : `(deny file-read-data (literal ${q(beside)}))(allow file-read-data (literal ${q(join3(beside, MARK))}))`}
 (deny process-info* (target others))(deny signal (target others))(deny appleevent-send)(deny job-creation)(deny lsopen)(deny user-preference-read)
-(deny mach-lookup)(allow mach-lookup ${SERVICES.map((n2) => `(global-name ${q(n2)})`).join("")})`;
+(deny mach-lookup)(allow mach-lookup ${SERVICES.map((n2) => `(global-name ${q(n2)})`).join("")}(global-name-regex #"^[A-Za-z.]+\\.MachPortRendezvousServer\\.[0-9]+$"))`;
   const vars = { ...env({ home: home2, port, temporary: home2, path: "/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin", node: node3 }), LANG: "en_US.UTF-8" };
-  return { env: vars, said: said2, wrap: (line2) => ({ program: "/usr/bin/sandbox-exec", args: ["-p", profile, "/bin/sh", "-c", line2] }), close: async () => {
+  if (apart2) return { env: { PATH: "/usr/bin:/bin" }, said: said2, wrap: (line2) => apart2.starts(vars, "/usr/bin/sandbox-exec", "-p", profile, "/bin/sh", "-c", line2), end: (how2) => apart2.end(how2), close: shut, ends: () => apart2.end() };
+  writeFileSync(join3(beside, MARK), "");
+  return { env: vars, said: said2, wrap: (line2) => ({ program: "/usr/bin/sandbox-exec", args: ["-p", profile, "/bin/sh", "-c", line2] }), ends: () => endAll(beside), close: async () => {
     await shut();
-    await endAll(dirname2(work));
+    await endAll(beside);
   } };
 }
 async function endAll(folder) {
-  for (let i = 0; i < 5; i++) {
-    const [stands, started] = await Promise.all([says("/usr/sbin/lsof", ["-w", "-n", "-P", "-a", "-u", String(process.getuid()), "-d", "cwd", "-Fpn"]), says("/bin/ps", ["-Ewwxo", "pid=,command="])]), found = /* @__PURE__ */ new Set();
-    let pid = 0;
-    for (const l of stands.split("\n")) if (l[0] === "p") pid = +l.slice(1);
-    else if (l[0] === "n" && `${l.slice(1)}/`.startsWith(folder + "/")) found.add(pid);
-    for (const l of started.split("\n")) if (l.includes(folder + "/")) found.add(parseInt(l));
-    found.delete(process.pid);
-    if (!found.size) return;
-    for (const p of found) try {
-      process.kill(p, "SIGKILL");
+  const has = (at) => {
+    try {
+      return readdirSync(at).includes(MARK);
+    } catch {
+      return false;
+    }
+  }, folders = [folder, ...has(folder) ? [] : readdirSync(folder).map((n2) => join3(folder, n2))].filter(has);
+  if (!folders.length) return;
+  for (let i = 0; i < 40; i++) {
+    const pids = (await says("/bin/ps", ["-U", String(process.getuid()), "-o", "pid="])).split("\n").map(Number).filter((p) => p && p !== process.pid);
+    const said2 = /^asked ?([\d ]*)$/m.exec(await says("/usr/bin/osascript", ["-l", "JavaScript", "-e", UNDER, ...folders, "of", ...pids.map(String)]));
+    if (said2 && !said2[1].trim()) return;
+    for (const how2 of ["SIGSTOP", "SIGKILL"]) for (const p of said2?.[1].trim().split(" ").map(Number) ?? []) try {
+      process.kill(p, how2);
     } catch {
     }
-    await new Promise((done) => setTimeout(done, 50));
+    await new Promise((done) => setTimeout(done, 20));
   }
+  throw new Cannot("Something of the project would not end on that computer.", true);
 }
-var SERVICES, says;
+var SERVICES, MARK, DOORS, shuts, says, UNDER;
 var init_box_mac = __esm({
   "packages/runner/src/box-mac.ts"() {
     "use strict";
-    SERVICES = ["com.apple.system.opendirectoryd.libinfo", "com.apple.system.opendirectoryd.membership", "com.apple.trustd", "com.apple.trustd.agent", "com.apple.system.logger", "com.apple.logd", "com.apple.system.notification_center", "com.apple.diagnosticd"];
-    says = (program, args) => new Promise((done) => execFile(program, args, { timeout: 12e4, maxBuffer: 64e6 }, (_, out) => done(String(out ?? ""))));
+    init_apart();
+    init_page();
+    SERVICES = ["com.apple.system.opendirectoryd.libinfo", "com.apple.system.opendirectoryd.membership", "com.apple.trustd", "com.apple.trustd.agent", "com.apple.TrustEvaluationAgent", "com.apple.system.logger", "com.apple.logd", "com.apple.system.notification_center", "com.apple.diagnosticd"];
+    MARK = ".lock";
+    DOORS = Array.from({ length: 32 }, (_, i) => 47810 + i);
+    shuts = (ports) => {
+      const other = (i) => `(allow network-outbound (literal "/dev/null/${i}"))`;
+      return ports.length ? other(0) + ports.map((p, i) => `(deny network-outbound (remote ip "localhost:${p}"))${other(i + 1)}`).join("") : "";
+    };
+    says = (program, args) => new Promise((done) => execFile3(program, args, { timeout: 12e4, maxBuffer: 64e6 }, (_, out) => done(String(out ?? ""))));
+    UNDER = `ObjC.bindFunction('sandbox_check', ['int', ['int', 'string', 'int', 'string', 'string', 'string', 'string', 'string', 'string']])
+function run(all) { const cut = all.indexOf('of'), can = (pid, p) => $.sandbox_check(pid, 'file-read-data', 0x40000001, p, p, p, p, p, p) === 0, pids = all.slice(cut + 1).map(Number)
+return 'asked ' + pids.filter(pid => all.slice(0, cut).some(f => can(pid, f + '/${MARK}') && !can(pid, f))).join(' ') }`;
   }
 });
 
 // packages/runner/src/kit.ts
 function kit() {
-  const key = /* @__PURE__ */ Symbol.for("m15.kit");
+  const key2 = /* @__PURE__ */ Symbol.for("m15.kit");
   const root2 = globalThis;
-  if (root2[key]) return;
+  if (root2[key2]) return;
   const real = { setTimeout: window.setTimeout, clearTimeout: window.clearTimeout, raf: window.requestAnimationFrame, now: () => performance.now() };
   const clean = (s2) => (s2 ?? "").replace(/[\s\u00a0]+/g, " ").trim();
   let outside2 = true;
@@ -22093,7 +22392,7 @@ function kit() {
     for (let n2 = b; n2; n2 = parentOf(n2)) if (n2 === a) return true;
     return false;
   };
-  const inside2 = (f) => {
+  const inside4 = (f) => {
     try {
       return f.contentDocument;
     } catch {
@@ -22106,7 +22405,7 @@ function kit() {
       yield e;
       if (e.shadowRoot) yield* deep(e.shadowRoot);
       if (isFrame(e)) {
-        const d = inside2(e);
+        const d = inside4(e);
         if (d) yield* deep(d);
       }
     }
@@ -22116,7 +22415,7 @@ function kit() {
     for (const e of from.querySelectorAll("*")) {
       if (e.shadowRoot) yield* scopes(e.shadowRoot);
       if (isFrame(e)) {
-        const d = inside2(e);
+        const d = inside4(e);
         if (d) yield* scopes(d);
       }
     }
@@ -22203,7 +22502,7 @@ function kit() {
     return { x, y, w: Math.max(0, right - x), h: Math.max(0, bottom - y) };
   }
   const skip = /^(SCRIPT|STYLE|NOSCRIPT|TEMPLATE|HEAD|TITLE)$/;
-  const kidsOf = (e) => e.tagName === "SLOT" && e.assignedNodes().length ? e.assignedNodes() : e.shadowRoot ? e.shadowRoot.childNodes : isFrame(e) && inside2(e)?.body ? [inside2(e).body] : e.childNodes;
+  const kidsOf = (e) => e.tagName === "SLOT" && e.assignedNodes().length ? e.assignedNodes() : e.shadowRoot ? e.shadowRoot.childNodes : isFrame(e) && inside4(e)?.body ? [inside4(e).body] : e.childNodes;
   const block = /^(ADDRESS|ARTICLE|ASIDE|BLOCKQUOTE|BR|DD|DIV|DL|DT|FIELDSET|FIGURE|FOOTER|FORM|H[1-6]|HEADER|HR|LI|MAIN|NAV|OL|P|PRE|SECTION|TABLE|TD|TH|TR|UL|OPTION|BUTTON)$/;
   function textOf(e) {
     let out = "";
@@ -22213,10 +22512,10 @@ function kit() {
         const c = n2;
         if (skip.test(c.tagName)) return;
         if (c.tagName === "INPUT" && /^(submit|button|reset)$/.test(c.type)) out += c.value || (c.type === "submit" ? "Submit" : "");
-        const apart = block.test(c.tagName);
-        if (apart) out += " ";
+        const apart2 = block.test(c.tagName);
+        if (apart2) out += " ";
         for (const k of kidsOf(c)) walk2(k);
-        if (apart) out += " ";
+        if (apart2) out += " ";
       }
     };
     walk2(e);
@@ -22313,8 +22612,8 @@ function kit() {
     if (clean(e.getAttribute("aria-label"))) return clean(e.getAttribute("aria-label"));
     const labels = e.labels;
     return labels ? clean([...labels].map((l) => {
-      const copy = textOf(l);
-      return copy;
+      const copy2 = textOf(l);
+      return copy2;
     }).join(" ")) : "";
   }
   const fromInside = /^(button|link|heading|option|tab|menuitem|menuitemcheckbox|menuitemradio|cell|columnheader|rowheader|row|checkbox|radio|switch|treeitem|tooltip|paragraph|listitem|status|alert)$/;
@@ -22337,15 +22636,15 @@ function kit() {
         out += ` ${/^(submit|button|reset)$/.test(type(c)) ? c.value : ""} `;
         return;
       }
-      const apart = block.test(c.tagName);
-      if (apart) out += " ";
+      const apart2 = block.test(c.tagName);
+      if (apart2) out += " ";
       for (const k of kidsOf(c)) walk2(k);
-      if (apart) out += " ";
+      if (apart2) out += " ";
     };
     for (const k of kidsOf(e)) walk2(k);
     return clean(out);
   }
-  function nameOf(e, role = roleOf(e)) {
+  function nameOf2(e, role = roleOf(e)) {
     const label = labelOf(e);
     if (label) return label;
     if (e.tagName === "INPUT") {
@@ -22393,7 +22692,7 @@ function kit() {
     if (t2.role) {
       const role = t2.role === "image" ? "img" : t2.role.toLowerCase();
       list = list.filter((e) => roleOf(e) === role);
-      if (t2.name) list = list.filter((e) => fits2(nameOf(e, role), t2.name, t2.exact));
+      if (t2.name) list = list.filter((e) => fits2(nameOf2(e, role), t2.name, t2.exact));
     }
     if (t2.label) list = list.filter((e) => /^(INPUT|SELECT|TEXTAREA|BUTTON|METER|OUTPUT|PROGRESS)$/.test(e.tagName) || e.hasAttribute("role") || e.isContentEditable).filter((e) => {
       const l = labelOf(e);
@@ -22423,7 +22722,7 @@ function kit() {
       if (one.nth !== void 0) e = from[one.nth];
       else if (from.length === 1) e = from[0];
       else if (from.length > 1) {
-        const want = one.name ?? one.text ?? one.label, same2 = want === void 0 ? [] : from.filter((x) => (one.name !== void 0 ? nameOf(x) : one.text !== void 0 ? textOf(x) : labelOf(x)).toLowerCase() === clean(want).toLowerCase());
+        const want = one.name ?? one.text ?? one.label, same2 = want === void 0 ? [] : from.filter((x) => (one.name !== void 0 ? nameOf2(x) : one.text !== void 0 ? textOf(x) : labelOf(x)).toLowerCase() === clean(want).toLowerCase());
         if (same2.length === 1) e = same2[0];
       }
       if (e) return { e, all: list, shown: shown2, why: "", many: false };
@@ -22440,7 +22739,7 @@ function kit() {
   function instead(t2) {
     const role = t2.role ?? (t2.label ? "textbox" : "");
     if (!document.body || !textOf(document.body) && !document.body.querySelector("img,canvas,svg,video,input")) return " The page is empty.";
-    const foreign2 = [...document.querySelectorAll("iframe")].filter((f) => !inside2(f) && shows(f)).map((f) => {
+    const foreign2 = [...document.querySelectorAll("iframe")].filter((f) => !inside4(f) && shows(f)).map((f) => {
       try {
         return new URL(f.src).host;
       } catch {
@@ -22449,7 +22748,7 @@ function kit() {
     }).filter(Boolean);
     const frame = foreign2.length ? ` It has a frame from ${foreign2[0]}, and we can’t reach inside another site’s frame.` : "";
     if (!role) return frame;
-    const names3 = [...new Set([...deep(document)].filter((e) => roleOf(e) === role && shows(e)).map((e) => nameOf(e, role)).filter(Boolean))].slice(0, 5);
+    const names3 = [...new Set([...deep(document)].filter((e) => roleOf(e) === role && shows(e)).map((e) => nameOf2(e, role)).filter(Boolean))].slice(0, 5);
     return (names3.length ? ` There is ${names3.map((n2) => q(n2, 40)).join(", ")}.` : "") + frame;
   }
   function top(x, y) {
@@ -22462,7 +22761,7 @@ function kit() {
         scope = e.shadowRoot;
         continue;
       }
-      const d = isFrame(e) ? inside2(e) : null;
+      const d = isFrame(e) ? inside4(e) : null;
       if (!d) return e;
       const r = e.getBoundingClientRect();
       x -= r.left + e.clientLeft;
@@ -22472,8 +22771,8 @@ function kit() {
     return found;
   }
   function call(e, not) {
-    let whole = e;
-    if (not) for (let n2 = parentOf(e); n2 && n2.nodeType === 1 && !holds2(n2, not); n2 = parentOf(n2)) whole = n2;
+    let whole2 = e;
+    if (not) for (let n2 = parentOf(e); n2 && n2.nodeType === 1 && !holds2(n2, not); n2 = parentOf(n2)) whole2 = n2;
     const named3 = { navigation: "menu", menu: "menu", menubar: "menu", dialog: "dialog", alertdialog: "dialog", banner: "header", contentinfo: "footer", complementary: "side box", alert: "message", status: "message", tooltip: "tooltip", listbox: "list of choices", button: "button", link: "link", img: "picture", tablist: "tabs", search: "search", form: "form", textbox: "field", searchbox: "search field", combobox: "choice", video: "video" };
     for (let n2 = e; n2; n2 = parentOf(n2)) {
       if (n2.nodeType === 1) {
@@ -22483,12 +22782,12 @@ function kit() {
           return `The ${named3[role2]}${name2 && name2.toLowerCase() !== named3[role2] ? " " + q(name2, 40) : ""}`;
         }
       }
-      if (n2 === whole) break;
+      if (n2 === whole2) break;
     }
-    if (whole !== document.body && /cookie|consent/i.test(`${whole.id} ${whole.className} ${labelOf(whole)} ${textOf(whole).slice(0, 400)}`) && textOf(whole).length < 2500) return "The cookie bar";
-    const inner2 = whole.querySelector("nav,[role=menu],[role=navigation],dialog,[role=dialog]");
+    if (whole2 !== document.body && /cookie|consent/i.test(`${whole2.id} ${whole2.className} ${labelOf(whole2)} ${textOf(whole2).slice(0, 400)}`) && textOf(whole2).length < 2500) return "The cookie bar";
+    const inner2 = whole2.querySelector("nav,[role=menu],[role=navigation],dialog,[role=dialog]");
     if (inner2) return call(inner2);
-    const role = roleOf(e), name = named3[role] ? nameOf(e, role) : "";
+    const role = roleOf(e), name = named3[role] ? nameOf2(e, role) : "";
     if (named3[role]) return `The ${named3[role]}${name ? " " + q(name, 40) : ""}`;
     if (e.tagName === "VIDEO" || e.tagName === "CANVAS" || e.tagName === "svg") return e.tagName === "VIDEO" ? "A video" : "A drawing";
     if (isFrame(e)) {
@@ -22499,9 +22798,9 @@ function kit() {
       }
       return `A frame${host ? ` of ${host}` : ""}`;
     }
-    const text4 = textOf(whole);
+    const text4 = textOf(whole2);
     if (text4) return `A box with ${q(text4, 40)}`;
-    const label = whole.id ? "#" + whole.id : typeof whole.className === "string" && whole.className.trim() ? "." + whole.className.trim().split(/\s+/)[0] : whole.tagName.toLowerCase();
+    const label = whole2.id ? "#" + whole2.id : typeof whole2.className === "string" && whole2.className.trim() ? "." + whole2.className.trim().split(/\s+/)[0] : whole2.tagName.toLowerCase();
     return `An empty box (${label})`;
   }
   const same = (e, hit) => !!hit && (holds2(e, hit) || [...e.labels ?? []].some((l) => holds2(l, hit)) || !!hit.closest("label")?.control && hit.closest("label").control === e || holds2(hit, e) && hit.tagName !== "BODY" && hit.tagName !== "HTML" && inlineOnly(e, hit));
@@ -22521,7 +22820,7 @@ function kit() {
   function bring2(e) {
     e.scrollIntoView({ block: "center", inline: "nearest", behavior: "instant" });
   }
-  function places2(e) {
+  function places(e) {
     const was = [];
     for (let n2 = parentOf(e); n2; n2 = parentOf(n2)) if (n2.nodeType === 1 && (n2.scrollTop || n2.scrollLeft || n2.scrollHeight > n2.clientHeight)) was.push([n2, n2.scrollLeft, n2.scrollTop]);
     return () => {
@@ -22558,7 +22857,7 @@ function kit() {
     return hit ? `${call(hit, e)} is covering it.` : "It’s outside the window.";
   }
   const off = (e) => e.disabled === true || !!e.closest("fieldset:disabled") && /^(BUTTON|INPUT|SELECT|TEXTAREA)$/.test(e.tagName) || e.getAttribute("aria-disabled") === "true";
-  function place3(t2, at, how2 = "press") {
+  function place4(t2, at, how2 = "press") {
     const p = pick2(t2);
     if (!p.e) return { why: p.why };
     const e = p.e, why = hidden(e);
@@ -22578,11 +22877,11 @@ function kit() {
     return { x: m.x, y: m.y, box: boxOf(m.r), tag: e.tagName, type: e.type ?? "", value: e.value ?? "" };
   }
   const quietly = [];
-  let kept = [];
+  let kept2 = [];
   const field = (e) => !!e && /^(INPUT|TEXTAREA)$/.test(e.tagName);
-  const isKept = (e) => !!quietly.length && field(e) && (quietly.includes(e) || !!e.value && kept.includes(e.value) && (dots(e), !!quietly.push(e)));
-  const heard = () => {
-    kept = quietly.map((e) => e.value).filter((v) => v.length > 2);
+  const isKept = (e) => !!quietly.length && field(e) && (quietly.includes(e) || !!e.value && kept2.includes(e.value) && (dots(e), !!quietly.push(e)));
+  const heard2 = () => {
+    kept2 = quietly.map((e) => e.value).filter((v) => v.length > 2);
   };
   const said2 = (e) => isKept(e) ? e.value && "•••" : /^(INPUT|TEXTAREA)$/.test(e.tagName) && !/^(submit|button|reset)$/.test(type(e)) ? e.value : e.tagName === "SELECT" ? clean(e.selectedOptions[0]?.text) : clean(e.innerText ?? e.textContent);
   const cap2 = (s2) => s2 ? s2[0].toUpperCase() + s2.slice(1) : s2;
@@ -22597,7 +22896,7 @@ function kit() {
         let m = middle(e), back = () => {
         };
         if (!inWindow(m.x, m.y)) {
-          back = places2(e);
+          back = places(e);
           bring2(e);
           m = middle(e);
         }
@@ -22690,8 +22989,8 @@ function kit() {
   function wide() {
     const s2 = document.scrollingElement ?? document.documentElement, w = width || document.documentElement.clientWidth || innerWidth;
     const by = Math.round(Math.max(s2.scrollWidth, document.documentElement.scrollWidth) - w);
-    const kept2 = [document.documentElement, document.body].some((e) => e && /hidden|clip/.test(styleOf(e).overflowX));
-    if (by <= 1 || kept2) return { ok: true, got: "Nothing runs off the side of the window." };
+    const kept3 = [document.documentElement, document.body].some((e) => e && /hidden|clip/.test(styleOf(e).overflowX));
+    if (by <= 1 || kept3) return { ok: true, got: "Nothing runs off the side of the window." };
     let worst, far = 0;
     for (const e of deep(document)) {
       if (e === document.body || e === document.documentElement || viewOf(e) !== window || !shows(e)) continue;
@@ -22706,7 +23005,7 @@ function kit() {
     return { ok: false, got: worst ? `${call2(worst)} sticks out ${by} pixels on the right.` : `The page is ${by} pixels wider than the window.`, box: worst && boxOf(rectOf(worst)), e: worst };
   }
   const call2 = (e) => {
-    const role = roleOf(e), name = nameOf(e, role), text4 = textOf(e);
+    const role = roleOf(e), name = nameOf2(e, role), text4 = textOf(e);
     return role && name ? `The ${role} ${q(name, 40)}` : text4 ? q(text4, 40) : call(e);
   };
   function cutOff(on) {
@@ -22850,7 +23149,7 @@ function kit() {
     return out.slice(0, 50);
   }
   const frames = [];
-  let last = 0, shift = 0, jump, spots, wasX = 0, wasY = 0, touched = -1e3, idle = false;
+  let last2 = 0, shift = 0, jump, spots, wasX = 0, wasY = 0, touched = -1e3, idle = false;
   const own4 = () => {
     touched = real.now();
   };
@@ -22858,11 +23157,11 @@ function kit() {
   function tick(t2) {
     real.raf.call(window, tick);
     if (document.visibilityState === "hidden") {
-      last = 0;
+      last2 = 0;
       return;
     }
-    if (last && !idle && frames.length < 2e4) frames.push([Math.round((performance.timeOrigin + last) * 10) / 10, Math.round((t2 - last) * 10) / 10]);
-    last = t2;
+    if (last2 && !idle && frames.length < 2e4) frames.push([Math.round((performance.timeOrigin + last2) * 10) / 10, Math.round((t2 - last2) * 10) / 10]);
+    last2 = t2;
     if (spots) jumps();
   }
   real.raf.call(window, tick);
@@ -22918,13 +23217,13 @@ function kit() {
     texts = now2.map((n2) => isField(n2) ? n2.value : n2.data);
     return { is, at, all: texts };
   }
-  function conceal(places3) {
-    let open3 = 0;
+  function conceal(places2) {
+    let open5 = 0;
     const now2 = /* @__PURE__ */ new Map(), boxes = [];
-    for (const [i, from, to] of places3) {
+    for (const [i, from, to] of places2) {
       const n2 = holders[i];
       if (!n2) continue;
-      if (under.get(n2) !== texts[i] && !now2.has(n2)) open3++;
+      if (under.get(n2) !== texts[i] && !now2.has(n2)) open5++;
       now2.set(n2, texts[i]);
       if (isField(n2)) dots(n2);
       else try {
@@ -22933,7 +23232,7 @@ function kit() {
         r.setEnd(n2, to);
         boxes.push(...r.getClientRects());
       } catch {
-        open3++;
+        open5++;
       }
     }
     under = now2;
@@ -22957,7 +23256,7 @@ function kit() {
     }
     watch2?.takeRecords();
     still--;
-    return open3;
+    return open5;
   }
   const dots = (e) => {
     if (e.style.getPropertyValue("-webkit-text-security") !== "disc") {
@@ -22970,17 +23269,17 @@ function kit() {
   const focused = () => {
     let a = document.activeElement;
     for (; ; ) {
-      const next2 = a?.shadowRoot?.activeElement ?? (a && isFrame(a) ? inside2(a)?.activeElement : void 0);
+      const next2 = a?.shadowRoot?.activeElement ?? (a && isFrame(a) ? inside4(a)?.activeElement : void 0);
       if (!next2) return a;
       a = next2;
     }
   };
-  Object.defineProperty(globalThis, key, { enumerable: false, configurable: false, writable: false, value: {
+  Object.defineProperty(globalThis, key2, { enumerable: false, configurable: false, writable: false, value: {
     look: look3,
-    place: place3,
+    place: place4,
     rest: rest2,
     /** For another script of ours that looks at the same page (checkup/facts.ts), so that both see alike. */
-    parts: { clean, hidden: forUs(hidden), textOf, nameOf, roleOf, rectOf, clipped, deep, styleOf, top, call: forUs(call), call2: forUs(call2), holds: holds2, bring: bring2, middle, wide, width: () => width, own: own4, kept: [] },
+    parts: { clean, hidden: forUs(hidden), textOf, nameOf: nameOf2, roleOf, rectOf, clipped, deep, styleOf, top, call: forUs(call), call2: forUs(call2), holds: holds2, bring: bring2, middle, wide, width: () => width, own: own4, kept: [] },
     read: read3,
     conceal,
     /** From now on this field says nothing of what is in it. */
@@ -22988,7 +23287,7 @@ function kit() {
       const e = pick2(t2).e;
       if (field(e) && !quietly.includes(e)) {
         quietly.push(e);
-        for (const what of ["input", "change"]) viewOf(e).addEventListener(what, heard, true);
+        for (const what of ["input", "change"]) viewOf(e).addEventListener(what, heard2, true);
       }
     },
     /** The words of the page or of one element, as they show and as they are written. '' when nobody sees them. */
@@ -23017,7 +23316,7 @@ function kit() {
     },
     pause: (on) => {
       idle = on;
-      last = 0;
+      last2 = 0;
     },
     seen: (had = {}) => ({ doc: performance.timeOrigin, errors: errors2, failed: [...failed, ...missed()], frames: frames.slice(had[performance.timeOrigin] ?? 0), shift: Math.round(shift * 1e3) / 1e3, jump: jump && { what: jump.what, box: jump.box }, late }),
     /** `any`: several are as good as one, for somebody who only waits until something is there. */
@@ -23154,9 +23453,9 @@ function certificate(host) {
       seq(oid("551d25"), der(4, seq(oid("2b06010505070301"))))
     ))
   );
-  const whole = seq(body, ecdsa, der(3, Buffer.from([0]), sign("sha256", body, pair.privateKey)));
+  const whole2 = seq(body, ecdsa, der(3, Buffer.from([0]), sign("sha256", body, pair.privateKey)));
   return { cert: `-----BEGIN CERTIFICATE-----
-${whole.toString("base64").replace(/.{64}/g, "$&\n")}
+${whole2.toString("base64").replace(/.{64}/g, "$&\n")}
 -----END CERTIFICATE-----
 `, key: pair.privateKey.export({ type: "pkcs8", format: "pem" }) };
 }
@@ -23271,7 +23570,7 @@ ${sub ? `Sec-WebSocket-Protocol: ${sub}\r
   });
 }
 async function lend(tunnel, extra) {
-  const u = new URL(tunnel.origin), port = +(u.port || (u.protocol === "https:" ? 443 : 80)), broken2 = [], servers = [], open3 = /* @__PURE__ */ new Set();
+  const u = new URL(tunnel.origin), port = +(u.port || (u.protocol === "https:" ? 443 : 80)), broken2 = [], servers = [], open5 = /* @__PURE__ */ new Set();
   const answer = (req, res) => {
     const lines = pairs(req.rawHeaders).filter(([k]) => !hop.test(k) && !Object.keys(extra).some((x) => x.toLowerCase() === k.toLowerCase()));
     void bringBack(tunnel, tunnel.origin + (req.url ?? "/"), req, res, [...lines, ...Object.entries(extra)], (error62) => broken2.push({ host: u.hostname, why: String(error62.message) }));
@@ -23280,10 +23579,10 @@ async function lend(tunnel, extra) {
     const server = u.protocol === "https:" ? safeServer(certificate(u.hostname), answer) : createServer(answer);
     server.on("upgrade", (req, socket) => hold(req, socket));
     server.on("connection", (s2) => {
-      open3.add(s2);
+      open5.add(s2);
       s2.on("error", () => {
       });
-      s2.once("close", () => open3.delete(s2));
+      s2.once("close", () => open5.delete(s2));
     });
     const got = await new Promise((done) => {
       server.once("error", (e) => done(e.code ?? "no"));
@@ -23298,28 +23597,36 @@ async function lend(tunnel, extra) {
     return "taken";
   }
   return { broken: broken2, close: async () => {
-    for (const s2 of open3) s2.destroy();
+    for (const s2 of open5) s2.destroy();
     await Promise.all(servers.map((s2) => new Promise((done) => s2.close(() => done()))));
   } };
 }
-async function door({ allow = [], tunnel, headers, names: names3 = ask2, behindWall = false, went } = {}) {
-  const goals = /* @__PURE__ */ new WeakMap(), open3 = /* @__PURE__ */ new Set();
+async function door({ allow = [], tunnel, headers, names: names3 = ask2, behindWall = false, went, port: at = 0 } = {}) {
+  const goals = /* @__PURE__ */ new WeakMap(), open5 = /* @__PURE__ */ new Set();
   const told = [], broken2 = [], hosts = /* @__PURE__ */ new Set();
   const wrong = (host, error62) => {
     const list = error62 instanceof Closed ? told : broken2;
-    const code2 = error62.code ?? "", text4 = error62.message;
-    const never3 = error62 instanceof Unknown ? "name" : /CERT|TLS|SSL|ALTNAME/i.test(code2 + text4) ? "certificate" : void 0;
-    const why = error62 instanceof Closed || error62 instanceof Unknown ? text4 : code2 === "ECONNREFUSED" ? `${host} is there, but nothing answers.` : never3 ? `The certificate of ${host} isn’t valid: ${text4.split(/[;\n]/)[0]}.` : /TIMEDOUT|timeout/i.test(code2 + text4) ? `${host} didn’t answer in time.` : `${host} dropped the connection: ${text4}`;
+    const code3 = error62.code ?? "", text4 = error62.message;
+    const never3 = error62 instanceof Unknown ? "name" : /CERT|TLS|SSL|ALTNAME/i.test(code3 + text4) ? "certificate" : void 0;
+    const why = error62 instanceof Closed || error62 instanceof Unknown ? text4 : code3 === "ECONNREFUSED" ? `${host} is there, but nothing answers.` : never3 ? `The certificate of ${host} isn’t valid: ${text4.split(/[;\n]/)[0]}.` : /TIMEDOUT|timeout/i.test(code3 + text4) ? `${host} didn’t answer in time.` : `${host} dropped the connection: ${text4}`;
     if (list.length < 200) list.push({ host, why, ...never3 && { never: never3 } });
   };
   const mine = (g) => !!tunnel && (originOf2(g) === tunnel.origin || isLocal(g.host) && isLocal(new URL(tunnel.origin).hostname) && String(g.port) === (new URL(tunnel.origin).port || (g.protocol === "https:" ? "443" : "80")));
   const looksIn = !!headers?.origin.startsWith("https:") || !!tunnel?.origin.startsWith("https:");
+  let alone3, still = [];
+  const lead = (host, port2) => {
+    if (alone3 && !still.includes(host)) {
+      alone3.add(host);
+      throw new Closed(`${host} wasn’t asked: this command runs without a network.`);
+    }
+    return where(host, port2, names3, allow, behindWall);
+  };
   const call = (g) => {
     hosts.add(g.host);
-    return where(g.host, g.port, names3, allow, behindWall).then((list) => reach2(g.host, list, g.port));
+    return Promise.resolve().then(() => lead(g.host, g.port)).then((list) => reach2(g.host, list, g.port));
   };
   async function reach2(host, list, port2) {
-    let last;
+    let last2;
     for (const ip of list.slice(0, 4)) {
       const full3 = went?.no();
       if (full3) throw new Closed(full3);
@@ -23328,7 +23635,7 @@ async function door({ allow = [], tunnel, headers, names: names3 = ask2, behindW
         return await new Promise((yes, no2) => {
           const s2 = connect({ host: ip, port: port2 }), late = setTimeout(() => s2.destroy(Object.assign(new Error("timeout"), { code: "ETIMEDOUT" })), 15e3);
           went?.follow(s2);
-          open3.add(s2);
+          open5.add(s2);
           s2.once("connect", () => {
             clearTimeout(late);
             s2.removeListener("error", no2);
@@ -23342,15 +23649,15 @@ async function door({ allow = [], tunnel, headers, names: names3 = ask2, behindW
           });
           s2.once("close", () => {
             clearTimeout(late);
-            open3.delete(s2);
+            open5.delete(s2);
             no2(new Error("closed"));
           });
         });
       } catch (error62) {
-        last = error62;
+        last2 = error62;
       }
     }
-    throw last;
+    throw last2;
   }
   const along = (g) => headers && originOf2(g) === headers.origin ? Object.entries(headers.values).filter(([name]) => !headers.sites?.[name] || belongs(originOf2(g), headers.sites[name])) : [];
   async function forward(req, res) {
@@ -23374,7 +23681,7 @@ async function door({ allow = [], tunnel, headers, names: names3 = ask2, behindW
     }
     try {
       if (mine(g)) return await through(g, path, req, res, lines);
-      const list = await where(g.host, g.port, names3, allow, behindWall);
+      const list = await lead(g.host, g.port);
       hosts.add(g.host);
       const flat = {};
       for (const [k, v] of lines) {
@@ -23447,16 +23754,16 @@ ${lines.map(([k, v]) => `${k}: ${v}`).join("\r\n")}\r
     void upgrade(req, socket, head);
   });
   server.on("connection", (s2) => {
-    open3.add(s2);
+    open5.add(s2);
     s2.on("error", () => {
     });
-    s2.once("close", () => open3.delete(s2));
+    s2.once("close", () => open5.delete(s2));
   });
   server.on("clientError", (_, s2) => s2.destroy());
   server.headersTimeout = 0;
   server.requestTimeout = 0;
   server.keepAliveTimeout = 6e4;
-  const inside2 = (socket, g) => {
+  const inside4 = (socket, g) => {
     const s2 = new TLSSocket(socket, { isServer: true, ALPNProtocols: ["http/1.1"], SNICallback: (name, done) => {
       try {
         done(null, createSecureContext(certificate(name)));
@@ -23465,10 +23772,10 @@ ${lines.map(([k, v]) => `${k}: ${v}`).join("\r\n")}\r
       }
     }, ...certificate(g.host) });
     goals.set(s2, { ...g, protocol: "https:" });
-    open3.add(s2);
+    open5.add(s2);
     s2.on("error", () => socket.destroy());
     s2.once("close", () => {
-      open3.delete(s2);
+      open5.delete(s2);
       socket.destroy();
     });
     server.emit("connection", s2);
@@ -23477,22 +23784,22 @@ ${lines.map(([k, v]) => `${k}: ${v}`).join("\r\n")}\r
     socket.on("error", () => {
     });
     void (async () => {
-      const at = /^(.*):(\d+)$/.exec(req.url ?? "");
-      if (!at) return void socket.end("HTTP/1.1 400 Bad Request\r\n\r\n");
-      const g = { protocol: "http:", host: bare(at[1]), port: +at[2] };
+      const at2 = /^(.*):(\d+)$/.exec(req.url ?? "");
+      if (!at2) return void socket.end("HTTP/1.1 400 Bad Request\r\n\r\n");
+      const g = { protocol: "http:", host: bare(at2[1]), port: +at2[2] };
       try {
         if (looksIn || mine(g) || mine({ ...g, protocol: "https:" })) {
-          if (!mine(g) && !mine({ ...g, protocol: "https:" })) await where(g.host, g.port, names3, allow, behindWall);
+          if (!mine(g) && !mine({ ...g, protocol: "https:" })) await lead(g.host, g.port);
           socket.write("HTTP/1.1 200 OK\r\n\r\n");
           const first = head.length ? head : await new Promise((done) => {
             socket.once("data", done);
             socket.once("close", () => done(Buffer.alloc(0)));
           });
           if (!first.length) return;
-          const again = pipeWith(first, socket);
-          if (first[0] === 22) return inside2(again, g);
-          goals.set(again, g);
-          return void server.emit("connection", again);
+          const again2 = pipeWith(first, socket);
+          if (first[0] === 22) return inside4(again2, g);
+          goals.set(again2, g);
+          return void server.emit("connection", again2);
         }
         const out = await call(g);
         socket.write("HTTP/1.1 200 OK\r\n\r\n");
@@ -23510,11 +23817,20 @@ content-length: 0\r
   });
   await new Promise((yes, no2) => {
     server.once("error", no2);
-    server.listen(0, "127.0.0.1", yes);
+    server.listen(at, "127.0.0.1", yes);
+  }).catch((error62) => {
+    throw error62.code === "EADDRINUSE" ? new Cannot(`Another program on that computer uses port ${at}, and projects need it to reach the internet.`) : error62;
   });
   const port = server.address().port;
-  return { url: `http://127.0.0.1:${port}`, port, closed: told, broken: broken2, hosts, close: async () => {
-    for (const s2 of open3) s2.destroy();
+  return { url: `http://127.0.0.1:${port}`, port, closed: told, broken: broken2, hosts, shutAll(but) {
+    still = but;
+    if (!alone3) {
+      alone3 = /* @__PURE__ */ new Set();
+      for (const s2 of open5) s2.destroy();
+    }
+    return alone3;
+  }, close: async () => {
+    for (const s2 of open5) s2.destroy();
     await new Promise((done) => server.close(() => done()));
   } };
 }
@@ -23524,6 +23840,7 @@ var init_net = __esm({
     "use strict";
     init_src();
     init_cert();
+    init_page();
     closed = new BlockList();
     for (const [net3, bits] of [["0.0.0.0", 8], ["10.0.0.0", 8], ["100.64.0.0", 10], ["127.0.0.0", 8], ["169.254.0.0", 16], ["172.16.0.0", 12], ["192.0.0.0", 24], ["192.0.2.0", 24], ["192.88.99.0", 24], ["192.168.0.0", 16], ["198.18.0.0", 15], ["198.51.100.0", 24], ["203.0.113.0", 24], ["224.0.0.0", 4], ["240.0.0.0", 4]]) closed.addSubnet(net3, bits, "ipv4");
     for (const [net3, bits] of [["2001::", 23], ["2001:db8::", 32], ["2002::", 16], ["3fff::", 20]]) closed.addSubnet(net3, bits, "ipv6");
@@ -23582,28 +23899,6 @@ var init_net = __esm({
     hop = /^(proxy-.*|connection|keep-alive|te|trailer|transfer-encoding|upgrade)$/i;
     pairs = (raw2) => raw2.flatMap((v, i) => i % 2 ? [] : [[v, raw2[i + 1]]]);
     originOf2 = (g) => `${g.protocol}//${g.host.includes(":") && !g.host.startsWith("[") ? `[${g.host}]` : g.host}${g.port === (g.protocol === "https:" ? 443 : 80) ? "" : ":" + g.port}`;
-  }
-});
-
-// packages/runner/src/page.ts
-var Cannot, Refused;
-var init_page = __esm({
-  "packages/runner/src/page.ts"() {
-    "use strict";
-    Cannot = class extends Error {
-      again;
-      constructor(why, again = false) {
-        super(why);
-        this.name = "Cannot";
-        this.again = again;
-      }
-    };
-    Refused = class extends Error {
-      constructor(why) {
-        super(why);
-        this.name = "Refused";
-      }
-    };
   }
 });
 
@@ -23669,12 +23964,12 @@ var init_chrome = __esm({
 });
 
 // packages/runner/src/tools.ts
-import { mkdir, writeFile } from "node:fs/promises";
-import { join as join2 } from "node:path";
+import { mkdir as mkdir2, writeFile } from "node:fs/promises";
+import { join as join4 } from "node:path";
 async function put(tools, name, data, type) {
   if (tools.files.length >= 400) throw new Error("A job can save 400 files at most.");
-  await mkdir(tools.folder, { recursive: true });
-  await writeFile(join2(tools.folder, name), data, { flag: "wx" });
+  await mkdir2(tools.folder, { recursive: true });
+  await writeFile(join4(tools.folder, name), data, { flag: "wx" });
   tools.files.push({ name, type, size: typeof data === "string" ? Buffer.byteLength(data) : data.length });
   return name;
 }
@@ -23702,23 +23997,23 @@ function surprise(s2) {
   for (const c of s2) many.set(c, (many.get(c) ?? 0) + 1);
   return [...many.values()].reduce((sum2, k) => sum2 - k / s2.length * Math.log2(k / s2.length), 0);
 }
-function sample(key) {
-  const body = key.replace(/^[a-z]+[-_.](?:[a-z0-9]{2,7}[-_])?/i, "");
-  if (known.test(key) || /(.)\1{5}|x{4}|your|example|sample|placeholder|dummy|redacted|insert|secret_?key|1234567|abcdefg|\.\.\./i.test(body)) return true;
+function sample(key2) {
+  const body = key2.replace(/^[a-z]+[-_.](?:[a-z0-9]{2,7}[-_])?/i, "");
+  if (known.test(key2) || /(.)\1{5}|x{4}|your|example|sample|placeholder|dummy|redacted|insert|secret_?key|1234567|abcdefg|\.\.\./i.test(body)) return true;
   return surprise(body) < (/^[0-9a-f]+$/i.test(body) ? 2.9 : 3.4);
 }
 function leaksIn(text4, all = false) {
   const out = /* @__PURE__ */ new Map();
-  const add2 = (of, key, at, test = false) => {
-    if (!out.has(key)) out.set(key, { of, end: key.replace(/[^A-Za-z0-9]+$/, "").slice(-4), test, at });
+  const add2 = (of, key2, at, test = false) => {
+    if (!out.has(key2)) out.set(key2, { of, end: key2.replace(/[^A-Za-z0-9]+$/, "").slice(-4), test, at });
   };
   for (const [of, shape] of shapes) for (const m of text4.matchAll(shape)) {
     if (sample(m[0]) || [...out.keys()].some((k) => k.includes(m[0]))) continue;
     add2(of, m[0], m.index, /^[sr]k_test_/.test(m[0]));
   }
   for (const m of text4.matchAll(/(?<![A-Za-z0-9_-])eyJ[A-Za-z0-9_-]{10,}\.(eyJ[A-Za-z0-9_-]{10,})\.[A-Za-z0-9_-]{20,}/g)) {
-    const says2 = read(m[1]);
-    if (says2?.role === "service_role" && says2.iss !== "supabase-demo") add2("supabase", m[0], m.index);
+    const says3 = read(m[1]);
+    if (says3?.role === "service_role" && says3.iss !== "supabase-demo") add2("supabase", m[0], m.index);
   }
   for (const m of text4.matchAll(alone2("AKIA[A-Z0-9]{16}"))) {
     const near = text4.slice(Math.max(0, m.index - 300), m.index + 320);
@@ -23869,31 +24164,31 @@ function errors(h, page2) {
       continue;
     }
     if (!t2.says.trim() || /^(undefined|null|\[object \w+\]|Object)$/.test(t2.says) || ours.test(t2.says) || net.test(t2.says) || ofTheMoment.test(t2.says) || files.length && !mine.length) continue;
-    const says2 = t2.says.replace(/^Uncaught( \(in promise\))?:?\s*/i, "").replace(/https?:\/\/\S+/g, (u) => clearAddress(u).split("?")[0]).slice(0, 200);
-    if (seen.has(says2)) continue;
-    seen.add(says2);
-    list.push({ says: says2, file: mine[0] ? fileName(mine[0], page2) : "" });
+    const says3 = t2.says.replace(/^Uncaught( \(in promise\))?:?\s*/i, "").replace(/https?:\/\/\S+/g, (u) => clearAddress(u).split("?")[0]).slice(0, 200);
+    if (seen.has(says3)) continue;
+    seen.add(says3);
+    list.push({ says: says3, file: mine[0] ? fileName(mine[0], page2) : "" });
   }
   if (list[0]) out.push(raw("error", noHash(list[0].file) || "the page", { says: list[0].says, file: list[0].file, more: list.length - 1 }));
   if (mismatch) out.push(raw("mismatch", "the page", { says: mismatch.slice(0, 160) }));
   return out;
 }
-function heldBack(h, page2, again, known3 = () => false) {
+function heldBack(h, page2, again2, known3 = () => false) {
   const host = hostOf(page2), own4 = (u) => sameOwner(hostOf(u), host) || stores.test(hostOf(u)), came = new Set(h.loads.filter((l) => l.status >= 200 && l.status < 400).map((l) => l.url));
   const styles = (type, url2) => type === "stylesheet" && !fonts.test(hostOf(url2)), dressed = h.loads.some((l) => styles(l.type, l.url) && came.has(l.url)), main = h.loads.find((l) => l.type === "document" && !(l.status >= 300 && l.status < 400));
   const no2 = ({ url: url2, type, status }) => {
     if (came.has(url2) || /\/(cdn-cgi|_vercel)\//.test(url2) || !status && known3(hostOf(url2))) return false;
     const busy = status === 429 || status === 503 || !status;
-    if (type === "document") return !again && !!status && busy && url2 === main?.url;
+    if (type === "document") return !again2 && !!status && busy && url2 === main?.url;
     if (styles(type, url2)) return (busy || status === 403) && (own4(url2) || !dressed);
-    if (type === "script") return (busy || status === 403 && !again) && (own4(url2) || /tailwind|unocss|twind/.test(url2));
-    return !again && status === 429 && /^(xhr|fetch)$/.test(type) && own4(url2);
+    if (type === "script") return (busy || status === 403 && !again2) && (own4(url2) || /tailwind|unocss|twind/.test(url2));
+    return !again2 && status === 429 && /^(xhr|fetch)$/.test(type) && own4(url2);
   };
   const missed = h.loads.filter(no2);
   return missed.length || h.failed.some((f) => !/cert|ssl|sec_error|mixed|blocked|csp|cors|policy/i.test(f.why) && no2({ ...f, status: 0 })) ? Math.max(0, ...missed.map((l) => l.after ?? 0)) : void 0;
 }
 function requests(h, page2) {
-  const host = hostOf(page2), out = [], files = [], asks = [], seen = /* @__PURE__ */ new Set();
+  const host = hostOf(page2), out = [], files = [], asks2 = [], seen = /* @__PURE__ */ new Set();
   const local = h.asked.find((u) => isLocal(hostOf(u)) && /^(https?|wss?):/.test(u));
   if (local && !isLocal(host)) out.push(raw("localhost", "request", { to: clearAddress(local).slice(0, 200) }));
   const counts = /\/(analytics|track(ing)?|telemetry|metrics?|beacon|collect|stats|events?|logs?|ping|vitals|pageviews?)(\/|$)/i;
@@ -23906,15 +24201,15 @@ function requests(h, page2) {
     }
     if (/^(xhr|fetch)$/.test(type) && !counts.test(name) && (own4 || backs.test(at)) && (status >= 500 || status === 404 && own4 && /\/api\//.test(name) || !status && !own4)) {
       seen.add(name);
-      asks.push({ to: clearAddress(url2).split("?")[0].slice(0, 200), status });
+      asks2.push({ to: clearAddress(url2).split("?")[0].slice(0, 200), status });
     }
   };
   for (const l of h.loads) if (l.status >= 400) look3(l.url, l.type, l.status);
   for (const f of h.failed) look3(f.url, f.type, 0);
   files.sort((a, b) => String(a.file) < String(b.file) ? -1 : 1);
-  asks.sort((a, b) => String(a.to) < String(b.to) ? -1 : 1);
+  asks2.sort((a, b) => String(a.to) < String(b.to) ? -1 : 1);
   if (files[0]) out.push(raw("missing", noHash(String(files[0].file)), { ...files[0], more: files.length - 1 }));
-  if (asks[0]) out.push(raw("server", String(asks[0].to).replace(/[0-9a-f-]{16,}|\d+/g, "0"), { ...asks[0], more: asks.length - 1 }));
+  if (asks2[0]) out.push(raw("server", String(asks2[0].to).replace(/[0-9a-f-]{16,}|\d+/g, "0"), { ...asks2[0], more: asks2.length - 1 }));
   if (h.asked.some((u) => /\/@vite\/client$|\/@react-refresh$|\/_next\/static\/chunks\/.*hmr-client|\/_next\/webpack-hmr|\/webpack-dev-server/.test(u))) out.push(raw("devbuild", "the build", {}));
   return out;
 }
@@ -24156,10 +24451,10 @@ var init_veil = __esm({
         return mine;
       }
       async #put(part, origin, values) {
-        const ask4 = (what) => Promise.race([part.locator(`veil=${what}`).count().catch(() => 0), pause(1e3).then(() => 0)]), code2 = Buffer.from(JSON.stringify({ origin, values })).toString("hex");
+        const ask4 = (what) => Promise.race([part.locator(`veil=${what}`).count().catch(() => 0), pause(1e3).then(() => 0)]), code3 = Buffer.from(JSON.stringify({ origin, values })).toString("hex");
         const inner2 = !!part.parentFrame(), until = Date.now() + (inner2 ? 3e3 : 8e3);
         let got = 0;
-        while ((got = await ask4(code2)) % 4 === 0) {
+        while ((got = await ask4(code3)) % 4 === 0) {
           if (part.isDetached() || siteOf(part)?.origin !== origin) {
             this.#turn++;
             return;
@@ -24197,14 +24492,14 @@ var init_veil = __esm({
 // packages/runner/src/steps.ts
 async function rest(page2, signal, { most: most2 = 8e3, quiet = 120, ear } = {}) {
   const start2 = Date.now();
-  let calm = 0;
+  let calm2 = 0;
   for (; ; ) {
     signal.throwIfAborted();
     const r = await page2.ask("rest");
     await ear?.listen();
     const still = r.ready && r.quiet >= quiet && !r.asked && !r.soon && !r.moving && !page2.busy() && !await gliding(page2, r.quiet);
-    calm = still ? calm + 1 : 0;
-    if (calm >= 2) return true;
+    calm2 = still ? calm2 + 1 : 0;
+    if (calm2 >= 2) return true;
     const spent = Date.now() - start2;
     if (spent > most2 || spent > most2 / 2 && r.ready && !r.asked && !page2.busy() && !r.moving) return false;
     await pause2(still ? 30 : 50);
@@ -24362,7 +24657,7 @@ var init_steps2 = __esm({
     gliding = async (page2, quiet) => quiet < 300 && page2.ask("gliding");
     about = (on, why) => /^(There |There’s |\d+ elements )/.test(why) ? why : `${cap(targetWords(on))}: ${why[0].toLowerCase() + why.slice(1)}`;
     cap = (s2) => s2[0].toUpperCase() + s2.slice(1);
-    harmless = (key) => /^((shift\+)?tab|enter|escape|arrow(up|down|left|right))$/i.test(key);
+    harmless = (key2) => /^((shift\+)?tab|enter|escape|arrow(up|down|left|right))$/i.test(key2);
     within = (base2, path) => {
       const u = new URL(path, base2);
       if (u.origin !== new URL(base2).origin) throw new Stuck(`${path} points to another site. A step only opens pages on the site itself.`);
@@ -24381,7 +24676,7 @@ var init_steps2 = __esm({
 
 // packages/runner/src/only.ts
 async function mayType({ name, sites }, address, field, same) {
-  const place3 = (raw2) => {
+  const place4 = (raw2) => {
     try {
       const u = new URL(raw2);
       return u.origin === "null" ? `a ${u.protocol} page` : u.origin;
@@ -24389,9 +24684,9 @@ async function mayType({ name, sites }, address, field, same) {
       return "an empty page";
     }
   };
-  if (!belongs(address, sites)) throw new Stuck(`We didn’t type the secret ${name}: ${place3(address)} isn’t one of its sites. It may be used on ${sites.join(", ") || "no site yet"}. A person can add one where the secret is saved.`);
+  if (!belongs(address, sites)) throw new Stuck(`We didn’t type the secret ${name}: ${place4(address)} isn’t one of its sites. It may be used on ${sites.join(", ") || "no site yet"}. A person can add one where the secret is saved.`);
   const at = await field();
-  if (at && !belongs(at, sites)) throw new Stuck(`We didn’t type the secret ${name}: the field is in a frame of ${place3(at)}, which isn’t one of its sites. A person can add it where the secret is saved.`);
+  if (at && !belongs(at, sites)) throw new Stuck(`We didn’t type the secret ${name}: the field is in a frame of ${place4(at)}, which isn’t one of its sites. A person can add it where the secret is saved.`);
   if (!at || !await same()) throw new Stuck(`We didn’t type the secret ${name}: the page took the cursor out of the field, or opened another page.`);
 }
 var leftFirst;
@@ -24405,10 +24700,10 @@ var init_only = __esm({
 });
 
 // packages/runner/src/box-linux.ts
-import { existsSync } from "node:fs";
-import { dirname as dirname3, join as join3 } from "node:path";
-async function onLinux({ work, home: home2, node: node3, browsers, port, env, said: said2, shut }) {
-  const socket = join3(dirname3(work), "door.sock"), inside2 = await carry(socket, port);
+import { existsSync as existsSync2 } from "node:fs";
+import { dirname as dirname3, join as join5 } from "node:path";
+async function onLinux({ work, as: as2 = "/work", home: home2, node: node3, browsers, port, env, said: said2, shut }) {
+  const socket = join5(dirname3(home2), "door.sock"), inside4 = await carry(socket, port);
   const vars = env({ home: "/home/agent", port: 3128, temporary: "/tmp", path: "/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin", ...node3 && { node: NODE } });
   return {
     env: { PATH: process.env.PATH },
@@ -24451,9 +24746,9 @@ async function onLinux({ work, home: home2, node: node3, browsers, port, env, sa
         "/home/agent",
         "--bind",
         work,
-        "/work",
+        as2,
         "--chdir",
-        "/work",
+        as2,
         "--clearenv",
         ...Object.entries({ ...vars, ...counts && { COUNTS_ON: "3" } }).flatMap(([k, v]) => ["--setenv", k, v]),
         "/run/node",
@@ -24464,14 +24759,14 @@ async function onLinux({ work, home: home2, node: node3, browsers, port, env, sa
       ]
     }),
     close: async () => {
-      inside2();
+      inside4();
       await shut();
     }
   };
 }
 async function carry(path, port) {
-  const { connect: connect2, createServer: createServer4 } = await import("node:net");
-  const server = createServer4((s2) => joined(s2, connect2(port, "127.0.0.1")));
+  const { connect: connect2, createServer: createServer5 } = await import("node:net");
+  const server = createServer5((s2) => joined(s2, connect2(port, "127.0.0.1")));
   await new Promise((yes, no2) => {
     server.once("error", no2);
     server.listen(path, yes);
@@ -24485,27 +24780,450 @@ var init_box_linux = __esm({
   "packages/runner/src/box-linux.ts"() {
     "use strict";
     init_net();
-    relay = join3(import.meta.dirname, "relay.ts");
+    relay = join5(import.meta.dirname, "relay.ts");
     NODE = "/run/nodejs";
-    system = ["/usr", "/bin", "/sbin", "/lib", "/lib64", "/etc", "/opt"].filter((p) => existsSync(p));
+    system = ["/usr", "/bin", "/sbin", "/lib", "/lib64", "/etc", "/opt"].filter((p) => existsSync2(p));
+  }
+});
+
+// packages/runner/src/state.ts
+import { createHash as createHash3 } from "node:crypto";
+import { join as join6 } from "node:path";
+function nameOf(state) {
+  const all = createHash3("sha256").update("state 1\n");
+  for (const path of [...state.keys()].sort((a, b) => a < b ? -1 : 1)) all.update(`${JSON.stringify(path)} ${state.get(path)}
+`);
+  return all.digest("hex");
+}
+function readHead(said2) {
+  if (said2[key] === void 0) return;
+  try {
+    const h = JSON.parse(said2[key]);
+    if (isName(h.state) && (h.from === void 0 || isName(h.from)) && (h.gone === void 0 || Array.isArray(h.gone) && h.gone.every((g) => typeof g === "string"))) return h;
+  } catch {
+  }
+  throw new Error("The head of this folder can’t be read.");
+}
+var thing, HELD2, isHeld, isName, key, placeOf;
+var init_state = __esm({
+  "packages/runner/src/state.ts"() {
+    "use strict";
+    thing = (sort, bytes) => sort + createHash3("sha256").update(bytes).digest("hex");
+    HELD2 = "<<<<<<< This file stays on the laptop it lies on, for it can hold a secret. Nothing of it is here.\n";
+    isHeld = thing("-", HELD2);
+    isName = (s2) => /^[0-9a-f]{64}$/.test(s2);
+    key = "roomier.head";
+    placeOf = (work, secret2) => join6(work, "kept", createHash3("sha256").update(secret2).digest("hex").slice(0, 24));
+  }
+});
+
+// packages/runner/src/kept.ts
+import { execFile as execFile4 } from "node:child_process";
+import { createHash as createHash4, randomUUID } from "node:crypto";
+import { constants } from "node:fs";
+import { access, cp, lstat, mkdir as mkdir3, open as open2, readdir as readdir2, readFile, readlink, rename as rename2, rm as rm2, rmdir, statfs, utimes, writeFile as writeFile2 } from "node:fs/promises";
+import { platform as platform2, uptime } from "node:os";
+import { basename, dirname as dirname4, join as join7, sep } from "node:path";
+import { setImmediate as breath } from "node:timers/promises";
+async function readState(folder, known3, apart2 = true) {
+  const state = /* @__PURE__ */ new Map(), made2 = [], brings = /* @__PURE__ */ new Set();
+  for (const path of known3.keys()) for (let i = path.indexOf("node_modules/"); i >= 0; i = path.indexOf("node_modules/", i + 1)) if (!i || path[i - 1] === "/") brings.add(path.slice(0, i + 12));
+  const files = [];
+  const walk2 = async (at) => {
+    for (const e of await readdir2(join7(folder, at), { withFileTypes: true })) {
+      const path = at ? `${at}/${e.name}` : e.name;
+      if (e.isDirectory()) {
+        if (typeof apart2 === "object" ? apart2.includes(path) : apart2 && e.name === "node_modules" && !brings.has(path)) made2.push(path);
+        else await walk2(path);
+      } else if (e.isSymbolicLink()) state.set(path, thing("l", (await readlink(join7(folder, path))).replaceAll(windows ? "\\" : "/", "/")));
+      else if (e.isFile()) files.push({ path, runs: windows ? known3.get(path)?.[0] === "x" : ((await lstat(join7(folder, path))).mode & 64) > 0 });
+      else state.set(path, "something else");
+    }
+  };
+  await walk2("");
+  let next2 = 0, last2 = Date.now();
+  await Promise.all(Array.from({ length: 8 }, async () => {
+    for (let f = files[next2++]; f; f = files[next2++]) {
+      state.set(f.path, thing(f.runs ? "x" : "-", await readFile(join7(folder, f.path))));
+      if (Date.now() - last2 > 40) {
+        await breath();
+        last2 = Date.now();
+      }
+    }
+  }));
+  return { state, made: made2.sort() };
+}
+async function copy(from, to, calm2 = false) {
+  await mkdir3(to, { recursive: true });
+  if (windows) return cp(from, to, { recursive: true, preserveTimestamps: true, verbatimSymlinks: true });
+  const go = (args, program = "cp") => new Promise((yes, no2) => {
+    execFile4(calm2 ? "nice" : program, calm2 ? ["-n", "15", program, ...args] : args, { timeout: 6e5 }, (error62, _, err) => error62 ? no2(Object.assign(new Error(String(err).trim().split("\n").at(-1) || error62.message), /No space left|Disk quota/i.test(String(err)) && { code: "ENOSPC" })) : yes());
+  });
+  if (platform2() === "darwin") return go(["-e", CLONE, from, to], "/usr/bin/perl").catch((error62) => {
+    if (error62.code === "ENOSPC") throw error62;
+    return go(["-Rc", `${from}/.`, to]);
+  });
+  return go(["-a", "--reflink=auto", `${from}/.`, to]);
+}
+async function whatItNeeds(state, name, work, before, run3) {
+  const text4 = async (path) => readFile(join7(work, path), "utf8");
+  const top = /* @__PURE__ */ new Map();
+  for (const path of ["package.json", "package-lock.json", "npm-shrinkwrap.json"]) if (state.get(path)?.[0] === "-") top.set(path, await text4(path));
+  if (before !== "npm ci" || getsReady((p) => top.get(p), run3)?.line !== "npm ci" && !top.has("package-lock.json") && !top.has("npm-shrinkwrap.json")) return;
+  if ([...state.keys()].some((p) => /(^|\/)node_modules(\/|$)/.test(p))) return;
+  let all = false;
+  try {
+    const lock = JSON.parse(top.get("npm-shrinkwrap.json") ?? top.get("package-lock.json"));
+    if (!lock.packages) return;
+    for (const [at, p] of Object.entries(lock.packages)) {
+      if (p.link || !/(^|\/)node_modules\//.test(at)) continue;
+      const called = p.name ?? at.split("node_modules/").at(-1);
+      if (!p.inBundle && (!p.integrity || !/^https:\/\//.test(p.resolved ?? ""))) all = true;
+      if (p.hasInstallScript && !(calm.has(called) && p.resolved?.startsWith(`https://registry.npmjs.org/${called}/-/`))) all = true;
+    }
+    for (const path of state.keys()) if (/(^|\/)package\.json$/.test(path)) {
+      const scripts = JSON.parse(await text4(path))?.scripts;
+      if (scripts && HOOKS.some((h) => scripts[h])) all = true;
+    }
+    if ([...state.keys()].some((p) => /(^|\/)(\.npmrc|binding\.gyp)$/.test(p))) all = true;
+  } catch {
+    return;
+  }
+  const hash2 = createHash4("sha256").update(JSON.stringify(["packages 1", platform2(), process.arch, process.version, before]));
+  if (all) hash2.update(name);
+  else for (const path of [...state.keys()].filter((p) => says2.test(p)).sort()) hash2.update(`${JSON.stringify(path)} ${state.get(path)}
+`);
+  return hash2.digest("hex");
+}
+async function kept({ at, root: root2, atOnce, most: most2 = MOST3, called = "this computer", disk = onDisk(at), on = () => {
+} }) {
+  const states = /* @__PURE__ */ new Map(), packs = /* @__PURE__ */ new Map(), used = /* @__PURE__ */ new Map(), sizes = /* @__PURE__ */ new Map(), rooms = [], going = /* @__PURE__ */ new Set();
+  const goesWith = /* @__PURE__ */ new Map();
+  const S = (name) => join7(at, `state-${name}`), P = (needs) => join7(at, `packages-${needs}`);
+  const weighs = (from, packages) => (sizes.get(`state-${from}`) ?? 0) + (packages ? sizes.get(`packages-${packages}`) ?? 0 : 0);
+  const all = () => [...sizes.values()].reduce((a, b) => a + b, 0) + rooms.reduce((n2, r) => n2 + r.bytes, 0);
+  let closed2 = false, busy = Promise.resolve();
+  const place4 = async () => {
+    await mkdir3(at, { recursive: true, mode: 448 });
+    for (let up2 = at, i = 0, most3 = basename(dirname4(at)) === "kept" ? 3 : 1; i < most3; up2 = dirname4(up2), i++) {
+      const s2 = await lstat(up2);
+      if (!s2.isDirectory() || s2.uid !== process.getuid?.() || i === 0 && s2.mode & 63) throw new Error(`${up2} belongs to somebody else.`);
+    }
+  };
+  if (await isThere(at)) await place4();
+  const born = Date.now() - uptime() * 1e3;
+  for (const name of await readdir2(at).catch(() => [])) {
+    const m = /^(state|packages)-([0-9a-f]{64})$/.exec(name), path = join7(at, name);
+    const seen = m && await lstat(join7(path, "whole.json")).catch(() => void 0);
+    if (!m || !seen || seen.birthtimeMs < born || Date.now() - seen.mtimeMs > AGE) {
+      await rm2(path, { recursive: true, force: true }).catch(() => {
+      });
+      continue;
+    }
+    const size3 = Number(await readFile(join7(path, "size"), "utf8").catch(() => NaN));
+    if (!(size3 > 0)) {
+      await rm2(path, { recursive: true, force: true }).catch(() => {
+      });
+      continue;
+    }
+    used.set(name, seen.mtimeMs);
+    sizes.set(name, size3);
+    try {
+      const whole2 = JSON.parse(await readFile(join7(path, "whole.json"), "utf8"));
+      if (m[1] === "packages") packs.set(m[2], whole2);
+      else states.set(m[2], new Map(whole2));
+    } catch {
+      await rm2(path, { recursive: true, force: true });
+      used.delete(name);
+      sizes.delete(name);
+    }
+  }
+  const touch = (name) => {
+    used.set(name, Date.now());
+    void utimes(join7(at, name, "whole.json"), /* @__PURE__ */ new Date(), /* @__PURE__ */ new Date()).catch(() => {
+    });
+  };
+  const low2 = async () => {
+    const d = await disk();
+    return !!d && d.free < Math.min(FREE, d.total * 0.2);
+  };
+  const roomy = async () => !await low2();
+  const later = (work) => {
+    const p = work.catch(() => {
+    }).finally(() => going.delete(p));
+    going.add(p);
+    return p;
+  };
+  const away = async (path, wait = false) => {
+    const to = join7(root2, `.away-${randomUUID()}`);
+    try {
+      await mkdir3(root2, { recursive: true, mode: 448 });
+      await rename2(path, to);
+    } catch {
+      return gone(path);
+    }
+    const going2 = later(gone(to));
+    if (wait) await going2;
+  };
+  const put2 = async (name, fill2) => {
+    if (!await place4().then(() => true, () => false)) return false;
+    const making2 = join7(at, `making-${randomUUID()}`);
+    try {
+      await mkdir3(making2, { mode: 448 });
+      const whole2 = await fill2(making2), size3 = await weigh(making2);
+      if (size3 > most2 / 3) throw new Error("Too big to keep.");
+      await writeFile2(join7(making2, "size"), String(size3));
+      const file3 = await open2(join7(making2, "whole.json"), "wx");
+      try {
+        await file3.writeFile(whole2);
+      } finally {
+        await file3.close();
+      }
+      await rename2(making2, join7(at, name));
+      used.set(name, Date.now());
+      sizes.set(name, size3);
+      return true;
+    } catch {
+      await rm2(making2, { recursive: true, force: true }).catch(() => {
+      });
+      return isThere(join7(at, name));
+    }
+  };
+  const inUse = /* @__PURE__ */ new Map();
+  const using = async (names3, work) => {
+    for (const n2 of names3) inUse.set(n2, (inUse.get(n2) ?? 0) + 1);
+    try {
+      return await work();
+    } finally {
+      for (const n2 of names3) {
+        const left2 = inUse.get(n2) - 1;
+        if (left2) inUse.set(n2, left2);
+        else inUse.delete(n2);
+      }
+    }
+  };
+  const makeWay = async (only2) => {
+    const short3 = async () => only2 === "all" || await low2(), over = async () => all() > most2 || await short3(), wait = await short3();
+    while (rooms.length && await over()) await away(rooms.shift().at, wait);
+    const list = [...[...packs.keys()].map((n2) => `packages-${n2}`), ...only2 === "packages" || coming ? [] : [...states.keys()].map((n2) => `state-${n2}`)].sort((a, b) => (used.get(a) ?? 0) - (used.get(b) ?? 0));
+    for (const path of list) {
+      const [, sort, name] = /^(\w+)-(.*)$/.exec(path), of = sort === "state" ? states : packs;
+      if (inUse.has(path) || !of.has(name) || !(await short3() || of.size > 1 && (of.size > (sort === "state" ? STATES : PACKAGES) || Date.now() - (used.get(path) ?? 0) > AGE || all() > most2))) continue;
+      of.delete(name);
+      used.delete(path);
+      sizes.delete(path);
+      for (const r of rooms.filter((r2) => r2.from === name || r2.packages === name)) {
+        rooms.splice(rooms.indexOf(r), 1);
+        await away(r.at, wait);
+      }
+      if (sort === "state") on();
+      await away(join7(at, path), wait);
+    }
+  };
+  let coming = 0;
+  let making = Promise.resolve();
+  const tidy2 = (only2) => making = making.then(() => makeWay(only2)).catch(() => {
+  });
+  const orMakeWay = async (work) => {
+    try {
+      return await work();
+    } catch (error62) {
+      if (error62.code !== "ENOSPC") throw error62;
+      await tidy2("all");
+      return work();
+    }
+  };
+  const fill = async (work, home2, from, packages, calm2 = false) => {
+    await copy(join7(S(from), "work"), work, calm2);
+    if (packages) {
+      await copy(join7(P(packages), "work"), work, calm2);
+      await copy(join7(P(packages), "home"), home2, calm2);
+    }
+  };
+  const makeReady = (from) => {
+    busy = busy.then(async () => {
+      for (; ; ) {
+        const packages = goesWith.get(from), has = rooms.filter((r) => r.from === from && r.packages === packages).length;
+        if (closed2 || has >= atOnce || !states.has(from) || packages && !packs.has(packages)) return;
+        for (const r of rooms.filter((r2) => r2.from === from && r2.packages !== packages)) {
+          rooms.splice(rooms.indexOf(r), 1);
+          await away(r.at);
+        }
+        while (rooms.length >= atOnce * 2) await away(rooms.shift().at);
+        const bytes = weighs(from, packages);
+        if (all() + bytes > most2 || !await roomy()) return;
+        const to = join7(root2, `.ready-${randomUUID()}`);
+        try {
+          await using([`state-${from}`, `packages-${packages}`], () => fill(join7(to, "work"), join7(to, "home"), from, packages, true));
+          await mkdir3(join7(to, "home"), { recursive: true });
+          if (closed2) return void await gone(to);
+          rooms.push({ from, packages, at: to, bytes });
+        } catch {
+          await gone(to);
+          return;
+        }
+      }
+    }).catch(() => {
+    });
+    void later(busy);
+  };
+  return {
+    states: () => [...states.keys()].sort((a, b) => (used.get(`state-${b}`) ?? 0) - (used.get(`state-${a}`) ?? 0)),
+    async begin(name, work, home2) {
+      const state = states.get(name);
+      if (!state) return;
+      touch(`state-${name}`);
+      const want = goesWith.get(name), i = rooms.findIndex((r) => r.from === name && r.packages === want), room = i < 0 ? void 0 : rooms.splice(i, 1)[0];
+      if (room) {
+        await rm2(work, { recursive: true, force: true });
+        await rm2(home2, { recursive: true, force: true });
+        await rename2(join7(room.at, "work"), work);
+        await rename2(join7(room.at, "home"), home2);
+        await rmdir(room.at).catch(() => {
+        });
+        return { state, packages: room.packages, laid: room.packages === void 0 ? void 0 : packs.get(room.packages) };
+      }
+      await using([`state-${name}`], () => orMakeWay(() => fill(work, home2, name)));
+      return { state };
+    },
+    async keep(name, state, work) {
+      if (states.has(name)) return touch(`state-${name}`);
+      if (!await roomy()) return;
+      if (!await put2(`state-${name}`, async (to) => {
+        await copy(work, join7(to, "work"));
+        return JSON.stringify([...state]);
+      })) return;
+      states.set(name, state);
+      on();
+      await tidy2();
+    },
+    needs: whatItNeeds,
+    async packages(needs, work, home2) {
+      if (!packs.has(needs)) return false;
+      touch(`packages-${needs}`);
+      await using([`packages-${needs}`], () => orMakeWay(async () => {
+        await copy(join7(P(needs), "work"), work);
+        await copy(join7(P(needs), "home"), home2);
+      }));
+      return true;
+    },
+    async keepPackages(needs, state, work, home2) {
+      if (packs.has(needs) || !await roomy()) return;
+      const { state: now2, made: made2 } = await readState(work, state);
+      if (!made2.length || nameOf(now2) !== nameOf(state)) return;
+      if ((await readdir2(home2)).some((f) => ![".npm", ".cache"].includes(f))) return;
+      if (!await put2(`packages-${needs}`, async (to) => {
+        await mkdir3(join7(to, "home"));
+        await mkdir3(join7(to, "work"));
+        for (const m of made2) {
+          await mkdir3(dirname4(join7(to, "work", m)), { recursive: true });
+          await copy(join7(work, m), join7(to, "work", m));
+        }
+        if (platform2() === "darwin") await unmark(join7(to, "work"));
+        return JSON.stringify(made2);
+      })) return;
+      packs.set(needs, made2);
+      await tidy2();
+    },
+    after(name, needs) {
+      if (closed2 || !states.has(name)) return;
+      if (needs && packs.has(needs)) goesWith.set(name, needs);
+      else goesWith.delete(name);
+      makeReady(name);
+    },
+    throwAway: (path) => away(path),
+    makeWay: async (only2) => {
+      if (rooms.length || states.size || packs.size) await tidy2(only2);
+    },
+    comes() {
+      coming++;
+      let over = false;
+      return () => {
+        if (!over) coming--;
+        over = true;
+      };
+    },
+    async tight() {
+      const d = await disk();
+      if (!d || !await low2()) return;
+      const gb = d.free / 1e9;
+      return `Nothing could stay on ${called} for the next time, because only ${gb < 10 ? Math.floor(gb * 10) / 10 : Math.floor(gb)} GB of its disk are free, so each job there takes longer.`;
+    },
+    async close() {
+      closed2 = true;
+      await busy;
+      while (going.size) await Promise.all(going);
+    }
+  };
+}
+async function gone(folder) {
+  try {
+    await rm2(folder, { recursive: true, force: true, maxRetries: 5 });
+  } catch {
+    for (const [program, ...args] of [["chmod", "-R", "u+rwx", folder], ["rm", "-rf", folder]]) await new Promise((done) => execFile4(program, args, { timeout: 6e4 }, done));
+  }
+}
+var windows, AGE, STATES, PACKAGES, MOST3, FREE, isThere, weigh, says2, HOOKS, calm, onDisk, within2;
+var init_kept = __esm({
+  "packages/runner/src/kept.ts"() {
+    "use strict";
+    init_src();
+    init_clone();
+    init_state();
+    windows = platform2() === "win32";
+    AGE = 7 * 24 * 36e5;
+    STATES = 12;
+    PACKAGES = 12;
+    MOST3 = 5e9;
+    FREE = 2e10;
+    isThere = (path) => access(path, constants.F_OK).then(() => true, () => false);
+    weigh = (folder) => new Promise((yes, no2) => {
+      execFile4("du", ["-sk", folder], { timeout: 6e4 }, (error62, out) => {
+        const kb2 = parseInt(out);
+        if (kb2 >= 0) yes(kb2 * 1024);
+        else no2(error62 ?? new Error("No size."));
+      });
+    });
+    says2 = /(^|\/)(package\.json|package-lock\.json|npm-shrinkwrap\.json|\.npmrc|\.nvmrc|\.node-version|binding\.gyp)$/;
+    HOOKS = ["preinstall", "install", "postinstall", "prepublish", "preprepare", "prepare", "postprepare"];
+    calm = /* @__PURE__ */ new Set(["esbuild", "fsevents", "workerd", "sharp", "@swc/core", "@parcel/watcher", "unrs-resolver", "msgpackr-extract", "bufferutil", "utf-8-validate", "core-js", "core-js-pure", "protobufjs", "lmdb", "@tailwindcss/oxide"]);
+    onDisk = (at) => async () => {
+      for (let up2 = at; ; up2 = dirname4(up2)) try {
+        const s2 = await statfs(up2);
+        return { free: s2.bavail * s2.bsize, total: s2.blocks * s2.bsize };
+      } catch {
+        if (up2 === dirname4(up2)) return void 0;
+      }
+    };
+    within2 = (folder, path) => {
+      const parts3 = path.split("/");
+      return parts3.some((p) => !p || p === "." || p === ".." || p.includes("\0") || windows && p.includes("\\")) ? void 0 : join7(folder, parts3.join(sep));
+    };
   }
 });
 
 // packages/runner/src/browsers.ts
-import { existsSync as existsSync2 } from "node:fs";
-import { mkdir as mkdir2, readdir, symlink } from "node:fs/promises";
-import { join as join4 } from "node:path";
-async function lay(home2, from = place2) {
-  const to = join4(home2, ".cache/ms-playwright");
-  await mkdir2(to, { recursive: true });
-  for (const name of await readdir(from)) if (/^[a-z_]+-\d+$/.test(name)) await symlink(join4(from, name), join4(to, name));
+import { existsSync as existsSync3 } from "node:fs";
+import { mkdir as mkdir4, readdir as readdir3, symlink } from "node:fs/promises";
+import { homedir as homedir2 } from "node:os";
+import { join as join8 } from "node:path";
+async function lay(home2, from = place3) {
+  const to = join8(home2, ".cache/ms-playwright");
+  await mkdir4(to, { recursive: true });
+  for (const name of await readdir3(from)) if (/^[a-z_]+-\d+$/.test(name)) await symlink(join8(from, name), join8(to, name));
 }
-var place2, atHand, wantsRoot, noRoot, unpacks, UNPACKS, stuck;
+async function itsBrowsers(home2) {
+  const name = "Library/Caches/ms-playwright", from = join8(homedir2(), name);
+  if (process.platform === "darwin" && existsSync3(from) && !existsSync3(join8(home2, name))) await copy(from, join8(home2, name)).catch(() => {
+  });
+}
+var place3, atHand, wantsRoot, noRoot, unpacks, UNPACKS, stuck;
 var init_browsers = __esm({
   "packages/runner/src/browsers.ts"() {
     "use strict";
-    place2 = "/browsers";
-    atHand = (cloud) => cloud && process.platform === "linux" && existsSync2(place2) ? [place2] : [];
+    init_kept();
+    place3 = "/browsers";
+    atHand = (cloud) => cloud && process.platform === "linux" && existsSync3(place3) ? [place3] : [];
     wantsRoot = (out) => /^Switching to root user to install dependencies/m.test(out);
     noRoot = "Playwright couldn’t install system libraries because commands here don’t run as root. They’re already installed, so leave out “--with-deps” and “install-deps”: “npx playwright install --only-shell” is enough.";
     unpacks = (out) => /\| 100% of [\d.]+ [KM]iB\s*$/.test(out);
@@ -24515,18 +25233,18 @@ var init_browsers = __esm({
 });
 
 // packages/runner/src/lock.ts
-import { spawnSync } from "node:child_process";
-import { existsSync as existsSync3, readFileSync } from "node:fs";
-function tried() {
-  if (process.platform === "darwin") return existsSync3("/usr/bin/sandbox-exec") ? "" : "This Mac has no /usr/bin/sandbox-exec, the part of macOS that locks a project in.";
+import { spawnSync as spawnSync2 } from "node:child_process";
+import { existsSync as existsSync4, readFileSync as readFileSync2 } from "node:fs";
+function tried2() {
+  if (process.platform === "darwin") return existsSync4("/usr/bin/sandbox-exec") ? "" : "This Mac has no /usr/bin/sandbox-exec, the part of macOS that locks a project in.";
   if (process.platform !== "linux") return "Windows has no lock for a project that this program can use. Connect a Mac or a Linux computer.";
   if (!process.features.typescript) return `This program needs Node.js 22.18 or newer to lock a project in, and this is ${process.versions.node}.`;
-  const got = spawnSync("bwrap", ["--unshare-user", "--unshare-net", "--unshare-pid", "--die-with-parent", "--ro-bind", "/", "/", "--proc", "/proc", "--dev", "/dev", process.execPath, "-e", 'process.exit(Object.keys(require("os").networkInterfaces()).some(n => n !== "lo") ? 1 : 0)'], { timeout: 1e4, encoding: "utf8" });
+  const got = spawnSync2("bwrap", ["--unshare-user", "--unshare-net", "--unshare-pid", "--die-with-parent", "--ro-bind", "/", "/", "--proc", "/proc", "--dev", "/dev", process.execPath, "-e", 'process.exit(Object.keys(require("os").networkInterfaces()).some(n => n !== "lo") ? 1 : 0)'], { timeout: 1e4, encoding: "utf8" });
   if (got.status === 0) return "";
   if (got.error?.code === "ENOENT") return "It needs bubblewrap, which locks each project in. Install it with “sudo apt install bubblewrap” on Debian and Ubuntu, “sudo dnf install bubblewrap” on Fedora, or “sudo pacman -S bubblewrap” on Arch.";
   let shut = false;
   try {
-    shut = readFileSync("/proc/sys/kernel/apparmor_restrict_unprivileged_userns", "utf8").trim() === "1";
+    shut = readFileSync2("/proc/sys/kernel/apparmor_restrict_unprivileged_userns", "utf8").trim() === "1";
   } catch {
   }
   if (shut) return "Bubblewrap is installed, but this Ubuntu doesn’t let it lock anything in. Allow it with “sudo apt install apparmor-profiles && sudo ln -s /usr/share/apparmor/extra-profiles/bwrap-userns-restrict /etc/apparmor.d/ && sudo systemctl reload apparmor”.";
@@ -24536,27 +25254,29 @@ var no, canBox, whyNot, fits;
 var init_lock = __esm({
   "packages/runner/src/lock.ts"() {
     "use strict";
-    canBox = () => !(no ??= tried());
-    whyNot = () => process.platform === "darwin" ? "On a Mac that isn’t possible yet. It works on a Linux computer of yours, and in our cloud." : no ??= tried();
+    init_apart();
+    canBox = () => !(no ??= tried2());
+    whyNot = () => process.platform === "darwin" ? whyNotHere() : no ??= tried2();
     fits = ({ cores: cores2, memory }) => Math.max(1, Math.min(4, Math.floor(cores2 / 4), Math.floor(memory / 8)));
   }
 });
 
 // packages/runner/src/box.ts
-import { existsSync as existsSync4 } from "node:fs";
-import { mkdir as mkdir3, realpath } from "node:fs/promises";
-import { dirname as dirname4, join as join5 } from "node:path";
-async function box(folder, tools) {
+import { existsSync as existsSync5 } from "node:fs";
+import { mkdir as mkdir5, realpath } from "node:fs/promises";
+import { dirname as dirname5, join as join9 } from "node:path";
+async function box(folder, tools, apart2, as2, { place: place4, first } = {}) {
   if (!canBox()) throw new Refused("Commands are off on this computer: it can’t sandbox them safely.");
-  const work = await realpath(folder), home2 = join5(dirname4(work), "home"), node3 = besideNode();
-  await mkdir3(home2, { recursive: true });
-  const way2 = await door({ allow: tools.own.hosts, names: tools.own.names, behindWall: tools.own.behindWall, went: tools.went });
+  const laid = apart2 && await apart2.fill(folder, existsSync5(join9(tools.folder, "home")) ? join9(tools.folder, "home") : void 0), work = laid?.work ?? await realpath(folder), home2 = laid?.home ?? join9(place4 ?? dirname5(work), "home"), node3 = first ?? besideNode();
+  if (!laid) await mkdir5(home2, { recursive: true });
+  const opens = (port) => door({ allow: tools.own.hosts, names: tools.own.names, port, behindWall: tools.own.behindWall, went: tools.went }), way2 = !apart2 && tools.own.whole && process.platform === "darwin" ? await oneOf(DOORS, opens) : await opens(apart2?.account.door);
   const said2 = () => {
     const no2 = [.../* @__PURE__ */ new Set([tools.went?.full ?? "", ...way2.closed.map((c) => c.why)])].filter(Boolean).slice(0, 3);
     return no2.length ? `
 ${no2.join("\n")}` : "";
   };
   const trust = Object.fromEntries(certificates.flatMap((name) => tools.own.behindWall && process.env[name] ? [[name, process.env[name]]] : []));
+  const free2 = tools.own.takes ? String(await freePort()) : void 0;
   const env = ({ home: home3, port, temporary, path, node: node4 }) => {
     const url2 = `http://127.0.0.1:${port}`;
     return {
@@ -24569,7 +25289,7 @@ ${no2.join("\n")}` : "";
       // What a line installs for itself lands in its own home folder, and the next line finds it there: `npm i -g pnpm`, `pip install uv`.
       npm_config_prefix: `${home3}/.local`,
       PIP_BREAK_SYSTEM_PACKAGES: "1",
-      PATH: `${home3}/.local/bin:${path}${node4 ? `:${node4}/bin` : ""}`,
+      PATH: [`${home3}/.local/bin`, ...first ? [`${node4}/bin`] : [], path, ...node4 && !first ? [`${node4}/bin`] : []].join(":"),
       HTTP_PROXY: url2,
       HTTPS_PROXY: url2,
       http_proxy: url2,
@@ -24581,6 +25301,9 @@ ${no2.join("\n")}` : "";
       YARN_HTTP_PROXY: url2,
       YARN_HTTPS_PROXY: url2,
       GIT_TERMINAL_PROMPT: "0",
+      // Somebody's own libvips on this computer (Homebrew) makes sharp build itself from its source, and that fails. The finished one its lock file names is what everybody else has too.
+      SHARP_IGNORE_GLOBAL_LIBVIPS: "1",
+      ...free2 && { FREE_PORT: free2 },
       npm_config_update_notifier: "false",
       PIP_DISABLE_PIP_VERSION_CHECK: "1",
       ...trust
@@ -24588,14 +25311,23 @@ ${no2.join("\n")}` : "";
   };
   const browsers = atHand(tools.own.cloud);
   if (browsers.length) await lay(home2);
-  const room = { work, home: await realpath(home2), node: node3, browsers, port: way2.port, shut: way2.close, said: said2, env };
-  return process.platform === "darwin" ? onMac(room) : onLinux(room);
+  const room = { work, ...as2 && { as: as2 }, home: await realpath(home2), node: node3, browsers, port: way2.port, shut: way2.close, said: said2, env, apart: apart2, whole: tools.own.whole };
+  return { ...await (process.platform === "darwin" ? onMac(room) : onLinux(room)), at: work, home: home2, alone: way2.shutAll };
+}
+async function oneOf(ports, opens) {
+  const from = Math.floor(Math.random() * ports.length);
+  for (let i = 0; i < ports.length; i++) try {
+    return await opens(ports[(from + i) % ports.length]);
+  } catch (error62) {
+    if (!(error62 instanceof Cannot)) throw error62;
+  }
+  throw new Cannot("This machine is busy with other jobs.", true);
 }
 function besideNode() {
-  const at = dirname4(dirname4(process.execPath)), seen = process.platform === "darwin" ? ["/opt", "/usr"] : system;
-  return !seen.some((p) => at === p || at.startsWith(p + "/")) && existsSync4(join5(at, "lib/node_modules/npm/bin/npm-cli.js")) ? at : void 0;
+  const at = dirname5(dirname5(process.execPath)), seen = process.platform === "darwin" ? ["/opt", "/usr"] : system;
+  return !seen.some((p) => at === p || at.startsWith(p + "/")) && existsSync5(join9(at, "lib/node_modules/npm/bin/npm-cli.js")) ? at : void 0;
 }
-var certificates;
+var certificates, freePort;
 var init_box = __esm({
   "packages/runner/src/box.ts"() {
     "use strict";
@@ -24606,19 +25338,29 @@ var init_box = __esm({
     init_net();
     init_page();
     certificates = ["NODE_EXTRA_CA_CERTS", "SSL_CERT_FILE", "CURL_CA_BUNDLE", "REQUESTS_CA_BUNDLE", "PIP_CERT", "GIT_SSL_CAINFO", "CARGO_HTTP_CAINFO"];
+    freePort = async () => {
+      const { createServer: createServer5 } = await import("node:net"), s2 = createServer5();
+      await new Promise((yes, no2) => {
+        s2.once("error", no2);
+        s2.listen(0, "127.0.0.1", yes);
+      });
+      const { port } = s2.address();
+      await new Promise((done) => s2.close(done));
+      return port;
+    };
   }
 });
 
 // packages/runner/src/webdriver.ts
 import { spawn } from "node:child_process";
-import { existsSync as existsSync5 } from "node:fs";
+import { existsSync as existsSync6 } from "node:fs";
 import { createServer as createServer2 } from "node:net";
 async function startDriver(spot = {}) {
   if (spot.url) return { url: spot.url, stop: async () => {
   } };
   const path = spot.path ?? DRIVER;
   if (process.platform !== "darwin" && !spot.path) throw new Cannot("Safari only runs on a Mac.");
-  if (!existsSync5(path)) throw new Cannot("Apple’s driver for Safari isn’t on this Mac. It comes with Safari, so update macOS.");
+  if (!existsSync6(path)) throw new Cannot("Apple’s driver for Safari isn’t on this Mac. It comes with Safari, so update macOS.");
   const port = await new Promise((yes, no2) => {
     const s2 = createServer2();
     s2.once("error", no2);
@@ -24674,16 +25416,16 @@ async function ask3(url2, method, body, signal, most2 = 6e4) {
   return got?.value;
 }
 async function session(driver, capabilities, signal) {
-  const made = await ask3(`${driver.url}/session`, "POST", { capabilities: { alwaysMatch: capabilities, firstMatch: [{}] } }, signal, 9e4);
-  const base2 = `${driver.url}/session/${made.sessionId}`;
-  let last = Promise.resolve(), waiting = 0, over = false;
+  const made2 = await ask3(`${driver.url}/session`, "POST", { capabilities: { alwaysMatch: capabilities, firstMatch: [{}] } }, signal, 9e4);
+  const base2 = `${driver.url}/session/${made2.sessionId}`;
+  let last2 = Promise.resolve(), waiting = 0, over = false;
   return {
-    id: made.sessionId,
-    capabilities: made.capabilities,
+    id: made2.sessionId,
+    capabilities: made2.capabilities,
     send(method, path, body, idle) {
       if (idle && waiting) return Promise.reject(new DriverError("busy", "Somebody else is asking."));
       waiting++;
-      const mine = last.then(async () => {
+      const mine = last2.then(async () => {
         signal.throwIfAborted();
         if (over) throw new Cannot("Safari was closed.", true);
         try {
@@ -24701,7 +25443,7 @@ async function session(driver, capabilities, signal) {
       }).finally(() => {
         waiting--;
       });
-      last = mine.catch(() => {
+      last2 = mine.catch(() => {
       });
       return mine;
     },
@@ -24709,7 +25451,7 @@ async function session(driver, capabilities, signal) {
     async end() {
       if (over) return;
       over = true;
-      await last.catch(() => {
+      await last2.catch(() => {
       });
       await ask3(base2, "DELETE", void 0, void 0, 15e3).catch(() => {
       });
@@ -24719,8 +25461,8 @@ async function session(driver, capabilities, signal) {
 async function askWithout(driver, kind) {
   const never3 = kind === "mac" ? { platformName: "mac", "safari:platformBuildVersion": "0NONE" } : { platformName: "iOS", "safari:deviceUDID": "00000000-0000000000000000" };
   try {
-    const made = await ask3(`${driver.url}/session`, "POST", { capabilities: { alwaysMatch: { browserName: "safari", ...never3 } } }, void 0, 3e4);
-    await ask3(`${driver.url}/session/${made.sessionId}`, "DELETE", void 0, void 0, 1e4).catch(() => {
+    const made2 = await ask3(`${driver.url}/session`, "POST", { capabilities: { alwaysMatch: { browserName: "safari", ...never3 } } }, void 0, 3e4);
+    await ask3(`${driver.url}/session/${made2.sessionId}`, "DELETE", void 0, void 0, 1e4).catch(() => {
     });
     return "";
   } catch (error62) {
@@ -24728,8 +25470,8 @@ async function askWithout(driver, kind) {
     throw error62;
   }
 }
-function keyActions(key) {
-  const parts3 = key === "+" ? ["+"] : key.endsWith("++") ? [...key.slice(0, -2).split("+"), "+"] : key.split("+");
+function keyActions(key2) {
+  const parts3 = key2 === "+" ? ["+"] : key2.endsWith("++") ? [...key2.slice(0, -2).split("+"), "+"] : key2.split("+");
   const values = parts3.map((p) => letters[p] ?? ([...p].length === 1 ? p : /^Key[A-Z]$/.test(p) ? p[3].toLowerCase() : /^Digit\d$/.test(p) ? p[5] : void 0));
   if (values.some((v) => v === void 0)) return;
   return [...values.map((value) => ({ type: "keyDown", value })), ...values.reverse().map((value) => ({ type: "keyUp", value }))];
@@ -24741,10 +25483,10 @@ var init_webdriver = __esm({
     init_page();
     DriverError = class extends Error {
       code;
-      constructor(code2, message) {
+      constructor(code3, message) {
         super(message);
         this.name = "DriverError";
-        this.code = code2;
+        this.code = code3;
       }
     };
     DRIVER = "/usr/bin/safaridriver";
@@ -24778,11 +25520,11 @@ var init_webdriver = __esm({
 });
 
 // packages/runner/src/ready.ts
-import { execFile as execFile2 } from "node:child_process";
-import { existsSync as existsSync6 } from "node:fs";
-import { arch as arch2, cpus, hostname as hostname3, platform as platform2, release as release2, totalmem } from "node:os";
+import { execFile as execFile5 } from "node:child_process";
+import { existsSync as existsSync7 } from "node:fs";
+import { arch as arch2, cpus, hostname as hostname3, platform as platform3, release as release2, totalmem } from "node:os";
 async function cable() {
-  if (platform2() !== "darwin") return [];
+  if (platform3() !== "darwin") return [];
   const out = await run("/usr/sbin/ioreg", ["-p", "IOUSB", "-l", "-w0"]), found = [];
   for (const part of out.split(/\n(?=[\s|]*\+-o )/)) {
     if (!/\+-o iPhone\b/.test(part)) continue;
@@ -24813,10 +25555,10 @@ async function ready2({ driver: spot = {} } = {}) {
     const ok = there.includes(engine);
     out.push({ engine, ok, says: ok ? `${engineNames[engine]} is installed.` : `${engineNames[engine]} isn’t installed.`, todo: ok ? [] : [`Install it with: npx playwright-core install ${engine === "chromium" ? "chromium-headless-shell" : engine}`] });
   }
-  if (platform2() !== "darwin" && !spot.url) return [...out, ...["safari", "iphone"].map((engine) => ({ engine, ok: false, says: engine === "safari" ? "Safari only runs on a Mac." : "An iPhone needs a Mac to connect to.", todo: [] }))];
-  if (!spot.url && !existsSync6(spot.path ?? DRIVER)) return [...out, ...["safari", "iphone"].map((engine) => ({ engine, ok: false, says: "Apple’s driver for Safari isn’t on this Mac.", todo: ["Update macOS and Safari."] }))];
+  if (platform3() !== "darwin" && !spot.url) return [...out, ...["safari", "iphone"].map((engine) => ({ engine, ok: false, says: engine === "safari" ? "Safari only runs on a Mac." : "An iPhone needs a Mac to connect to.", todo: [] }))];
+  if (!spot.url && !existsSync7(spot.path ?? DRIVER)) return [...out, ...["safari", "iphone"].map((engine) => ({ engine, ok: false, says: "Apple’s driver for Safari isn’t on this Mac.", todo: ["Update macOS and Safari."] }))];
   let driver;
-  const open3 = spot.url || spot.path || platform2() !== "darwin" ? void 0 : await safaris();
+  const open5 = spot.url || spot.path || platform3() !== "darwin" ? void 0 : await safaris();
   try {
     driver = await startDriver(spot);
     const mac3 = macWords(await askWithout(driver, "mac")), phones = await cable(), phone2 = phoneWords(await askWithout(driver, "iphone"), phones.length);
@@ -24825,7 +25567,7 @@ async function ready2({ driver: spot = {} } = {}) {
     for (const engine of ["safari", "iphone"]) out.push({ engine, ok: false, says: String(error62.message), todo: ["Quit Safari and try again."] });
   } finally {
     await driver?.stop();
-    if (open3 && !open3.length) for (const pid of await safaris()) try {
+    if (open5 && !open5.length) for (const pid of await safaris()) try {
       process.kill(pid, "SIGTERM");
     } catch {
     }
@@ -24834,7 +25576,7 @@ async function ready2({ driver: spot = {} } = {}) {
 }
 function installed() {
   const at = { chromium: [chromium.executablePath(), shell()], webkit: [webkit.executablePath()], firefox: [firefox.executablePath()] };
-  return cloudEngines.filter((e) => at[e].some((p) => p && existsSync6(p)));
+  return cloudEngines.filter((e) => at[e].some((p) => p && existsSync7(p)));
 }
 function shell() {
   try {
@@ -24852,11 +25594,11 @@ async function find(options = {}) {
   };
 }
 async function about2() {
-  let os = `${platform2()} ${release2()}`, gpu;
-  if (platform2() === "darwin") {
+  let os = `${platform3()} ${release2()}`, gpu;
+  if (platform3() === "darwin") {
     os = `macOS ${(await run("/usr/bin/sw_vers", ["-productVersion"])).trim() || release2()}`;
     gpu = /Apple M\S*(?: \w+)?/.exec(cpus()[0]?.model ?? "")?.[0];
-  } else if (platform2() === "linux") os = `Linux ${release2().split("-")[0]}`;
+  } else if (platform3() === "linux") os = `Linux ${release2().split("-")[0]}`;
   return { name: hostname3().replace(/\.local$/, "").slice(0, 80) || "Computer", os: os.slice(0, 80), arch: arch2(), cores: cpus().length || 1, memory: Math.round(totalmem() / 2 ** 30), ...gpu && { gpu: gpu.slice(0, 120) }, version: VERSION };
 }
 var run, macSteps, phoneSteps, keepAwake, short, safaris, VERSION;
@@ -24867,7 +25609,7 @@ var init_ready2 = __esm({
     init_src();
     init_box();
     init_webdriver();
-    run = (file3, args) => new Promise((done) => execFile2(file3, args, { timeout: 8e3, maxBuffer: 8e6 }, (_, out) => done(String(out ?? ""))));
+    run = (file3, args) => new Promise((done) => execFile5(file3, args, { timeout: 8e3, maxBuffer: 8e6 }, (_, out) => done(String(out ?? ""))));
     macSteps = ["Open Safari, then Settings, then Advanced, and turn on “Show features for web developers”.", "Go to Developer in the same window and turn on “Allow remote automation”. It asks for your password."];
     phoneSteps = ["On the iPhone, open Settings, then Apps, then Safari, then Advanced. Turn on “Web Inspector” and “Remote Automation”."];
     keepAwake = "To keep it awake while it works: Settings, then Display & Brightness, then Auto-Lock, then Never.";
@@ -24879,9 +25621,9 @@ var init_ready2 = __esm({
 
 // packages/runner/src/mp4.ts
 function mp4({ width, height, config: config2, samples, end }) {
-  const last = samples.map((s2, i) => Math.max(1, (samples[i + 1]?.at ?? end) - s2.at)), length = last.reduce((a, b) => a + b, 0);
+  const last2 = samples.map((s2, i) => Math.max(1, (samples[i + 1]?.at ?? end) - s2.at)), length = last2.reduce((a, b) => a + b, 0);
   const runs = [];
-  for (const ms2 of last) {
+  for (const ms2 of last2) {
     const r = runs.at(-1);
     if (r && r[1] === ms2) r[0]++;
     else runs.push([1, ms2]);
@@ -24999,7 +25741,7 @@ async function add(list) {
     for (let i = 0; i < u.length; i += 32768) s2 += String.fromCharCode(...u.subarray(i, i + 32768));
     return btoa(s2);
   };
-  const open3 = (data) => createImageBitmap(new Blob([Uint8Array.from(atob(data), (c) => c.charCodeAt(0))]));
+  const open5 = (data) => createImageBitmap(new Blob([Uint8Array.from(atob(data), (c) => c.charCodeAt(0))]));
   const dotsOf = (image, w, h) => {
     const d = new OffscreenCanvas(w, h).getContext("2d", { willReadFrequently: true });
     d.imageSmoothingQuality = "high";
@@ -25007,7 +25749,7 @@ async function add(list) {
     return d.getImageData(0, 0, w, h).data;
   };
   const TILE = 16;
-  const apart = (a, b, w, h, x, y) => {
+  const apart2 = (a, b, w, h, x, y) => {
     let most2 = 0, sum2 = 0, n2 = 0;
     for (let v = y; v < Math.min(h, y + TILE); v++) for (let i = (v * w + x) * 4, end = (v * w + Math.min(w, x + TILE)) * 4; i < end; i += 4) {
       const d = Math.max(Math.abs(a[i] - b[i]), Math.abs(a[i + 1] - b[i + 1]), Math.abs(a[i + 2] - b[i + 2]));
@@ -25018,17 +25760,17 @@ async function add(list) {
     return { most: most2, mean: sum2 / n2 };
   };
   for (const one of list) {
-    const image = await open3(one.data);
+    const image = await open5(one.data);
     if (!film.encoder) {
       let up3 = 1;
       for (const p of film.pairs) {
-        const frame = await open3(p.frame), picture = await open3(p.sharp), w2 = image.width, h2 = image.height;
+        const frame = await open5(p.frame), picture = await open5(p.sharp), w2 = image.width, h2 = image.height;
         if (frame.width !== w2 || frame.height !== h2 || picture.width < w2 * 1.2 || Math.abs(picture.height / picture.width - h2 / w2) > 0.01) continue;
         const dots2 = dotsOf(frame, w2, h2), small4 = dotsOf(picture, w2, h2);
         let off = 0, tiles = 0;
         for (let y = 0; y < h2; y += TILE) for (let x = 0; x < w2; x += TILE) {
           tiles++;
-          if (apart(dots2, small4, w2, h2, x, y).mean > 30) off++;
+          if (apart2(dots2, small4, w2, h2, x, y).mean > 30) off++;
         }
         if (off > tiles * 0.01) continue;
         up3 = Math.max(up3, Math.min(2, picture.width / w2));
@@ -25071,7 +25813,7 @@ async function add(list) {
     const base2 = film.whole.getContext("2d"), dots = dotsOf(image, image.width, image.height), was = film.was;
     let same = !!was && was.length === dots.length;
     for (let y = 0; same && y < image.height; y += TILE) for (let x = 0; same && x < image.width; x += TILE) {
-      const d = apart(dots, was, image.width, image.height, x, y);
+      const d = apart2(dots, was, image.width, image.height, x, y);
       if (d.most > 40 || d.mean > 3) same = false;
     }
     if (!same) {
@@ -25083,7 +25825,7 @@ async function add(list) {
       base2.drawImage(image, left2, up2, w, h);
       if (film.sharp.length && film.sharp[0].dots.length === image.width * image.height * 4) {
         for (let y = 0; y < image.height; y += TILE) for (let x = 0; x < image.width; x += TILE) {
-          const s2 = film.sharp.find((s3) => apart(dots, s3.dots, image.width, image.height, x, y).most <= 6);
+          const s2 = film.sharp.find((s3) => apart2(dots, s3.dots, image.width, image.height, x, y).most <= 6);
           if (!s2) continue;
           const a = Math.round(x * k), b = Math.round(y * k), c2 = Math.round(Math.min(image.width, x + TILE) * k) - a, d = Math.round(Math.min(image.height, y + TILE) * k) - b;
           base2.drawImage(s2.picture, a, b, c2, d, a, b, c2, d);
@@ -25146,8 +25888,8 @@ var init_film = __esm({
       #n = 0;
       add = (frame) => {
         if (this.#shut.some((s2) => frame.at >= s2.from && frame.at <= s2.to)) return;
-        const last = this.frames.at(-1);
-        if (last && (frame.at <= last.at || last.data.equals(frame.data))) return;
+        const last2 = this.frames.at(-1);
+        if (last2 && (frame.at <= last2.at || last2.data.equals(frame.data))) return;
         if (this.#n++ % this.#every) return;
         this.frames.push(frame);
         this.#bytes += frame.data.length;
@@ -25213,13 +25955,13 @@ var init_film = __esm({
           if (!frame || reel.frames[i + 1]?.at <= p.to + 60 || this.#pairs.length >= 12 || this.#pairs.some((x) => x.frame === frame)) continue;
           this.#pairs.push({ frame, sharp: p.data.toString("base64") });
         }
-        const zero = Math.max(frames[0].at, from), last = Math.max(end, frames.at(-1).at + 40);
+        const zero = Math.max(frames[0].at, from), last2 = Math.max(end, frames.at(-1).at + 40);
         const taps2 = reel.taps.filter((t2) => t2.at >= zero - 400).map((t2) => ({ at: Math.max(0, Math.round(t2.at - zero)), x: t2.x, y: t2.y }));
         const browser = await (this.#browser ??= this.#open()), page2 = await browser.newPage();
         try {
           await page2.goto(this.#at);
           await page2.evaluate(start, { taps: taps2, pairs: this.#pairs });
-          const at = (i) => Math.max(0, Math.round(frames[i].at - zero)), stop = Math.round(last - zero);
+          const at = (i) => Math.max(0, Math.round(frames[i].at - zero)), stop = Math.round(last2 - zero);
           for (let i = 0; i < frames.length; i += 40) await page2.evaluate(add, frames.slice(i, i + 40).map((f, k) => ({ data: f.data.toString("base64"), at: at(i + k), until: i + k + 1 < frames.length ? at(i + k + 1) : stop })));
           const coded2 = await page2.evaluate(finish);
           if (typeof coded2 === "string") throw new Error(coded2);
@@ -25283,7 +26025,7 @@ var safari_exports = {};
 __export(safari_exports, {
   openSafari: () => openSafari
 });
-async function openSafari(device, site, tools, calm) {
+async function openSafari(device, site, tools, calm2) {
   const phone2 = device.engine === "iphone", name = phone2 ? "An iPhone" : "Safari";
   const no2 = [
     device.dark !== void 0 && `We can’t switch ${name} between light and dark mode. It uses whatever that device is set to.`,
@@ -25354,7 +26096,7 @@ async function openSafari(device, site, tools, calm) {
       const c = s2.capabilities, version2 = String(c.browserVersion ?? ""), system2 = String(c["safari:platformVersion"] ?? "");
       os = `${phone2 ? "iOS" : "macOS"}${system2 ? " " + system2 : ""}`;
       engine = `Safari${version2 ? " " + version2 : ""}${phone2 ? " on an iPhone" : ""}`;
-      const page2 = safariPage(s2, { phone: phone2, guard, calm, broken: typeof lent === "object" ? lent.broken : [] });
+      const page2 = safariPage(s2, { phone: phone2, guard, calm: calm2, broken: typeof lent === "object" ? lent.broken : [] });
       try {
         if (!phone2) await page2.size(device.width, device.height);
         else {
@@ -25392,7 +26134,7 @@ async function sameHere(site, tools) {
     return false;
   }
 }
-function safariPage(s2, { phone: phone2, guard, calm, broken: broken2 }) {
+function safariPage(s2, { phone: phone2, guard, calm: calm2, broken: broken2 }) {
   let filming = false;
   const begin3 = [], enter = () => execute(`${[kitSource, ...begin3].join(";")}; return true`);
   const pointer = (type, actions) => s2.send("POST", "/actions", { actions: [{ type: "pointer", id: type, parameters: { pointerType: type }, actions }] });
@@ -25426,7 +26168,7 @@ function safariPage(s2, { phone: phone2, guard, calm, broken: broken2 }) {
   }
   let tabs = 1;
   const secrets = [];
-  let heard = "";
+  let heard2 = "";
   const tell2 = async (name, args, idle) => {
     for (let i = 0; i < 40; i++) {
       const got = await s2.send("POST", "/execute/sync", { script: `return ${ask(name, args)}`, args: [] }, idle);
@@ -25435,30 +26177,30 @@ function safariPage(s2, { phone: phone2, guard, calm, broken: broken2 }) {
     }
     throw new DriverError("unknown error", "The page wouldn’t let us look at it.");
   };
-  let places2 = [];
+  let places = [];
   async function look3(idle) {
-    const { is, at, all } = await tell2("read", [heard], idle);
+    const { is, at, all } = await tell2("read", [heard2], idle);
     if (!all) return;
     const site = URL.canParse(at) ? new URL(at) : void 0, values = site ? [...new Set(secrets.filter((c) => c.on(site)).flatMap((c) => [c.value, c.value.toLowerCase()]))] : [];
-    places2 = all.map((t2) => t2.toLowerCase().length === t2.length ? t2.toLowerCase() : t2).flatMap((text4, n2) => values.flatMap((v) => {
+    places = all.map((t2) => t2.toLowerCase().length === t2.length ? t2.toLowerCase() : t2).flatMap((text4, n2) => values.flatMap((v) => {
       const out = [];
       for (let i = text4.indexOf(v); i >= 0; i = text4.indexOf(v, i + v.length)) out.push([n2, i, i + v.length]);
       return out;
     }));
-    heard = is;
+    heard2 = is;
   }
   async function shot(idle) {
     const take = async () => Buffer.from(await s2.send("GET", "/screenshot", void 0, idle && !secrets.length), "base64");
     if (!secrets.length) return take();
     for (let i = 0; i < 24; i++) try {
       await look3(idle);
-      const before = heard, some = places2.length > 0;
-      if (some) await tell2("conceal", [places2]);
+      const before = heard2, some = places.length > 0;
+      if (some) await tell2("conceal", [places]);
       const data = await take();
       await look3();
-      const open3 = heard === before || !places2.length ? 0 : await tell2("conceal", [places2]);
-      if (some || open3) await tell2("conceal", [[]]);
-      if (!open3) return data;
+      const open5 = heard2 === before || !places.length ? 0 : await tell2("conceal", [places]);
+      if (some || open5) await tell2("conceal", [[]]);
+      if (!open5) return data;
       if (idle) break;
     } catch (error62) {
       if (idle || !between2(error62)) throw error62;
@@ -25502,19 +26244,19 @@ function safariPage(s2, { phone: phone2, guard, calm, broken: broken2 }) {
     address,
     title: () => s2.send("GET", "/title"),
     ask: ask4,
-    async begin(code2) {
-      begin3.push(code2);
-      await execute(`${code2}; return true`).catch(() => {
+    async begin(code3) {
+      begin3.push(code3);
+      await execute(`${code3}; return true`).catch(() => {
       });
     },
     async veil(list) {
       secrets.push(...list);
-      heard = "";
+      heard2 = "";
       hide2 = hider([...new Set(secrets.map((c) => c.value))]);
     },
     hide: (v) => hide2(v),
-    async run(code2) {
-      const got = await s2.send("POST", "/execute/async", { script: `const done = arguments[arguments.length - 1]; try { Promise.resolve(${code2}).then(is => done({ is: is === undefined ? null : is }), e => done({ no: String(e && e.message || e) })) } catch (e) { done({ no: String(e && e.message || e) }) }`, args: [] });
+    async run(code3) {
+      const got = await s2.send("POST", "/execute/async", { script: `const done = arguments[arguments.length - 1]; try { Promise.resolve(${code3}).then(is => done({ is: is === undefined ? null : is }), e => done({ no: String(e && e.message || e) })) } catch (e) { done({ no: String(e && e.message || e) }) }`, args: [] });
       if (got && typeof got.no === "string") throw new Error(got.no);
       return got?.is;
     },
@@ -25557,9 +26299,9 @@ function safariPage(s2, { phone: phone2, guard, calm, broken: broken2 }) {
       await sure();
       await s2.send("POST", `/element/${field}/value`, { text: text4.replace(/\n/g, "") });
     },
-    async press(key) {
-      const actions = keyActions(key);
-      if (!actions) throw new Stuck(`There’s no key called “${key}”. Use names like Enter, Escape, Tab, ArrowDown, Control+K.`);
+    async press(key2) {
+      const actions = keyActions(key2);
+      if (!actions) throw new Stuck(`There’s no key called “${key2}”. Use names like Enter, Escape, Tab, ArrowDown, Control+K.`);
       try {
         await s2.send("POST", "/actions", { actions: [{ type: "key", id: "keys", actions }] });
       } catch (error62) {
@@ -25582,9 +26324,9 @@ function safariPage(s2, { phone: phone2, guard, calm, broken: broken2 }) {
         await pause5(60);
       }
     },
-    async picture({ whole } = {}) {
+    async picture({ whole: whole2 } = {}) {
       await address();
-      if (!whole) return { data: await shot(), type: "png" };
+      if (!whole2) return { data: await shot(), type: "png" };
       const w = await ask4("where"), parts3 = [], page2 = Math.min(w.page, 3e4);
       for (let y = 0; y < page2 && parts3.length < 40; y += w.h) {
         await ask4("to", 0, y);
@@ -25603,7 +26345,7 @@ function safariPage(s2, { phone: phone2, guard, calm, broken: broken2 }) {
         while (filming) {
           const at = Date.now();
           try {
-            if (!calm) {
+            if (!calm2) {
               on({ data: await shot(true), at });
               came = true;
             }
@@ -25611,7 +26353,7 @@ function safariPage(s2, { phone: phone2, guard, calm, broken: broken2 }) {
             if (error62 instanceof Cannot) return;
             if (!(error62 instanceof DriverError)) return;
           }
-          await pause5(calm ? 200 : Math.max(40, 120 - (Date.now() - at)));
+          await pause5(calm2 ? 200 : Math.max(40, 120 - (Date.now() - at)));
         }
       })();
       return async () => {
@@ -25655,21 +26397,22 @@ process.env.PLAYWRIGHT_BROWSERS_PATH = join(place, "browsers");
 // packages/cli/src/machine.ts
 init_playwright_core();
 init_src();
-import { mkdtempSync, readFileSync as readFileSync4, rmSync as rmSync2, statSync, truncateSync, writeFileSync } from "node:fs";
-import { tmpdir as tmpdir2 } from "node:os";
-import { join as join11 } from "node:path";
+import { mkdtempSync, readFileSync as readFileSync6, realpathSync as realpathSync2, rmSync as rmSync2, statSync, truncateSync, writeFileSync as writeFileSync2 } from "node:fs";
+import { tmpdir as tmpdir3 } from "node:os";
+import { join as join18 } from "node:path";
 
 // packages/runner/src/machine.ts
 init_src();
+init_apart();
 init_box_mac();
-import { execFile as execFile3 } from "node:child_process";
-import { randomUUID } from "node:crypto";
-import { createReadStream as createReadStream2, createWriteStream } from "node:fs";
-import { mkdir as mkdir5, readdir as readdir2, realpath as realpath3, rm as rm2, stat } from "node:fs/promises";
+import { execFile as execFile6 } from "node:child_process";
+import { randomUUID as randomUUID3 } from "node:crypto";
+import { createReadStream as createReadStream3, createWriteStream as createWriteStream2 } from "node:fs";
+import { mkdir as mkdir9, readdir as readdir5, realpath as realpath4, stat as stat2 } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { join as join10 } from "node:path";
-import { Readable } from "node:stream";
-import { pipeline as pipeline2 } from "node:stream/promises";
+import { join as join16 } from "node:path";
+import { Readable as Readable2 } from "node:stream";
+import { pipeline as pipeline3 } from "node:stream/promises";
 import { setTimeout as pause8 } from "node:timers/promises";
 
 // packages/runner/src/checkup/checkup.ts
@@ -25702,8 +26445,8 @@ var Ear = class {
     this.#docs.set(s2.doc, was ? { ...s2, frames: was.frames.concat(s2.frames) } : s2);
   }
   #said() {
-    const docs = [...this.#docs.values()], heard = this.#page.heard?.();
-    return { errors: heard?.errors ?? docs.flatMap((d) => d.errors), failed: heard?.failed ?? docs.flatMap((d) => d.failed) };
+    const docs = [...this.#docs.values()], heard2 = this.#page.heard?.();
+    return { errors: heard2?.errors ?? docs.flatMap((d) => d.errors), failed: heard2?.failed ?? docs.flatMap((d) => d.failed) };
   }
   /**
    * Letter by letter a secret stands on the page in pieces, and a page may say each one: in an error, or in the address it asks. Nobody looks for a piece, so nothing said until the secret is whole is repeated.
@@ -25738,7 +26481,7 @@ var Ear = class {
   }
   async told() {
     await this.listen(true);
-    const docs = [...this.#docs.values()], heard = this.#page.heard?.(), said2 = this.#said(), beat = this.#beat, marks = this.marks;
+    const docs = [...this.#docs.values()], heard2 = this.#page.heard?.(), said2 = this.#said(), beat = this.#beat, marks = this.marks;
     const frames = docs.flatMap((d) => d.frames).map(([at, ms2]) => ({ at, ms: ms2 > 40 ? Math.max(16, ms2 - beat.away(at, at + ms2)) : ms2 }));
     const jumps = docs.filter((d) => d.jump).sort((a, b) => b.shift - a.shift);
     return {
@@ -25750,7 +26493,7 @@ var Ear = class {
       shift: Math.round(docs.reduce((n2, d) => n2 + d.shift, 0) * 1e3) / 1e3,
       jump: jumps[0]?.jump,
       busy: (at) => beat.busy(at, at + 200),
-      late: !heard && docs.some((d) => d.late)
+      late: !heard2 && docs.some((d) => d.late)
     };
   }
 };
@@ -25847,18 +26590,18 @@ async function openPlaywright({ device, proxy, signal, mitm, own: own4 }) {
   return {
     engine: `${engineNames[device.engine]} ${up2.version()}`,
     os: osName(),
-    async fresh(as = device) {
+    async fresh(as2 = device) {
       signal.throwIfAborted();
       await ready();
       const context = await up2.newContext({
-        viewport: { width: as.width, height: as.height },
-        deviceScaleFactor: as.scale,
-        hasTouch: as.touch,
-        ...as.engine !== "firefox" && { isMobile: as.touch && as.width < 1100 },
-        colorScheme: as.dark ? "dark" : "light",
-        reducedMotion: as.still ? "reduce" : "no-preference",
-        ...as.locale && { locale: as.locale },
-        ...as.timezone && { timezoneId: as.timezone },
+        viewport: { width: as2.width, height: as2.height },
+        deviceScaleFactor: as2.scale,
+        hasTouch: as2.touch,
+        ...as2.engine !== "firefox" && { isMobile: as2.touch && as2.width < 1100 },
+        colorScheme: as2.dark ? "dark" : "light",
+        reducedMotion: as2.still ? "reduce" : "no-preference",
+        ...as2.locale && { locale: as2.locale },
+        ...as2.timezone && { timezoneId: as2.timezone },
         // A worker that keeps old answers of the site would mix one version with another. Certificates are looked at in `net.ts` when we stand in between.
         serviceWorkers: "block",
         acceptDownloads: false,
@@ -25869,7 +26612,7 @@ async function openPlaywright({ device, proxy, signal, mitm, own: own4 }) {
       await context.addInitScript(quietWorker);
       await context.addInitScript(kitSource);
       const tab = await context.newPage();
-      return page(tab, as.touch, () => context.close(), as.engine !== "firefox" && as.touch && as.width < 1100 ? as.engine : void 0);
+      return page(tab, as2.touch, () => context.close(), as2.engine !== "firefox" && as2.touch && as2.width < 1100 ? as2.engine : void 0);
     },
     async close() {
       signal.removeEventListener("abort", stop);
@@ -25891,8 +26634,8 @@ function page(first, touch, end, phone2) {
   const coming = /* @__PURE__ */ new Map();
   let left2;
   const framesThere = async (name) => {
-    const open3 = () => [...coming].some(([f, c]) => f !== left2?.on.mainFrame() && !left2?.held.some((h) => h.request() === c.r));
-    for (let i = 0; left2 && open3() && await unlessLeft(left2.on.evaluate("/^I?FRAME$/.test(document.activeElement?.tagName)")); i++) {
+    const open5 = () => [...coming].some(([f, c]) => f !== left2?.on.mainFrame() && !left2?.held.some((h) => h.request() === c.r));
+    for (let i = 0; left2 && open5() && await unlessLeft(left2.on.evaluate("/^I?FRAME$/.test(document.activeElement?.tagName)")); i++) {
       if (i > 200) throw leftFirst(name);
       await pause3(50);
     }
@@ -26006,19 +26749,19 @@ function page(first, touch, end, phone2) {
     address: async () => tab.url(),
     title: () => patient(() => tab.title()),
     ask: (name, ...args) => patient(async () => {
-      const code2 = ask(name, args);
+      const code3 = ask(name, args);
       for (let i = 0; i < 40; i++) {
-        const got = await unlessLeft(tab.evaluate(code2));
+        const got = await unlessLeft(tab.evaluate(code3));
         if ("is" in got) return settle2(got.is, hide2);
         await unlessLeft(tab.evaluate(kitSource));
         for (const b of begin3) await unlessLeft(tab.evaluate(b));
       }
       throw new Cannot("The page wouldn’t let us look at it.");
     }),
-    async begin(code2) {
-      begin3.push(code2);
-      await first.context().addInitScript(code2);
-      await patient(() => tab.evaluate(code2));
+    async begin(code3) {
+      begin3.push(code3);
+      await first.context().addInitScript(code3);
+      await patient(() => tab.evaluate(code3));
     },
     hide: (v) => hide2(v),
     veil(list) {
@@ -26026,7 +26769,7 @@ function page(first, touch, end, phone2) {
       hide2 = hider([...values]);
       return veil2.add(list);
     },
-    run: (code2) => patient(() => tab.evaluate(code2)),
+    run: (code3) => patient(() => tab.evaluate(code3)),
     async click(px, py, { twice, right }) {
       const tap = touch && !twice && !right, [x, y] = await inWindow(px, py, tap);
       if (tap) await tab.touchscreen.tap(x, y);
@@ -26093,11 +26836,11 @@ function page(first, touch, end, phone2) {
         await t2.keyboard.press(c === "\n" ? "Enter" : c).catch(() => t2.keyboard.insertText(c));
       }
     },
-    press: (key) => tab.keyboard.press(key),
+    press: (key2) => tab.keyboard.press(key2),
     size: (width, height) => tab.setViewportSize({ width, height }),
-    picture: ({ whole, small: small4 } = {}) => patient(async () => {
-      const long2 = whole ? await tooLong() : {};
-      return { type: small4 ? "jpg" : "png", data: await veil2.safe(tab, (masks) => tab.screenshot({ ...masks, type: small4 ? "jpeg" : "png", ...small4 && { quality: 82 }, fullPage: !!whole, timeout: 2e4, caret: "initial", scale: "device", ...long2 })) };
+    picture: ({ whole: whole2, small: small4 } = {}) => patient(async () => {
+      const long2 = whole2 ? await tooLong() : {};
+      return { type: small4 ? "jpg" : "png", data: await veil2.safe(tab, (masks) => tab.screenshot({ ...masks, type: small4 ? "jpeg" : "png", ...small4 && { quality: 82 }, fullPage: !!whole2, timeout: 2e4, caret: "initial", scale: "device", ...long2 })) };
     }),
     async film(on) {
       const size3 = tab.viewportSize(), k = Math.min(2, 1920 / Math.max(size3.width, size3.height)), one = tab, { add: add2, end: end2 } = veil2.film(on);
@@ -26138,13 +26881,13 @@ async function allowed(url2, tools) {
   });
   return u;
 }
-async function open2(device, site, tools, calm = false) {
+async function open3(device, site, tools, calm2 = false) {
   if (!tools.own.engines.includes(device.engine)) throw new Refused(`${engineNames[device.engine]} isn’t turned on for this machine.`);
   const has = Object.keys(tools.headers).length > 0, no2 = Object.keys(tools.headers).find((name) => tools.sites?.headers[name] && !belongs(site.href, tools.sites.headers[name]));
   if (no2) throw new Refused(`The secret in the header ${no2} isn’t for ${site.origin}. A person can add that site where the secret is saved.`);
   if (device.engine === "safari" || device.engine === "iphone") {
     const { openSafari: openSafari2 } = await Promise.resolve().then(() => (init_safari(), safari_exports));
-    return openSafari2(device, site, tools, calm);
+    return openSafari2(device, site, tools, calm2);
   }
   const way2 = await door({ allow: tools.own.hosts, tunnel: tools.tunnel, headers: has ? { origin: site.origin, values: tools.headers, sites: tools.sites?.headers } : void 0, names: tools.own.names, went: tools.went });
   try {
@@ -26164,8 +26907,8 @@ init_page();
 
 // packages/runner/src/play.ts
 init_src();
-import { readFile } from "node:fs/promises";
-import { join as join6 } from "node:path";
+import { readFile as readFile2 } from "node:fs/promises";
+import { join as join10 } from "node:path";
 
 // packages/runner/src/checks.ts
 import { Script } from "node:vm";
@@ -26182,16 +26925,16 @@ var short2 = (url2) => {
     return url2.slice(0, 200);
   }
 };
-var expression = (code2) => {
-  const as = (body) => `(async () => { ${body}
+var expression = (code3) => {
+  const as2 = (body) => `(async () => { ${body}
  })()`;
   try {
-    new Script(as(`return (${code2}
+    new Script(as2(`return (${code3}
 )`));
-    return as(`return (${code2}
+    return as2(`return (${code3}
 )`);
   } catch {
-    return as(code2);
+    return as2(code3);
   }
 };
 async function now(page2, c, told, hide2) {
@@ -26249,8 +26992,8 @@ async function look(page2, c, told, signal, hide2 = (v) => v) {
   for (; ; ) {
     signal.throwIfAborted();
     const found = await now(page2, c, told, hide2);
-    const last = once.has(c.check) || c.check === "text" && c.not !== void 0 && c.has === void 0 && c.is === void 0;
-    if (found.ok || last || Date.now() > until) return { ...found, got: page2.hide(found.got).slice(0, 500) };
+    const last2 = once.has(c.check) || c.check === "text" && c.not !== void 0 && c.has === void 0 && c.is === void 0;
+    if (found.ok || last2 || Date.now() > until) return { ...found, got: page2.hide(found.got).slice(0, 500) };
     await pause6(120);
   }
 }
@@ -26265,12 +27008,12 @@ init_page();
 import { cpus as cpus2, loadavg } from "node:os";
 function pulse(every = 10) {
   const gaps = [];
-  let last = Date.now();
+  let last2 = Date.now();
   const timer = setInterval(() => {
     const now2 = Date.now();
-    if (now2 - last > every + 12) gaps.push([last + every, now2]);
+    if (now2 - last2 > every + 12) gaps.push([last2 + every, now2]);
     if (gaps.length > 2e4) gaps.shift();
-    last = now2;
+    last2 = now2;
   }, every);
   timer.unref();
   return {
@@ -26297,7 +27040,7 @@ async function play(input2, tools) {
   const hide2 = hider([...Object.values(tools.keys), ...Object.values(tools.headers)]);
   const site = await allowed(url2, tools);
   tools.note(`Getting the browser ready`);
-  const up2 = await open2(device, site, tools, checks.some((c) => c.check === "smooth")), films = new Films(device.scale > 1 && device.engine !== "chromium"), beat = pulse();
+  const up2 = await open3(device, site, tools, checks.some((c) => c.check === "smooth")), films = new Films(device.scale > 1 && device.engine !== "chromium"), beat = pulse();
   const runs = [], shown2 = /* @__PURE__ */ new Set();
   try {
     for (let n2 = 1; n2 <= times; n2++) {
@@ -26347,7 +27090,7 @@ async function play(input2, tools) {
         by = Date.now();
         from = Math.max(painted, by - 300);
       }
-      const last = steps.length - 1;
+      const last2 = steps.length - 1;
       if (!steps.length) await look_at(-1);
       for (const [i, s2] of steps.entries()) {
         signal.throwIfAborted();
@@ -26359,7 +27102,7 @@ async function play(input2, tools) {
         } catch (error62) {
           await refused(up2, turned, page2);
           if (!(error62 instanceof Stuck)) throw error62;
-          await again(i);
+          await again2(i);
           throw new At(i, error62.message);
         }
         await rest(page2, signal, { ear });
@@ -26367,10 +27110,10 @@ async function play(input2, tools) {
         if (n2 === 1) await picture(page2, run3, reel, `run-1-step-${String(i + 1).padStart(3, "0")}`, i, "step", true);
         await look_at(i);
       }
-      async function again(i) {
+      async function again2(i) {
         for (const r of run3.checks) {
           const c = checks[r.i];
-          if (!r.ok || (c.after ?? last) !== i - 1 || !/^(seen|apart|inside|fits|count|text)$/.test(c.check)) continue;
+          if (!r.ok || (c.after ?? last2) !== i - 1 || !/^(seen|apart|inside|fits|count|text)$/.test(c.check)) continue;
           const found = await look(page2, c, told, signal, hide2);
           if (!found.ok && !found.lost) {
             r.ok = false;
@@ -26382,7 +27125,7 @@ async function play(input2, tools) {
       }
       async function look_at(i) {
         for (const [k, c] of checks.entries()) {
-          if (Math.min(c.after ?? last, last) !== i) continue;
+          if (Math.min(c.after ?? last2, last2) !== i) continue;
           const asked3 = Date.now(), found = await look(page2, c, told, signal, hide2);
           if (found.lost) throw new At(i, `Check ${k + 1} couldn’t run. ${found.got}`);
           const result = { i: k, ok: found.ok, got: found.got, ...found.box && { box: found.box } };
@@ -26434,7 +27177,7 @@ async function play(input2, tools) {
   }
 }
 async function small3(films, tools, file3) {
-  const data = await films.small(await readFile(join6(tools.folder, file3))).catch(() => {
+  const data = await films.small(await readFile2(join10(tools.folder, file3))).catch(() => {
     tools.signal.throwIfAborted();
     return void 0;
   });
@@ -26486,7 +27229,7 @@ init_tools2();
 
 // packages/runner/src/checkup/cut.ts
 async function cut(k, all) {
-  const { clean, hidden, textOf, nameOf, rectOf, deep, styleOf, top, holds: holds2, bring: bring2 } = k, root2 = document.documentElement, body = document.body, w = k.width() || innerWidth;
+  const { clean, hidden, textOf, nameOf: nameOf2, rectOf, deep, styleOf, top, holds: holds2, bring: bring2 } = k, root2 = document.documentElement, body = document.body, w = k.width() || innerWidth;
   const up2 = (n2) => n2.assignedSlot ?? n2.parentElement ?? n2.getRootNode().host ?? null;
   const hides = (s2) => /hidden|clip/.test(s2.overflowX);
   const shut = [root2, body].some((e) => e && hides(styleOf(e)));
@@ -26544,11 +27287,11 @@ async function cut(k, all) {
   const ownLetters = (e) => loaded.has(styleOf(e).fontFamily.split(",")[0].trim().replace(/^["']|["']$/g, "").toLowerCase());
   const named3 = (e) => `${e.id} ${e.getAttribute("class") ?? ""}`;
   function meant2(o) {
-    const inner2 = o.path, whole = [...inner2, o.box], s2 = styleOf(o.e), px = parseFloat(s2.fontSize);
+    const inner2 = o.path, whole2 = [...inner2, o.box], s2 = styleOf(o.e), px = parseFloat(s2.fontSize);
     if (o.e.closest("svg,canvas,[aria-hidden=true],[inert],[role=img],[role=presentation]")) return "a drawing";
-    if (o.e.closest("pre,code,kbd,samp,textarea,select,[contenteditable=true]") || /^pre/.test(s2.whiteSpace) && /mono|courier|consol|menlo|code/i.test(s2.fontFamily) || whole.some((e) => /(^|[\s_-])(code|snippet|syntax|highlight)([\s_-]|$)/i.test(named3(e)))) return "code or a field";
-    if (whole.some((e) => styleOf(e).textOverflow !== "clip" && (hides(styleOf(e)) || e === o.box))) return "three dots";
-    if (whole.some((e) => {
+    if (o.e.closest("pre,code,kbd,samp,textarea,select,[contenteditable=true]") || /^pre/.test(s2.whiteSpace) && /mono|courier|consol|menlo|code/i.test(s2.fontFamily) || whole2.some((e) => /(^|[\s_-])(code|snippet|syntax|highlight)([\s_-]|$)/i.test(named3(e)))) return "code or a field";
+    if (whole2.some((e) => styleOf(e).textOverflow !== "clip" && (hides(styleOf(e)) || e === o.box))) return "three dots";
+    if (whole2.some((e) => {
       const c = styleOf(e);
       return !/^(none|)$/.test(c.maskImage || c.webkitMaskImage || "none") || !/^(none|auto)$/.test(c.clipPath || "none");
     })) return "it fades out";
@@ -26556,12 +27299,12 @@ async function cut(k, all) {
     if (o.box.scrollLeft || inner2.some((e) => e.scrollLeft)) return "it slides";
     if (o.box === body && innerWidth > w + 1) return "the page slides";
     if (inner2.some((e) => /transform|scroll/.test(styleOf(e).willChange))) return "it moves";
-    if (whole.some((e) => /marquee|ticker|carousel|slider|swiper|slick|embla|splide|keen|glide|flickity|slideshow/i.test(named3(e)) || /carousel|slide/i.test(e.getAttribute("aria-roledescription") ?? ""))) return "a row that moves";
-    if (document.getAnimations().some((a) => a.playState === "running" && a.effect instanceof KeyframeEffect && a.effect.target && whole.slice(0, -1).includes(a.effect.target) && a.effect.getKeyframes().some((f) => "transform" in f || "translate" in f || "left" in f || "marginLeft" in f))) return "it moves";
-    if (whole.some((e) => /mock|preview|screenshot|illustration|terminal|window|browser|device|diagram|demo|sample|example/i.test(named3(e)))) return "a drawing of the product";
+    if (whole2.some((e) => /marquee|ticker|carousel|slider|swiper|slick|embla|splide|keen|glide|flickity|slideshow/i.test(named3(e)) || /carousel|slide/i.test(e.getAttribute("aria-roledescription") ?? ""))) return "a row that moves";
+    if (document.getAnimations().some((a) => a.playState === "running" && a.effect instanceof KeyframeEffect && a.effect.target && whole2.slice(0, -1).includes(a.effect.target) && a.effect.getKeyframes().some((f) => "transform" in f || "translate" in f || "left" in f || "marginLeft" in f))) return "it moves";
+    if (whole2.some((e) => /mock|preview|screenshot|illustration|terminal|window|browser|device|diagram|demo|sample|example/i.test(named3(e)))) return "a drawing of the product";
     if (s2.writingMode !== "horizontal-tb") return "letters that stand upright";
     let clear = 1;
-    for (const e of whole) clear *= +styleOf(e).opacity;
+    for (const e of whole2) clear *= +styleOf(e).opacity;
     if (clear < 0.45) return "only a shade of it";
     if (px > 90 && !o.e.closest("h1,h2") || px > 44 && o.e.closest("footer")) return "letters as a picture";
     if (px < 9) return "too small to be read";
@@ -26602,7 +27345,7 @@ async function cut(k, all) {
     return { node: node3, o, px, seen, not };
   });
   for (const one of read3) {
-    const { node: node3, o, px, seen } = one, e = pressOf(o.e) ?? o.e, text4 = clean(textOf(e) || nameOf(e)) || clean(node3.data);
+    const { node: node3, o, px, seen } = one, e = pressOf(o.e) ?? o.e, text4 = clean(textOf(e) || nameOf2(e)) || clean(node3.data);
     let { not } = one;
     if (not && !all || took.has(text4)) continue;
     if (!not) {
@@ -26623,17 +27366,17 @@ async function cut(k, all) {
     if (out.length > (all ? 60 : 24)) break;
   }
   scrollTo({ left: x0, top: y0, behavior: "instant" });
-  const kept = k.kept, part = (a, b) => a !== b && !a.not && !b.not && holds2(kept[b.n], kept[a.n]);
+  const kept2 = k.kept, part = (a, b) => a !== b && !a.not && !b.not && holds2(kept2[b.n], kept2[a.n]);
   return out.filter((a) => !out.some((b) => part(a, b))).sort((a, b) => a.rank - b.rank || b.by - a.by).map(({ rank: _, ...one }) => one);
 }
 var askCut = (all = false) => `(${cut.toString()})(window[Symbol.for('m15.kit')].parts, ${all})`;
 
 // packages/runner/src/checkup/facts.ts
 function facts(k, ear, phone2) {
-  const { clean, hidden, textOf, nameOf, roleOf, rectOf, clipped, deep, styleOf, top, call, call2, holds: holds2, bring: bring2, middle, wide } = k, kept = k.kept;
+  const { clean, hidden, textOf, nameOf: nameOf2, roleOf, rectOf, clipped, deep, styleOf, top, call, call2, holds: holds2, bring: bring2, middle, wide } = k, kept2 = k.kept;
   const keep = (e, text4) => {
-    kept.push(e);
-    return { n: kept.length - 1, text: text4.slice(0, 160) };
+    kept2.push(e);
+    return { n: kept2.length - 1, text: text4.slice(0, 160) };
   };
   const meta3 = (...names3) => {
     for (const n2 of names3) {
@@ -26646,22 +27389,22 @@ function facts(k, ear, phone2) {
   const body = document.body, words3 = body ? clean(body.innerText) : "";
   const roots2 = /* @__PURE__ */ new Set([window, document, document.documentElement, body]);
   let react = false;
-  for (const e of all) for (const key in e) if (key.startsWith("__reactContainer$")) {
+  for (const e of all) for (const key2 in e) if (key2.startsWith("__reactContainer$")) {
     roots2.add(e);
     react = true;
   }
   const touches = /^(click|dblclick|mousedown|mouseup|pointerdown|pointerup|touchstart|touchend|keydown|submit)$/;
   const above = !react && !!ear && [...roots2].some((r) => ear(r).some((t2) => /^(click|mousedown|pointerdown|touchend)$/.test(t2)));
-  function heard(e) {
+  function heard2(e) {
     if (!ear || above) return null;
     let known3 = !react;
     for (let n2 = e; n2 && !roots2.has(n2); n2 = n2.parentElement ?? n2.getRootNode().host ?? null) {
       if (ear(n2).some((t2) => touches.test(t2)) || n2.hasAttribute("onclick") || typeof n2.onclick === "function") return true;
-      for (const key of Object.getOwnPropertyNames(n2)) {
-        if (/^(__click|\$\$click|_vei|__vnode|__k|jQuery\d+)/.test(key) && !(key === "__vnode" || key === "__k")) return true;
-        if (!key.startsWith("__reactProps$")) continue;
+      for (const key2 of Object.getOwnPropertyNames(n2)) {
+        if (/^(__click|\$\$click|_vei|__vnode|__k|jQuery\d+)/.test(key2) && !(key2 === "__vnode" || key2 === "__k")) return true;
+        if (!key2.startsWith("__reactProps$")) continue;
         if (n2 === e) known3 = true;
-        const props = n2[key];
+        const props = n2[key2];
         if (Object.keys(props).some((p) => /^on(Click|Pointer|Mouse(Down|Up)|Touch|Key|Submit|Press|Select)/.test(p) && typeof props[p] === "function")) return true;
         if (typeof props.formAction === "function" || typeof props.action === "function") return true;
       }
@@ -26690,7 +27433,7 @@ function facts(k, ear, phone2) {
   const links = [], deaf = [], took = /* @__PURE__ */ new Set();
   const byHash = !!ear?.(window).includes("hashchange") || typeof window.onhashchange === "function";
   const calls = /^[^\p{L}]*(get (started|access|early access|a (demo|quote)|the app|in touch)|start (now|here|free|for free|your|a|building|today)\b|start[^\p{L}]*$|sign[ -]?(up|in)|log[ -]?in|register|join( |[^\p{L}]*$)|create (an? |your |my |free )*(account|profile)|subscribe|buy( |[^\p{L}]*$)|order (now|online|here)|add to (cart|bag|basket)|check ?out|pay now|book (a|an|now|your|online)\b|reserve|contact|talk to|try (it|for free|free|now|the|our)\b|request (a|access)\b|donate|upgrade|learn more|(see|view) (all |our )?(pricing|plans|demo)|download|shop now|apply now|claim)/iu;
-  const label = (e) => nameOf(e) || textOf(e) || e.getAttribute("title") || "";
+  const label = (e) => nameOf2(e) || textOf(e) || e.getAttribute("title") || "";
   for (const e of shown2) {
     if (e.tagName === "A" && e.hasAttribute("href")) {
       const raw2 = e.getAttribute("href").trim(), a = e, text4 = clean(label(e));
@@ -26699,17 +27442,17 @@ function facts(k, ear, phone2) {
       const bar = e.closest("header,[role=banner]") ?? e.closest("nav,[class*=navbar i]");
       const home2 = bar?.querySelector("a[href]") === e || links.length === 0 && !!e.closest("header,nav,[class*=header i],[class*=nav i]") || /(^|[\s_-])(logo|brand)([\s_-]|$)/i.test(e.getAttribute("class") ?? "") || /(^|[\s_-])logo([\s_-]|$)/i.test(e.parentElement?.getAttribute("class") ?? "");
       const bare4 = raw2 === "#" || raw2 === "" || /^javascript:\s*(void\s*\(?0?\)?|;)?;?$/i.test(raw2), lost = !!id && !byHash && !document.getElementById(id) && !document.getElementsByName(id).length;
-      const state = (bare4 || lost) && !home2 && !/^(logo|home|top|back to top|menu|skip)/i.test(text4) && !/skip/i.test(text4) && !e.closest("[aria-hidden=true]") && heard(e) === false ? "nowhere" : "fine";
-      const key = `${raw2} ${text4}`;
-      if (took.has(key)) continue;
-      took.add(key);
+      const state = (bare4 || lost) && !home2 && !/^(logo|home|top|back to top|menu|skip)/i.test(text4) && !/skip/i.test(text4) && !e.closest("[aria-hidden=true]") && heard2(e) === false ? "nowhere" : "fine";
+      const key2 = `${raw2} ${text4}`;
+      if (took.has(key2)) continue;
+      took.add(key2);
       links.push({ ...keep(e, text4), href: raw2.slice(0, 500), to: a.href.slice(0, 1e3), state, .../^(localhost|[\d.]+|\[.*)$/.test(a.hostname) && document.body.innerText.includes(a.host) && { written: true } });
     } else if (e.tagName === "BUTTON" || e.getAttribute("role") === "button" && e.tagName !== "A") {
       const b = e, text4 = clean(label(e));
       if (!text4 || text4.length > 80 || b.disabled || e.getAttribute("aria-disabled") === "true" || b.form || e.closest("a[href],label,summary,form,[aria-hidden=true],[inert]") || e.querySelector("a[href],input") || styleOf(e).cursor === "default" && e.tagName !== "BUTTON") continue;
       if (["popovertarget", "commandfor", "aria-haspopup", "aria-controls", "data-state", "data-toggle", "data-bs-toggle", "data-action", "hx-get", "hx-post", "x-on:click", "@click", "wire:click", "ng-click", "jsaction", "data-cal-link", "data-tally-open"].some((a) => e.hasAttribute(a)) || /^(tab|menuitem|switch|checkbox|radio|option)$/.test(roleOf(e))) continue;
       const near = e.parentElement, menu = !!e.querySelector("[class*=chevron i],[class*=caret i],[class*=arrow-down i]") || !!near && [...near.children].some((c) => c !== e && hidden(c) && c.querySelector("a[href],button")) || /\b(group|dropdown|has-submenu)\b/i.test(`${String(near?.className ?? "")}`);
-      if (menu || !calls.test(text4) || /cookie|consent/i.test(text4) || took.has("b" + text4) || heard(e) !== false) continue;
+      if (menu || !calls.test(text4) || /cookie|consent/i.test(text4) || took.has("b" + text4) || heard2(e) !== false) continue;
       took.add("b" + text4);
       deaf.push(keep(e, text4));
     }
@@ -26735,7 +27478,7 @@ function facts(k, ear, phone2) {
   };
   if (phone2 && !/maximum-scale\s*=\s*1(\.0)?\b|user-scalable\s*=\s*(no|0)/.test(fixedIn ?? "")) for (const e of typed) {
     const px = parseFloat(styleOf(e).fontSize);
-    if (16 / px >= 1.1) small4.push({ ...keep(e, clean(asked3(e) || nameOf(e) || e.placeholder || e.name || "a field")), px: Math.round(px * 10) / 10 });
+    if (16 / px >= 1.1) small4.push({ ...keep(e, clean(asked3(e) || nameOf2(e) || e.placeholder || e.name || "a field")), px: Math.round(px * 10) / 10 });
   }
   const parked = [], covered2 = [], x0 = scrollX, y0 = scrollY, inner2 = shown2.filter((e) => e.scrollHeight > e.clientHeight + 4 && /auto|scroll|hidden/.test(styleOf(e).overflowY) || e.scrollWidth > e.clientWidth + 1 && /auto|scroll|hidden/.test(styleOf(e).overflowX)).map((e) => [e, e.scrollTop, e.scrollLeft]);
   const pressed = shown2.filter((e) => (/^(BUTTON|A|INPUT|SELECT|TEXTAREA)$/.test(e.tagName) || e.getAttribute("role") === "button") && !e.disabled && rectOf(e).w >= 24 && rectOf(e).h >= 16 && label(e)).slice(0, 120);
@@ -26787,9 +27530,9 @@ function facts(k, ear, phone2) {
     if (badge) break;
     const bar = stays(e);
     if (!bar || e !== bar && e.tagName !== "A") continue;
-    const r = rectOf(e), said2 = clean(`${textOf(e)} ${nameOf(e)} ${e.getAttribute("aria-label") ?? ""}`), to = e.href ?? e.querySelector("a")?.href ?? "";
+    const r = rectOf(e), said2 = clean(`${textOf(e)} ${nameOf2(e)} ${e.getAttribute("aria-label") ?? ""}`), to = e.href ?? e.querySelector("a")?.href ?? "";
     if (r.w > Math.min(420, w * 0.98) || r.h > 120 || r.w < 16) continue;
-    const of = makers.find(([, host, says2]) => says2.test(said2) || typeof to === "string" && host.test(to) && said2.length < 60 && !location.hostname.endsWith(new URL(to, location.href).hostname));
+    const of = makers.find(([, host, says3]) => says3.test(said2) || typeof to === "string" && host.test(to) && said2.length < 60 && !location.hostname.endsWith(new URL(to, location.href).hostname));
     if (of) badge = { ...keep(e, said2), of: of[0] };
   }
   if (!badge) for (const [of, sign2] of [["Lovable", "#lovable-badge"], ["Framer", "#__framer-badge-container"], ["Webflow", ".w-webflow-badge"], ["Emergent", "#emergent-badge"], ["Wix", "#WIX_ADS"]]) {
@@ -26824,7 +27567,7 @@ function facts(k, ear, phone2) {
     ...badge && { badge },
     ...gave && { broke: keep(gave, clean([...gave.childNodes].filter((c) => c.nodeType === 3).map((c) => c.nodeValue).join(" "))) },
     ...by > 1 && !out.ok && { wide: { by, what: out.got.replace(/ sticks out .*$/, "").replace(/^The page is .*$/, ""), n: out.e ? keep(out.e, "").n : -1 } },
-    ...asking && { asks: keep(asking, clean(nameOf(asking))) },
+    ...asking && { asks: keep(asking, clean(nameOf2(asking))) },
     privacy: all.some((e) => (/^(A|BUTTON)$/.test(e.tagName) || e.getAttribute("role") === "link") && policy.test(`${textOf(e)} ${e.getAttribute("href") ?? ""} ${e.getAttribute("aria-label") ?? ""}`)),
     joins: shown2.some((e) => /^(A|BUTTON)$/.test(e.tagName) && /^(sign ?-?up|create (an? |your |my )?(new |free )*(account|profile)|register|new account|registrieren|konto erstellen|s.inscrire|registrarse|cadastr|registrati)\b/i.test(clean(label(e)))),
     first: words3.slice(0, 1500),
@@ -26850,18 +27593,18 @@ init_judge2();
 
 // packages/runner/src/checkup/loads.ts
 var readable = /javascript|ecmascript|json|text\/(html|plain|css|x-component)|xml/i;
-var MOST3 = 12e6;
+var MOST4 = 12e6;
 function listenTo(tab, bodies) {
-  const heard = { loads: [], failed: [], threw: [], asked: [] }, reading2 = /* @__PURE__ */ new Set();
+  const heard2 = { loads: [], failed: [], threw: [], asked: [] }, reading2 = /* @__PURE__ */ new Set();
   tab.on("request", (r) => {
-    if (heard.asked.length < 1500) heard.asked.push(r.url().slice(0, 1e3));
+    if (heard2.asked.length < 1500) heard2.asked.push(r.url().slice(0, 1e3));
   });
   tab.on("pageerror", (e) => {
-    if (heard.threw.length < 40) heard.threw.push({ says: String(e?.message || e?.name || e).split("\n")[0].slice(0, 400), stack: String(e?.stack ?? "").slice(0, 3e3) });
+    if (heard2.threw.length < 40) heard2.threw.push({ says: String(e?.message || e?.name || e).split("\n")[0].slice(0, 400), stack: String(e?.stack ?? "").slice(0, 3e3) });
   });
   tab.on("requestfailed", (r) => {
     const why = r.failure()?.errorText ?? "";
-    if (!/ERR_ABORTED|cancel|NS_BINDING_ABORTED|aborted/i.test(why) && heard.failed.length < 200) heard.failed.push({ url: r.url(), type: r.resourceType(), why });
+    if (!/ERR_ABORTED|cancel|NS_BINDING_ABORTED|aborted/i.test(why) && heard2.failed.length < 200) heard2.failed.push({ url: r.url(), type: r.resourceType(), why });
   });
   const read3 = async (r) => {
     const type = r.request().resourceType(), headers = r.headers(), kind = headers["content-type"] ?? "", one = { url: r.url(), type, status: r.status(), bytes: Number(headers["content-length"] ?? 0) };
@@ -26869,12 +27612,12 @@ function listenTo(tab, bodies) {
     if (headers["cf-mitigated"]) one.wall = headers["cf-mitigated"];
     if (headers["www-authenticate"]) one.asks = headers["www-authenticate"];
     if (Number(headers["retry-after"]) > 0) one.after = Number(headers["retry-after"]);
-    if (heard.loads.length < 1500) heard.loads.push(one);
+    if (heard2.loads.length < 1500) heard2.loads.push(one);
     if (r.status() >= 300 && r.status() < 400) return;
     const wants = bodies && /^(document|script|xhr|fetch|other|manifest)$/.test(type) && (readable.test(kind) || type === "script");
     if (wants) {
       const body = await r.body().catch(() => void 0);
-      if (body && body.length <= MOST3) {
+      if (body && body.length <= MOST4) {
         one.text = body.toString("utf8");
         one.bytes ||= body.length;
       }
@@ -26885,7 +27628,7 @@ function listenTo(tab, bodies) {
     }).finally(() => reading2.delete(p));
     reading2.add(p);
   });
-  return { heard, all: async () => {
+  return { heard: heard2, all: async () => {
     await Promise.race([Promise.allSettled([...reading2]), new Promise((done) => setTimeout(done, 5e3))]);
   } };
 }
@@ -26901,8 +27644,8 @@ init_judge2();
 
 // packages/runner/src/checkup/way.ts
 function way(k) {
-  const { clean, hidden, textOf, nameOf, roleOf, rectOf, deep, styleOf, holds: holds2 } = k, kept = k.kept;
-  const keep = (e) => kept.push(e) - 1, everything = [...deep(document)].filter((e) => e.ownerDocument === document), all = everything.filter((e) => !hidden(e)), forms = [...document.forms];
+  const { clean, hidden, textOf, nameOf: nameOf2, roleOf, rectOf, deep, styleOf, holds: holds2 } = k, kept2 = k.kept;
+  const keep = (e) => kept2.push(e) - 1, everything = [...deep(document)].filter((e) => e.ownerDocument === document), all = everything.filter((e) => !hidden(e)), forms = [...document.forms];
   const cookies = all.filter((e) => /^(DIV|SECTION|ASIDE|DIALOG|FORM)$/.test(e.tagName) && /^(fixed|sticky|absolute)$/.test(styleOf(e).position) && /cookie|consent|einwilligung|galletas/i.test(textOf(e).slice(0, 900)) && !e.querySelector("input[type=email],input[type=password]"));
   const over = all.filter((e) => e.matches("dialog[open],[role=dialog],[role=alertdialog],[aria-modal=true]") && !cookies.some((c) => holds2(c, e) || holds2(e, c)) && e.querySelector("input,button,a")).at(-1);
   const near = over ? all.filter((e) => holds2(over, e)) : all, formOf2 = (e) => {
@@ -26916,7 +27659,7 @@ function way(k) {
     if (!tick && !/^(INPUT|TEXTAREA|SELECT)$/.test(e.tagName) || /^(hidden|submit|button|reset|image|file|search|range|color)$/.test(i.type) && !tick || i.disabled || i.readOnly || roleOf(e) === "searchbox") continue;
     const shows = !hidden(e) ? e : tick ? [...i.labels ?? []].find((l) => !hidden(l)) : void 0;
     if (!shows || !tick && rectOf(shows).w < 20) continue;
-    const name = clean(tick ? labelOf(e) || nameOf(e) || textOf(e.parentElement) : nameOf(e) || i.placeholder || i.name);
+    const name = clean(tick ? labelOf(e) || nameOf2(e) || textOf(e.parentElement) : nameOf2(e) || i.placeholder || i.name);
     fields.push({
       n: keep(shows),
       type: tick ? i.type === "radio" || e.getAttribute("role") === "radio" ? "radio" : "checkbox" : e.tagName === "SELECT" ? "select" : e.tagName === "TEXTAREA" ? "textarea" : i.type || "text",
@@ -26935,7 +27678,7 @@ function way(k) {
   for (const e of near) {
     const tag = e.tagName, role = e.getAttribute("role") ?? "";
     if (!/^(A|BUTTON|SUMMARY)$/.test(tag) && !(tag === "INPUT" && /^(submit|button|image)$/.test(e.type)) && !/^(button|link|tab|menuitem)$/.test(role)) continue;
-    const name = clean(nameOf(e) || textOf(e) || e.getAttribute("title")).slice(0, 120), a = tag === "A" ? e : void 0, id = `${name} ${a?.href ?? ""} ${formOf2(e)}`, box3 = rectOf(e);
+    const name = clean(nameOf2(e) || textOf(e) || e.getAttribute("title")).slice(0, 120), a = tag === "A" ? e : void 0, id = `${name} ${a?.href ?? ""} ${formOf2(e)}`, box3 = rectOf(e);
     if (!name && !e.hasAttribute("aria-expanded") || names3.has(id) || a && !a.href && !role && styleOf(e).cursor !== "pointer") continue;
     names3.add(id);
     presses.push({ n: keep(e), name: name || "Menu", ...a?.href && /^https?:/.test(a.href) && { to: a.href }, tab: a?.target === "_blank", form: formOf2(e), off: e.disabled === true || e.getAttribute("aria-disabled") === "true", top: box3.y + scrollY < 120, cookie: cookies.some((c) => holds2(c, e)) });
@@ -26976,7 +27719,7 @@ var others = /google|github|gitlab|apple|facebook|microsoft|linkedin|discord|twi
 var goOn = word("continue|next|submit|go|create|send|weiter|fertig|absenden|erstellen|continuer|suivant|envoyer|continuar|siguiente|enviar|próximo|avanti|continua|invia|nästa|volgende|dalej|продолжить|次へ|続ける|다음|계속|下一步|继续|join|finish|done|agree");
 var terms = /agree|accept|terms|conditions|privacy|consent to|confirm (?:that )?i|i am (?:at least|over|\d)|years old|\bagb\b|akzeptier|stimme|zustimm|datenschutz|nutzungsbedingungen|j.accepte|conditions générales|acepto|términos|aceito|termos|accetto|termini|godkänn|akkoord|akceptuj|соглаш|принимаю|同意|동의/i;
 var adverts = /newsletter|news|updates|offers|marketing|tips|angebote|promo|product (?:news|updates)|emails? (?:from|about)/i;
-var code = /one-time-code|\botp\b|verification.?code|confirmation.?code|\b(?:6|six).?digit|security.?code|bestätigungscode|código|code de (?:vérification|confirmation)/i;
+var code2 = /one-time-code|\botp\b|verification.?code|confirmation.?code|\b(?:6|six).?digit|security.?code|bestätigungscode|código|code de (?:vérification|confirmation)/i;
 var wantsMail = (words3) => /[^.!?|]*(?:check (?:your |the )?(?:e-?mail|inbox|mail)|(?:verify|confirm|activate) (?:your |the )?(?:e-?mail|account|address)|(?:(?:sent|emailed)(?! (?:to )?us)|(?:we|will|.ll) send) (?:you )?(?:an? |the )?(?:\S+ ){0,4}(?:e-?mail|link|code)|(?:verification|confirmation|activation|magic) (?:e-?mail|link|code)|enter (?:the|your) (?:\S+ )?code|sieh in dein\S* (?:postfach|posteingang)|(?:e-?mail|adresse) (?:zu )?bestätigen|bestätige(?:n sie)? (?:deine|ihre) (?:e-?mail|adresse)|bestätigungs(?:link|mail|code|e-mail)|haben (?:dir|ihnen) (?:eine|einen)|vérifie[zr]? (?:votre|ta) (?:adresse|boîte|e-?mail)|lien de confirmation|revisa tu (?:correo|bandeja)|confirma(?:r)? tu (?:correo|cuenta)|verifique seu e-?mail|controlla la tua (?:e-?mail|posta)|проверьте (?:почту|электронную)|メールを(?:ご)?確認|이메일을 확인|查看您的(?:邮箱|电子邮件))[^.!?|]*[.!?]?/i.exec(words3)?.[0].trim().slice(0, 200);
 var speaksOfMail = (words3) => words3.length > 700 ? void 0 : /[^.!?|。]*(?:e-?mail|correo|courriel|письм|почт|メール|이메일|邮箱|邮件|信箱)[^.!?|。]*[.!?。]?/i.exec(words3)?.[0].trim().slice(0, 200);
 var outside = word("log.?out|sign.?out|abmelden|ausloggen|se déconnecter|déconnexion|cerrar sesión|sair|esci|logga ut|uitloggen|wyloguj|çıkış|выйти|ログアウト|로그아웃|退出");
@@ -26990,7 +27733,7 @@ function kindOfField(f) {
   const h = `${f.hint} ${f.name.toLowerCase()}`;
   if (f.type === "checkbox") return terms.test(f.name) && !(adverts.test(f.name) && !/terms|privacy|agb|datenschutz/i.test(f.name)) ? "terms" : "tick";
   if (f.type === "radio" || f.type === "select") return f.type;
-  if (code.test(h)) return "code";
+  if (code2.test(h)) return "code";
   if (f.type === "email" || /\be-?mail\b|correo|courriel|электронн|メール|이메일|邮箱/.test(h) && f.type !== "password") return "email";
   if (f.type === "password") return "password";
   if (/promo|coupon|refer|invit|discount|gutschein|voucher|search|query/.test(h)) return "skip";
@@ -27018,9 +27761,9 @@ function formOf(v) {
   for (const [id, fields] of groups) {
     const kinds3 = fields.map(kindOfField), mails = kinds3.includes("email") || kinds3.includes("user"), words3 = kinds3.filter((k) => k === "password").length;
     if (!mails && !words3) continue;
-    const last = Math.max(...fields.map((f) => f.n)), mine = v.presses.filter((p) => p.form === id && !p.cookie && !others.test(p.name) && !/show|hide|reveal|toggle|anzeigen|forgot|reset|vergessen|oublié|olvid/i.test(p.name) && !(id === -1 && p.to));
+    const last2 = Math.max(...fields.map((f) => f.n)), mine = v.presses.filter((p) => p.form === id && !p.cookie && !others.test(p.name) && !/show|hide|reveal|toggle|anzeigen|forgot|reset|vergessen|oublié|olvid/i.test(p.name) && !(id === -1 && p.to));
     const rank = (p) => up.test(p.name) ? 5 : byMail.test(p.name) ? 4 : begin.test(p.name) || goOn.test(p.name) ? 3 : into.test(p.name) ? 2 : id >= 0 && !p.to ? 1 : 0;
-    const press = mine.filter((p) => rank(p)).sort((a, b) => rank(b) - rank(a) || Number(b.n > last) - Number(a.n > last) || a.n - b.n)[0], said2 = press?.name ?? "", about3 = `${v.heads} ${at}`;
+    const press = mine.filter((p) => rank(p)).sort((a, b) => rank(b) - rank(a) || Number(b.n > last2) - Number(a.n > last2) || a.n - b.n)[0], said2 = press?.name ?? "", about3 = `${v.heads} ${at}`;
     const news = !words3 && (/subscribe|newsletter|notify|wait.?list|early access|abonnieren|s.abonner|suscrib|request|contact|send message|get updates|keep me/i.test(said2) || fields.some((f) => f.type === "textarea") || v.fields.length === fields.length && /wait.?list|newsletter/i.test(v.heads));
     const known3 = fields.some((f) => /current-password/.test(f.hint)) || into.test(said2) && !up.test(said2) || /\b(?:log.?in|sign.?in|anmelden|welcome back)\b/i.test(about3) && !/sign.?up|register|create|registrieren/i.test(`${about3} ${said2}`);
     const fresh = words3 > 1 || fields.some((f) => /new-password/.test(f.hint)) || up.test(said2) || kinds3.some((k) => /^(first|last|name|company|terms)$/.test(k)) && words3 > 0 || /sign.?up|register|create (?:an? |your )?account|join|get.?started|registrieren|inscription/i.test(about3);
@@ -27106,18 +27849,18 @@ async function signup(input2, tools, on = ["phone", "android"]) {
     const first = await tryIt(on[0], freshAddress(input2.signup.email), site, input2, tools, beat, true);
     if (!/^(no|nothing|lost|unsure)$/.test(first.way.end) || on.length < 2) return result(first.way, first.title);
     tools.note("Trying again in another browser");
-    const about3 = first.way.end === "no" && /e-?mail|address|adresse|correo/i.test(first.way.says ?? ""), { way: again } = await tryIt(on[1], about3 ? input2.signup.email : freshAddress(input2.signup.email), site, input2, tools, beat, false);
-    if (/^(lost|unsure)$/.test(first.way.end) && again.end !== first.way.end) return result((await tryIt(on[1], freshAddress(input2.signup.email), site, input2, tools, beat, true, "b")).way, first.title);
-    const { steps: _, ...short3 } = again;
+    const about3 = first.way.end === "no" && /e-?mail|address|adresse|correo/i.test(first.way.says ?? ""), { way: again2 } = await tryIt(on[1], about3 ? input2.signup.email : freshAddress(input2.signup.email), site, input2, tools, beat, false);
+    if (/^(lost|unsure)$/.test(first.way.end) && again2.end !== first.way.end) return result((await tryIt(on[1], freshAddress(input2.signup.email), site, input2, tools, beat, true, "b")).way, first.title);
+    const { steps: _, ...short3 } = again2;
     return result({ ...first.way, again: { end: short3.end, at: short3.at, engine: short3.engine, ...short3.says && { says: short3.says } }, ...about3 && { plain: true } }, first.title);
   } finally {
     beat.stop();
   }
 }
 async function tryIt(view, email3, site, input2, tools, beat, pictures, mark = "") {
-  const { signal } = tools, { device } = views[view], me = person(email3), up2 = await open2(device, site, tools), start2 = Date.now(), steps = [];
+  const { signal } = tools, { device } = views[view], me = person(email3), up2 = await open3(device, site, tools), start2 = Date.now(), steps = [];
   try {
-    const page2 = await up2.browser.fresh(device), tab = page2.tab, ear = new Ear(page2, beat), { heard, all } = listenTo(tab, false), lost = up2.door?.broken.length ?? 0;
+    const page2 = await up2.browser.fresh(device), tab = page2.tab, ear = new Ear(page2, beat), { heard: heard2, all } = listenTo(tab, false), lost = up2.door?.broken.length ?? 0;
     let title = "", typed = false, since = 0, threwSince = 0;
     try {
       const mails = [me.email, input2.signup.email, ...me.email.includes("+") ? [me.email.split("@")[0]] : []], keys = [...mails, me.password];
@@ -27126,12 +27869,12 @@ async function tryIt(view, email3, site, input2, tools, beat, pictures, mark = "
       await page2.veil(keys.map((value) => ({ value, on: (at2) => mine(at2.hostname) || sameOwner(at2.hostname, site.hostname) })));
       const mail = new RegExp(mails.flatMap((m) => [m, encodeURIComponent(m), encodeURI(m).replace("@", "%40")]).map((m) => m.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|"), "gi");
       const cover = (s2, by = "the address") => s2.replace(mail, by).replaceAll(me.password, "…");
-      const see = async () => {
+      const see2 = async () => {
         await page2.ask("rest");
         const v2 = await page2.run(askWay());
         return { ...v2, words: cover(v2.words), heads: cover(v2.heads), alerts: v2.alerts.map((a) => cover(a)) };
       };
-      const calm = (most2 = 4e3) => rest(page2, signal, { ear, most: most2 });
+      const calm2 = (most2 = 4e3) => rest(page2, signal, { ear, most: most2 });
       const did = async (text4) => {
         const name = `way-${mark}${steps.length + 1}.jpg`;
         const theirs2 = mine(new URL(await page2.address()).hostname);
@@ -27141,11 +27884,11 @@ async function tryIt(view, email3, site, input2, tools, beat, pictures, mark = "
         steps.push({ did: cover(text4).slice(0, 240), ...picture && { picture } });
         tools.note(cover(text4).slice(0, 200));
       };
-      const end = async (end2, says2) => {
+      const end = async (end2, says3) => {
         await all();
-        const threw2 = heard.threw.slice(threwSince).map((t2) => t2.says.replace(/^Uncaught( \(in promise\))?:?\s*/i, "")).find((t2) => t2.trim()), wrong = heard.loads.slice(since).find((l) => /^(xhr|fetch|document)$/.test(l.type) && l.status >= 400 && (sameOwner(new URL(l.url).hostname, site.hostname) || isTheirs(new URL(l.url).hostname, input2.signup.host)));
+        const threw2 = heard2.threw.slice(threwSince).map((t2) => t2.says.replace(/^Uncaught( \(in promise\))?:?\s*/i, "")).find((t2) => t2.trim()), wrong = heard2.loads.slice(since).find((l) => /^(xhr|fetch|document)$/.test(l.type) && l.status >= 400 && (sameOwner(new URL(l.url).hostname, site.hostname) || isTheirs(new URL(l.url).hostname, input2.signup.host)));
         const bad = end2 === "nothing" || end2 === "no";
-        return { title, way: { end: end2, ...says2 && { says: cover(says2).slice(0, 300) }, at: cover(tidy(await page2.address()).split("?")[0], "…").slice(0, 300), engine: up2.browser.engine, steps, ...bad && threw2 && { threw: cover(threw2).slice(0, 200) }, ...bad && wrong && { failed: `${cover(fileName(wrong.url, site.href).split("?")[0], "…")} answered ${wrong.status}`.slice(0, 300) } } };
+        return { title, way: { end: end2, ...says3 && { says: cover(says3).slice(0, 300) }, at: cover(tidy(await page2.address()).split("?")[0], "…").slice(0, 300), engine: up2.browser.engine, steps, ...bad && threw2 && { threw: cover(threw2).slice(0, 200) }, ...bad && wrong && { failed: `${cover(fileName(wrong.url, site.href).split("?")[0], "…")} answered ${wrong.status}`.slice(0, 300) } } };
       };
       const at = async (n2) => {
         let box3 = await page2.run(bringOne(n2));
@@ -27202,9 +27945,9 @@ async function tryIt(view, email3, site, input2, tools, beat, pictures, mark = "
       };
       const got = await page2.goto(input2.url);
       if (!got.ok) throw new Cannot((reason(up2, lost, site.hostname) || got.why || "The page didn’t open.").slice(0, 300), true);
-      await calm(7e3);
+      await calm2(7e3);
       title = (await page2.title()).slice(0, 300);
-      let v = await see(), sent = "", words3 = false, everything = false, wrote = false;
+      let v = await see2(), sent = "", words3 = false, everything = false, wrote = false;
       const pressed = /* @__PURE__ */ new Set(), forms = /* @__PURE__ */ new Map();
       const shape = (f) => f.fields.map((x) => `${x.type} ${x.name}`).join("|");
       for (let turn = 0; turn < 24; turn++) {
@@ -27216,8 +27959,8 @@ async function tryIt(view, email3, site, input2, tools, beat, pictures, mark = "
         if (cookie && !pressed.has(idOf2(cookie))) {
           pressed.add(idOf2(cookie));
           await press(cookie);
-          await calm(2e3);
-          v = await see();
+          await calm2(2e3);
+          v = await see2();
           continue;
         }
         if (sent && isIn(v)) return await end("in");
@@ -27230,8 +27973,8 @@ async function tryIt(view, email3, site, input2, tools, beat, pictures, mark = "
           if (times > 1) return await end(sent ? "unsure" : "lost");
           forms.set(id, times + 1);
           const names3 = await fill(form, everything);
-          await calm(1500);
-          v = await see();
+          await calm2(1500);
+          v = await see2();
           const now2 = formOf(v) ?? form, go = now2.press ?? form.press;
           await did(names3.length ? `Filled in ${names3.length > 1 ? `${names3.slice(0, -1).join(", ")} and ${names3.at(-1)}` : names3[0]}` : "Looked at the form");
           if (go?.off) {
@@ -27245,8 +27988,8 @@ async function tryIt(view, email3, site, input2, tools, beat, pictures, mark = "
           wrote ||= form.fields.some((f) => f.type === "password");
           words3 ||= wrote;
           sent = go?.name ?? "Enter";
-          since = heard.loads.length;
-          threwSince = heard.threw.length;
+          since = heard2.loads.length;
+          threwSince = heard2.threw.length;
           const before2 = v;
           if (go) await press(go);
           else await page2.press("Enter");
@@ -27278,7 +28021,7 @@ async function tryIt(view, email3, site, input2, tools, beat, pictures, mark = "
         pressed.add(idOf2(to));
         const before = v;
         if (!await press(to)) {
-          v = await see();
+          v = await see2();
           continue;
         }
         v = await answer(before);
@@ -27289,13 +28032,13 @@ async function tryIt(view, email3, site, input2, tools, beat, pictures, mark = "
         const until = Date.now() + ANSWER, was = form && shape(form);
         for (; ; ) {
           signal.throwIfAborted();
-          await calm(3e3);
-          const now2 = await see(), then = formOf(now2);
+          await calm2(3e3);
+          const now2 = await see2(), then = formOf(now2);
           const other = now2.address !== before.address || (was ? !then || shape(then) !== was : now2.words.slice(0, 3e3) !== before.words.slice(0, 3e3) || now2.fields.length !== before.fields.length) || now2.alerts.some((a) => !before.alerts.includes(a)) || !!wantsMail(now2.words) && !wantsMail(before.words) || isIn(now2);
           if (other) {
             await new Promise((done) => setTimeout(done, 900));
-            await calm(3e3);
-            return see();
+            await calm2(3e3);
+            return see2();
           }
           if (Date.now() > until || !form && Date.now() > until - ANSWER + 4e3) return now2;
           await new Promise((done) => setTimeout(done, 300));
@@ -27317,7 +28060,7 @@ init_src();
 init_judge2();
 var net2 = { offline: false, latency: 150, downloadThroughput: 16e5 / 8, uploadThroughput: 75e4 / 8 };
 var POOR = 4500;
-var MOST4 = 2e4;
+var MOST5 = 2e4;
 var READS = Math.round(0.08 * views.android.device.width * views.android.device.height);
 var reading = `(() => { let at = 0; const look = () => {
   if (at || !document.body || !performance.getEntriesByName('first-contentful-paint').length) return
@@ -27346,20 +28089,20 @@ async function slow(up2, site, url2, signal) {
   const page2 = await up2.browser.fresh(views.android.device), tab = page2.tab;
   try {
     const line2 = await tab.context().newCDPSession(tab), files = /* @__PURE__ */ new Map();
-    let zero = 0, open3 = 0, last = Date.now(), held = false;
+    let zero = 0, open5 = 0, last2 = Date.now(), held = false;
     line2.on("Network.requestWillBeSent", (e) => {
       zero ||= e.timestamp;
       files.set(e.requestId, { url: e.request.url, type: String(e.type ?? "").toLowerCase(), bytes: 0, begin: (e.timestamp - zero) * 1e3, end: 0 });
-      open3++;
-      last = Date.now();
+      open5++;
+      last2 = Date.now();
     });
     const over = (id, bytes, at) => {
       const f = files.get(id);
       if (f && !f.end) {
         f.bytes = bytes;
         f.end = (at - zero) * 1e3;
-        open3--;
-        last = Date.now();
+        open5--;
+        last2 = Date.now();
       }
     };
     line2.on("Network.responseReceived", (e) => {
@@ -27378,11 +28121,11 @@ async function slow(up2, site, url2, signal) {
       signal.throwIfAborted();
       await new Promise((done2) => setTimeout(done2, 200));
       const spent2 = Date.now() - start2;
-      if (spent2 > MOST4 || spent2 > 1500 && open3 <= 0 && Date.now() - last > 900) break;
+      if (spent2 > MOST5 || spent2 > 1500 && open5 <= 0 && Date.now() - last2 > 900) break;
     }
     if (held || !sameOwner(hostOf(tab.url()), hostOf(got.at ?? url2))) return [];
     const [large, read3] = (await tab.evaluate(`[window[Symbol.for('m15.lcp')]?.() ?? 0, window[Symbol.for('m15.reads')]?.() ?? 0]`).catch(() => [0, 0])).map(Number), seen = large && read3 ? Math.min(large, read3) : large || read3, spent = Date.now() - start2, drawn2 = await tab.evaluate("!!document.querySelector('canvas')").catch(() => false);
-    let ms2 = seen || (spent > MOST4 ? MOST4 : 0);
+    let ms2 = seen || (spent > MOST5 ? MOST5 : 0);
     const came = [...files.values()].filter((f) => f.end && f.end <= ms2).reduce((n2, f) => n2 + f.bytes, 0), own4 = !!drawn2 && came / net2.downloadThroughput * 1e3 + 4 * net2.latency < ms2;
     if (own4) ms2 = came / net2.downloadThroughput * 1e3 + 4 * net2.latency;
     const waited = waits([...files.values()].filter((f) => f.end), ms2);
@@ -27403,7 +28146,7 @@ init_net();
 init_tools2();
 init_judge2();
 init_leaks();
-import { createHash as createHash3 } from "node:crypto";
+import { createHash as createHash5 } from "node:crypto";
 
 // packages/runner/src/checkup/walk.ts
 init_net();
@@ -27467,9 +28210,9 @@ async function visitor(tab, f, loads, input2, asked3 = /* @__PURE__ */ new Set()
       for (const l of loads.filter((l2) => l2.type === "script" && l2.text && sameOwner(new URL(l2.url).hostname, page2.hostname)).slice(0, 12)) {
         const named3 = /\/\/[#@]\s*sourceMappingURL=(\S+)\s*(?:\*\/)?\s*$/.exec(l.text.slice(-4e6))?.[1] ?? l.map;
         if (!named3) continue;
-        const inside2 = /^data:[^,]*base64,(.*)$/.exec(named3)?.[1];
+        const inside4 = /^data:[^,]*base64,(.*)$/.exec(named3)?.[1];
         let text4, name = fileName(l.url, f.address);
-        if (inside2) text4 = Buffer.from(inside2, "base64").toString("utf8");
+        if (inside4) text4 = Buffer.from(inside4, "base64").toString("utf8");
         else if (!named3.startsWith("data:")) {
           const to = new URL(named3, l.url).href, got = await get(to);
           name = fileName(to, f.address);
@@ -27482,10 +28225,10 @@ async function visitor(tab, f, loads, input2, asked3 = /* @__PURE__ */ new Set()
         } catch {
           continue;
         }
-        const own4 = (map2.sources ?? []).map((s2, i) => [s2, map2.sourcesContent?.[i]]).filter(([s2, code2]) => code2 && !/node_modules|webpack\/|\(webpack\)|^\0|vite\/|commonjs/.test(s2));
+        const own4 = (map2.sources ?? []).map((s2, i) => [s2, map2.sourcesContent?.[i]]).filter(([s2, code3]) => code3 && !/node_modules|webpack\/|\(webpack\)|^\0|vite\/|commonjs/.test(s2));
         const parts3 = own4.some(([s2]) => /\.(tsx|jsx|vue|svelte|astro)$/.test(s2)), names3 = own4.filter(([s2]) => theirs.test(s2)).length;
         if (!own4.length || names3 > 5 || !parts3 && (names3 > 1 || theirs.test(l.text) && own4.every(([s2]) => /^(\.\.\/)+[\w-]+\//.test(s2)))) continue;
-        for (const [s2, code2] of own4) for (const k of leaksIn(code2)) out.push({ kind: k.test ? "testkey" : "key", about: `${k.of} ${k.end}`, got: { of: k.of, end: k.end, file: `${name} (${s2.split("/").pop()})` } });
+        for (const [s2, code3] of own4) for (const k of leaksIn(code3)) out.push({ kind: k.test ? "testkey" : "key", about: `${k.of} ${k.end}`, got: { of: k.of, end: k.end, file: `${name} (${s2.split("/").pop()})` } });
         out.push({ kind: "map", about: "the scripts", got: { file: name, files: own4.length } });
         return;
       }
@@ -27507,15 +28250,15 @@ async function visitor(tab, f, loads, input2, asked3 = /* @__PURE__ */ new Set()
     async () => {
       for (const other of [...new Set(f.icons)].filter((i) => !i.startsWith("data:") && !makerIcon(i)).slice(-2)) {
         const got2 = f.icons.length > 1 ? await get(other) : null, body2 = got2?.status() === 200 && !/html/.test(got2.headers()["content-type"] ?? "") ? await got2.body().catch(() => null) : null;
-        if (body2?.length && !icons.has(createHash3("sha256").update(body2).digest("hex"))) return;
+        if (body2?.length && !icons.has(createHash5("sha256").update(body2).digest("hex"))) return;
       }
       const first = f.icons.find((i) => !i.startsWith("data:")), of = first && makerIcon(first);
       if (of) return void out.push({ kind: "icon", about: "icon", got: { of } });
       if (!first && f.icons.length) return;
       const got = await get(first ?? new URL("/favicon.ico", page2).href), body = got?.status() === 200 ? await got.body().catch(() => null) : null;
       const none3 = got && [404, 410].includes(got.status()) || body && /^\s*<(!doctype|html)/i.test(body.subarray(0, 200).toString("utf8"));
-      const made = body && icons.get(createHash3("sha256").update(body).digest("hex"));
-      if (made) out.push({ kind: "icon", about: "icon", got: { of: made } });
+      const made2 = body && icons.get(createHash5("sha256").update(body).digest("hex"));
+      if (made2) out.push({ kind: "icon", about: "icon", got: { of: made2 } });
       else if (none3) out.push({ kind: "icon", about: "icon", got: {} });
     },
     // Links
@@ -27529,9 +28272,9 @@ async function visitor(tab, f, loads, input2, asked3 = /* @__PURE__ */ new Set()
         asked3.add(to.href);
         list.set(to.href, l);
       }
-      const dead = [], asks = [...list].slice(0, input2.pages > 1 ? 60 : 16);
+      const dead = [], asks2 = [...list].slice(0, input2.pages > 1 ? 60 : 16);
       await Promise.all(Array.from({ length: many }, async () => {
-        for (let one = asks.shift(); one; one = asks.shift()) {
+        for (let one = asks2.shift(); one; one = asks2.shift()) {
           const [to, link] = one, wrong = (s2) => s2 === 404 || s2 === 410 || s2 >= 500 && s2 !== 503;
           let got = await get(to, "text/html,*/*;q=0.8");
           if (got && wrong(got.status()) && got.status() >= 500) {
@@ -27572,7 +28315,7 @@ async function drawn(page2, { width, height, scale }, signal) {
   }
 }
 var shoot = async (page2) => page2.tab.screenshot({ type: "jpeg", quality: 80, timeout: 15e3, animations: "allow", caret: "initial" });
-async function checkup(input2, tools, { on = viewNames, weigh = true } = {}) {
+async function checkup(input2, tools, { on = viewNames, weigh: weigh2 = true } = {}) {
   if (input2.signup) return signup({ ...input2, signup: input2.signup }, tools);
   const { signal } = tools, site = await allowed(input2.url, tools), beat = pulse();
   const found = /* @__PURE__ */ new Map(), looked = /* @__PURE__ */ new Map(), shut = [];
@@ -27598,9 +28341,9 @@ async function checkup(input2, tools, { on = viewNames, weigh = true } = {}) {
   };
   const tell2 = () => tools.tell?.(result()).catch(() => {
   });
-  const seenOn = /* @__PURE__ */ new Map(), again = /* @__PURE__ */ new Set();
+  const seenOn = /* @__PURE__ */ new Map(), again2 = /* @__PURE__ */ new Set();
   const plain7 = /* @__PURE__ */ new Set(), onlyOurs = (f) => f.kind === "crash" && f.on.every((v) => plain7.has(v)) && [...looked.values()].some((l) => l.opened && !f.on.includes(l.view));
-  const sure = (f) => !onlyOurs(f) && (again.has(f) || !mayBeUs(f) && (!unsure.has(f.kind) || new Set(f.on.map((v) => views[v].device.engine)).size > 1 || on.every((v) => views[v].device.engine === views[f.on[0]].device.engine)));
+  const sure = (f) => !onlyOurs(f) && (again2.has(f) || !mayBeUs(f) && (!unsure.has(f.kind) || new Set(f.on.map((v) => views[v].device.engine)).size > 1 || on.every((v) => views[v].device.engine === views[f.on[0]].device.engine)));
   const add2 = (view, raw2, page3) => {
     const id = sameFault(raw2, page3), was = found.get(id) ?? (/^(key|testkey|localhost|cut)$/.test(raw2.kind) ? void 0 : [...found.values()].find((f) => f.kind === raw2.kind && f.page === page3)), { n: _, ...rest2 } = raw2;
     if (was) {
@@ -27665,18 +28408,18 @@ async function checkup(input2, tools, { on = viewNames, weigh = true } = {}) {
     }
     return await alone3(Math.min(LONGEST, Math.max(PAUSE, got * 1e3)), () => attempt(view, up2, nth, url2, only2, true)) === true;
   }
-  async function attempt(view, up2, nth, url2, only2, again2 = false) {
+  async function attempt(view, up2, nth, url2, only2, again3 = false) {
     signal.throwIfAborted();
     const { device } = views[view], chromium2 = device.engine === "chromium", phone2 = device.touch, lost = up2.door?.broken.length ?? 0, start2 = Date.now();
-    const page3 = await up2.browser.fresh(device), tab = page3.tab, ear = new Ear(page3, beat), { heard, all } = listenTo(tab, chromium2), first = nth === 0;
+    const page3 = await up2.browser.fresh(device), tab = page3.tab, ear = new Ear(page3, beat), { heard: heard2, all } = listenTo(tab, chromium2), first = nth === 0;
     const one = { view, engine: up2.browser.engine, ms: 0, opened: false };
     let where2 = nth, later = false;
     const missed = () => left2.add(pages[where2]?.url ?? clearAddress(url2));
     const theirs2 = (host) => !!up2.door?.broken.some((b) => b.host === host && b.never) || !!up2.door?.closed.some((b) => b.host === host);
     const held = () => {
-      const after = heldBack(heard, tab.url(), again2, theirs2);
+      const after = heldBack(heard2, tab.url(), again3, theirs2);
       if (after === void 0) return;
-      if (!again2) {
+      if (!again3) {
         later = true;
         return after;
       }
@@ -27696,7 +28439,7 @@ async function checkup(input2, tools, { on = viewNames, weigh = true } = {}) {
       if (!first) return false;
       ends.set(host, (ends.get(host) ?? /* @__PURE__ */ new Set()).add(phone2));
       if (ends.get(host).size > 1) return;
-      if (!again2) {
+      if (!again3) {
         later = true;
         return AWAY;
       }
@@ -27732,11 +28475,11 @@ async function checkup(input2, tools, { on = viewNames, weigh = true } = {}) {
       if (early !== void 0) return early;
       const facts2 = async () => {
         await page3.ask("wide");
-        const code2 = askFacts(phone2);
-        if (!chromium2) return await page3.run(code2);
+        const code3 = askFacts(phone2);
+        if (!chromium2) return await page3.run(code3);
         const line3 = await tab.context().newCDPSession(tab);
         try {
-          const said2 = await line3.send("Runtime.evaluate", { expression: code2, includeCommandLineAPI: true, returnByValue: true });
+          const said2 = await line3.send("Runtime.evaluate", { expression: code3, includeCommandLineAPI: true, returnByValue: true });
           if (said2.exceptionDetails) throw new Error(`The page could not be read: ${said2.exceptionDetails.exception?.description?.split("\n")[0] ?? said2.exceptionDetails.text}`);
           return said2.result.value;
         } finally {
@@ -27759,7 +28502,7 @@ async function checkup(input2, tools, { on = viewNames, weigh = true } = {}) {
       const picture = (name) => put(tools, `${name}.jpg`, shot, "image/jpeg");
       one.ms = Date.now() - start2;
       one.opened = true;
-      const main = heard.loads.find((l) => l.type === "document"), stop = gate(got.status, url2, f, { ...main?.wall && { "cf-mitigated": main.wall }, ...main?.asks && { "www-authenticate": main.asks } });
+      const main = heard2.loads.find((l) => l.type === "document"), stop = gate(got.status, url2, f, { ...main?.wall && { "cf-mitigated": main.wall }, ...main?.asks && { "www-authenticate": main.asks } });
       if (!first && !only2) {
         const name = pageOf(f.address);
         if (stop.robot || stop.finding || new URL(f.address).host !== new URL(url2).host) return false;
@@ -27771,7 +28514,7 @@ async function checkup(input2, tools, { on = viewNames, weigh = true } = {}) {
         }
       }
       if (first && !only2) {
-        one.picture = await picture(again2 ? `${view}-again` : view);
+        one.picture = await picture(again3 ? `${view}-again` : view);
         if (stop.robot) {
           one.opened = false;
           one.why = "This site blocks automated visitors.";
@@ -27785,19 +28528,19 @@ async function checkup(input2, tools, { on = viewNames, weigh = true } = {}) {
           return false;
         }
         looked.set(view, one);
-      } else if (view === "phone" && !only2) pages[where2].picture = one.picture = await picture(`page-${where2 + 1}${again2 ? "-again" : ""}`);
+      } else if (view === "phone" && !only2) pages[where2].picture = one.picture = await picture(`page-${where2 + 1}${again3 ? "-again" : ""}`);
       if (stop.finding && only2) {
         say(stop.finding);
         return false;
       }
-      const wrong2 = errors(heard, f.address), threw2 = wrong2[0]?.kind === "error" && { error: String(wrong2[0].got.says) };
+      const wrong2 = errors(heard2, f.address), threw2 = wrong2[0]?.kind === "error" && { error: String(wrong2[0].got.says) };
       if (bare4()) {
-        if (!f.drawn && !heard.threw.some((t2) => /webgl|gpu/i.test(t2.says))) pin(say({ kind: "empty", about: "the page", got: { ms: one.ms, ...threw2 } }), one.picture ??= await picture(`fault-${++files}`));
+        if (!f.drawn && !heard2.threw.some((t2) => /webgl|gpu/i.test(t2.says))) pin(say({ kind: "empty", about: "the page", got: { ms: one.ms, ...threw2 } }), one.picture ??= await picture(`fault-${++files}`));
         return true;
       }
       if (f.broke && !await tab.evaluate("!!document.createElement('canvas').getContext('webgl')").catch(() => true)) {
         plain7.add(view);
-        if (heard.threw.some((t2) => /webgl|gpu|gl context/i.test(t2.says))) return true;
+        if (heard2.threw.some((t2) => /webgl|gpu|gl context/i.test(t2.says))) return true;
       }
       if (f.broke) {
         pin(say({ kind: "crash", about: "the page", got: { text: f.broke.text.slice(0, 120), ...threw2 } }), one.picture ??= await picture(`fault-${++files}`));
@@ -27809,13 +28552,13 @@ async function checkup(input2, tools, { on = viewNames, weigh = true } = {}) {
         for (const r of headOf(f)) say(r);
         void tell2();
       }
-      const whole = view !== "mac" && (view !== "firefox" || !first);
-      if (whole) {
+      const whole2 = view !== "mac" && (view !== "firefox" || !first);
+      if (whole2) {
         await page3.run('(async () => { const s = document.scrollingElement ?? document.documentElement; for (let y = 0; y < Math.min(s.scrollHeight, 16000); y += innerHeight * .85) { scrollTo({ top: y, behavior: "instant" }); await new Promise(done => setTimeout(done, 80)) } scrollTo({ top: 0, behavior: "instant" }) })()');
         await rest(page3, signal, { ear, most: 2500 });
         f = await facts2();
       }
-      if (whole && f.covered.length && !only2) {
+      if (whole2 && f.covered.length && !only2) {
         const names3 = new Set(f.covered.map((c) => c.text)), left3 = 9e3 - (Date.now() - start2);
         if (left3 > 0) await page3.run(`new Promise(done => setTimeout(done, ${left3}))`);
         f = await facts2();
@@ -27824,11 +28567,11 @@ async function checkup(input2, tools, { on = viewNames, weigh = true } = {}) {
       await all();
       const late = led(f.address) ?? led() ?? held();
       if (late !== void 0) return late;
-      const asks = requests(heard, f.address), naked = asks.some((r) => r.kind === "missing" && r.got.what === "style file") && !heard.loads.some((l) => l.type === "stylesheet" && l.status < 400);
-      const list = [...shown(f, view, f.address).filter((r) => !naked || !ofLooks.has(r.kind)), ...errors(heard, f.address), ...asks];
-      if (chromium2) list.push(...leaks(heard.loads, f.address, f.first));
-      if (phone2 && whole && !only2 && !naked) list.push(...cuts(await page3.run(askCut()), view));
-      const mine = whole ? list : list.filter((r) => ["error", "wide", "missing", "server"].includes(r.kind));
+      const asks2 = requests(heard2, f.address), naked = asks2.some((r) => r.kind === "missing" && r.got.what === "style file") && !heard2.loads.some((l) => l.type === "stylesheet" && l.status < 400);
+      const list = [...shown(f, view, f.address).filter((r) => !naked || !ofLooks.has(r.kind)), ...errors(heard2, f.address), ...asks2];
+      if (chromium2) list.push(...leaks(heard2.loads, f.address, f.first));
+      if (phone2 && whole2 && !only2 && !naked) list.push(...cuts(await page3.run(askCut()), view));
+      const mine = whole2 ? list : list.filter((r) => ["error", "wide", "missing", "server"].includes(r.kind));
       if (only2) {
         for (const r of mine) only2.add(r.kind);
         return true;
@@ -27856,11 +28599,11 @@ async function checkup(input2, tools, { on = viewNames, weigh = true } = {}) {
       };
       await take(mine);
       if (view === "android") {
-        await take(await visitor(tab, f, heard.loads, input2, asked3, gently ? 1 : 5));
+        await take(await visitor(tab, f, heard2.loads, input2, asked3, gently ? 1 : 5));
         const more = next(f, known3, alike);
         if (input2.pages > 1) line2.push(...more);
         else leads = more.length;
-      } else if (first && whole) others2 = Math.max(others2, next(f, new Set(known3), /* @__PURE__ */ new Map()).length);
+      } else if (first && whole2) others2 = Math.max(others2, next(f, new Set(known3), /* @__PURE__ */ new Map()).length);
       return true;
     } catch (error62) {
       signal.throwIfAborted();
@@ -27891,11 +28634,11 @@ async function checkup(input2, tools, { on = viewNames, weigh = true } = {}) {
   };
   const wrong = [];
   const twice = async (engine2, up2) => {
-    const doubts = [...found.values()].filter((f) => f.kind !== "cut" && !sure(f) && views[f.on[0]].device.engine === engine2), places2 = new Map(doubts.map((f) => [`${f.page} ${f.on[0]}`, f]));
-    for (const { page: page3, on: [view] } of [...places2.values()].slice(0, 6)) {
+    const doubts = [...found.values()].filter((f) => f.kind !== "cut" && !sure(f) && views[f.on[0]].device.engine === engine2), places = new Map(doubts.map((f) => [`${f.page} ${f.on[0]}`, f]));
+    for (const { page: page3, on: [view] } of [...places.values()].slice(0, 6)) {
       const kinds3 = /* @__PURE__ */ new Set();
       await visit2(view, up2, page3, addresses[page3], kinds3);
-      for (const f of doubts) if (f.page === page3 && f.on[0] === view && kinds3.has(f.kind)) again.add(f);
+      for (const f of doubts) if (f.page === page3 && f.on[0] === view && kinds3.has(f.kind)) again2.add(f);
     }
   };
   let busy = 3, through = () => {
@@ -27914,7 +28657,7 @@ async function checkup(input2, tools, { on = viewNames, weigh = true } = {}) {
     };
     if (!names3.length) return ready3();
     try {
-      const up2 = await open2(views[names3[0]].device, site, tools);
+      const up2 = await open3(views[names3[0]].device, site, tools);
       try {
         await Promise.all(names3.map((v) => visit2(v, up2)));
         await then?.(up2);
@@ -27938,7 +28681,7 @@ async function checkup(input2, tools, { on = viewNames, weigh = true } = {}) {
     await Promise.all([
       engine(["android", "desktop"], async (up2) => {
         if (!looked.get("android")?.opened || [...found.values()].some((f) => f.kind === "empty" || f.kind === "closed" || f.kind === "gone" && f.on.includes("android"))) return;
-        if (weigh && !over) {
+        if (weigh2 && !over) {
           tools.note("Measuring how long it takes to load on a phone");
           for (const r of await besides(() => slow(up2, site, input2.url, signal))) add2("android", r, 0);
         }
@@ -27965,20 +28708,20 @@ init_browsers();
 init_hide2();
 import { isUtf8 } from "node:buffer";
 import { spawn as spawn3 } from "node:child_process";
-import { existsSync as existsSync7, lstatSync as lstatSync2, readFileSync as readFileSync3 } from "node:fs";
-import { copyFile, glob, lstat, mkdir as mkdir4, readFile as readFile2, realpath as realpath2, rename, rm, writeFile as writeFile2 } from "node:fs/promises";
-import { dirname as dirname5, isAbsolute, join as join9, relative, resolve as resolve2, sep } from "node:path";
+import { existsSync as existsSync8, lstatSync as lstatSync2, readFileSync as readFileSync5 } from "node:fs";
+import { copyFile, glob, lstat as lstat3, mkdir as mkdir8, readFile as readFile3, realpath as realpath3, rename as rename3, rm as rm4, writeFile as writeFile4 } from "node:fs/promises";
+import { dirname as dirname8, isAbsolute, join as join15, relative, resolve as resolve2, sep as sep2 } from "node:path";
 
 // packages/runner/src/leash.ts
-import { accessSync, constants } from "node:fs";
-import { delimiter, join as join7, resolve } from "node:path";
+import { accessSync, constants as constants2 } from "node:fs";
+import { delimiter, join as join11, resolve } from "node:path";
 var LEASH = `(trap '' TERM INT HUP; read -r _ <&4; kill -KILL 0) >/dev/null 2>&1 3>&- & leash=$!; trap : TERM; trap 'kill -KILL $leash 2>/dev/null' EXIT; exec 4<&-; `;
 var leashed = (words3) => ["-c", `${LEASH}exec 5>&2 2>/dev/null; "$@" 2>&5 5>&-; exit $?`, "sh", ...words3];
-function isThere(program, cwd, path = "") {
-  const all = program.includes("/") ? [resolve(cwd, program)] : path.split(delimiter).map((p) => join7(p, program));
+function isThere2(program, cwd, path = "") {
+  const all = program.includes("/") ? [resolve(cwd, program)] : path.split(delimiter).map((p) => join11(p, program));
   return all.some((p) => {
     try {
-      accessSync(p, constants.X_OK);
+      accessSync(p, constants2.X_OK);
       return true;
     } catch {
       return false;
@@ -27988,15 +28731,15 @@ function isThere(program, cwd, path = "") {
 
 // packages/runner/src/measure.ts
 import { spawn as spawn2 } from "node:child_process";
-import { readdirSync, readFileSync as readFileSync2 } from "node:fs";
+import { readdirSync as readdirSync2, readFileSync as readFileSync3 } from "node:fs";
 import { availableParallelism, loadavg as loadavg2 } from "node:os";
 var cores = () => availableParallelism();
 var full2 = () => loadavg2()[0] / cores();
-var PLAIN = '"$@" 3>&-';
+var PLAIN2 = '"$@" 3>&-';
 var ROOM = '"$@"';
 var TIME = "/usr/bin/time -l -o /dev/fd/3";
 var around = (line2) => `${line2}; code=$?; times >&3; exit $code`;
-var AROUND = around(process.platform === "darwin" ? `if ${TIME} /usr/bin/true 2>/dev/null; then ${TIME} /bin/sh -c 'exec 3>&- 4>&- 5>&- 6>&- 7>&- 8>&- 9>&-; exec "$@"' sh "$@"; else ${PLAIN}; fi` : PLAIN);
+var AROUND = around(process.platform === "darwin" ? `if ${TIME} /usr/bin/true 2>/dev/null; then ${TIME} /bin/sh -c 'exec 3>&- 4>&- 5>&- 6>&- 7>&- 8>&- 9>&-; exec "$@"' sh "$@"; else ${PLAIN2}; fi` : PLAIN2);
 function begin2(line2, { folder, first, ...options } = {}) {
   if (process.platform === "win32") throw new Error("We can only measure a program on macOS and Linux.");
   const words3 = "shell" in line2 ? ["/bin/sh", "-c", line2.shell] : [line2.program, ...line2.args];
@@ -28027,14 +28770,14 @@ function begin2(line2, { folder, first, ...options } = {}) {
       return looks.memory;
     },
     async end() {
-      const [seen] = await Promise.all([looks.end(), over]), inside2 = [...told.matchAll(/^busy ([\d.]+)$/gm)].at(-1), exact = inside2 ? +inside2[1] : ended(told);
+      const [seen] = await Promise.all([looks.end(), over]), inside4 = [...told.matchAll(/^busy ([\d.]+)$/gm)].at(-1), exact = inside4 ? +inside4[1] : ended(told);
       const strays = seen.strays, largest = Math.max(0, ...[...told.matchAll(/^\s*(\d+)\s+maximum resident set size/gm)].map((m) => +m[1] / 2 ** 20)), alone3 = !seen.memory && largest > 0;
-      const heard = (exact ?? 0) + (inside2 ? 0 : strays), more = exact !== void 0 && !inside2 && seen.busy > heard + 0.1;
+      const heard2 = (exact ?? 0) + (inside4 ? 0 : strays), more = exact !== void 0 && !inside4 && seen.busy > heard2 + 0.1;
       lacks = [
-        exact === void 0 ? "It was cut short, so its processor time only counts what we saw until then." : more ? "Part of it ran in a separate process group that doesn’t report what it used, so we sampled its processor time. It’s at least this much." : strays && !inside2 ? "Some of its processes detached, so we sampled part of its processor time. It’s at least this much." : "",
+        exact === void 0 ? "It was cut short, so its processor time only counts what we saw until then." : more ? "Part of it ran in a separate process group that doesn’t report what it used, so we sampled its processor time. It’s at least this much." : strays && !inside4 ? "Some of its processes detached, so we sampled part of its processor time. It’s at least this much." : "",
         alone3 ? `${seen.shut ? SHUT : "It finished before we could look at all of its processes together."} Its memory is that of its largest process alone, so it used at least this much.` : seen.memory ? "" : seen.shut ? `${SHUT} We don’t know how much memory it used.` : "It finished before we could measure its memory."
       ].filter(Boolean).join(" ");
-      return { busy: exact === void 0 ? seen.busy : inside2 ? heard : Math.max(heard, seen.busy), memory: Math.max(seen.memory, largest), cores: cores() };
+      return { busy: exact === void 0 ? seen.busy : inside4 ? heard2 : Math.max(heard2, seen.busy), memory: Math.max(seen.memory, largest), cores: cores() };
     }
   };
 }
@@ -28113,7 +28856,7 @@ function watch(pid, folder) {
 }
 var read2 = (path) => {
   try {
-    return readFileSync2(path, "utf8");
+    return readFileSync3(path, "utf8");
   } catch {
     return "";
   }
@@ -28123,7 +28866,7 @@ function watchLinux(family) {
   let timer;
   const look3 = () => {
     const from = performance.now();
-    family.saw(readdirSync("/proc").filter((n2) => /^\d+$/.test(n2)).flatMap((n2) => {
+    family.saw(readdirSync2("/proc").filter((n2) => /^\d+$/.test(n2)).flatMap((n2) => {
       const text4 = read2(`/proc/${n2}/stat`), f = text4.slice(text4.lastIndexOf(")") + 2).split(" ");
       if (f.length < 15) return [];
       return [{ pid: +n2, parent: +f[1], group: +f[2], own: (+f[11] + +f[12]) / 100, below: (+f[13] + +f[14]) / 100, memory: () => {
@@ -28248,8 +28991,8 @@ init_page();
 
 // packages/runner/src/unpack.ts
 init_page();
-import { closeSync, constants as constants2, copyFileSync, createReadStream, futimesSync, lstatSync, mkdirSync, openSync, rmSync, symlinkSync, writeSync } from "node:fs";
-import { join as join8 } from "node:path";
+import { closeSync, constants as constants3, copyFileSync, createReadStream, futimesSync, lstatSync, mkdirSync, openSync, rmSync, symlinkSync, writeSync } from "node:fs";
+import { join as join12 } from "node:path";
 import { pipeline } from "node:stream/promises";
 import { createGunzip } from "node:zlib";
 var BLOCK = 512;
@@ -28292,8 +29035,8 @@ function staysInside(at, to) {
   const all = to.split("/").filter((p) => p && p !== "."), up2 = all.findIndex((p) => p !== ".."), ups = up2 < 0 ? all.length : up2;
   return !!to && !to.startsWith("/") && !to.includes("\0") && ups <= at.length && !all.slice(ups).includes("..");
 }
-async function unpack(packed, into2, signal, most2 = { bytes: 2e9, files: 2e5 }) {
-  const done = { files: 0, bytes: 0, left: [] }, made = /* @__PURE__ */ new Set([""]), links = [];
+async function unpack(packed, into2, signal, most2 = { bytes: 2e9, files: 2e5 }, begins2) {
+  const done = { files: 0, bytes: 0, left: [], said: {} }, made2 = /* @__PURE__ */ new Set([""]), links = [];
   const large = () => new Refused(`The folder is larger than ${Math.round(most2.bytes / 1e9)} GB or ${most2.files.toLocaleString("en-US")} files once it’s unpacked. Leave out anything that can be rebuilt there, like node_modules.`);
   const one = () => {
     if (++done.files > most2.files) throw large();
@@ -28308,21 +29051,21 @@ async function unpack(packed, into2, signal, most2 = { bytes: 2e9, files: 2e5 })
   const folders = (list) => {
     for (let i = 1; i <= list.length; i++) {
       const at = list.slice(0, i).join("/");
-      if (made.has(at)) continue;
+      if (made2.has(at)) continue;
       one();
       try {
-        mkdirSync(join8(into2, at), { mode: 493 });
+        mkdirSync(join12(into2, at), { mode: 493 });
       } catch (error62) {
         if (error62.code !== "EEXIST") throw error62;
-        if (!kind(join8(into2, at))?.isDirectory()) return false;
+        if (!kind(join12(into2, at))?.isDirectory()) return false;
       }
-      made.add(at);
+      made2.add(at);
     }
     return true;
   };
   const twice = (path) => new Refused(`The folder has ${path.slice(0, 200)} both as a file and as a folder.`);
-  const place3 = (list) => {
-    const path = join8(into2, ...list);
+  const place4 = (list) => {
+    const path = join12(into2, ...list);
     if (!folders(list.slice(0, -1))) throw twice(list.join("/"));
     const was = kind(path);
     if (was?.isDirectory()) throw twice(list.join("/"));
@@ -28358,7 +29101,7 @@ async function unpack(packed, into2, signal, most2 = { bytes: 2e9, files: 2e5 })
       }
       if (n2 % BLOCK) await take(BLOCK - n2 % BLOCK);
     };
-    const whole = async (n2) => {
+    const whole2 = async (n2) => {
       if (n2 > 1e6) throw broken();
       const all = [];
       await body(n2, (b) => {
@@ -28366,7 +29109,13 @@ async function unpack(packed, into2, signal, most2 = { bytes: 2e9, files: 2e5 })
       });
       return Buffer.concat(all);
     };
-    let next2 = {};
+    let next2 = {}, begun = false;
+    const begin3 = async () => {
+      if (!begun) {
+        begun = true;
+        await begins2?.(done.said);
+      }
+    };
     for (; ; ) {
       if (!have.length && !await more()) break;
       const h = await take(BLOCK);
@@ -28381,15 +29130,17 @@ async function unpack(packed, into2, signal, most2 = { bytes: 2e9, files: 2e5 })
       const size3 = next2.size === void 0 || "xgLK".includes(sort) ? number4(h.subarray(124, 136)) : Number(next2.size);
       if (!Number.isSafeInteger(size3) || size3 < 0) throw broken();
       if (sort === "g") {
-        await body(size3);
+        if (size3 > 1e6) await body(size3);
+        else Object.assign(done.said, extras(await whole2(size3)));
         continue;
       }
+      await begin3();
       if (sort === "x") {
-        next2 = { ...next2, ...extras(await whole(size3)) };
+        next2 = { ...next2, ...extras(await whole2(size3)) };
         continue;
       }
       if (sort === "L" || sort === "K") {
-        next2[sort === "L" ? "path" : "linkpath"] = text3(await whole(size3));
+        next2[sort === "L" ? "path" : "linkpath"] = text3(await whole2(size3));
         continue;
       }
       const name = next2.path ?? (front ? `${front}/` : "") + text3(h.subarray(0, 100)), to = next2.linkpath ?? text3(h.subarray(157, 257)), at = Number(next2.mtime ?? number4(h.subarray(136, 148)));
@@ -28407,15 +29158,15 @@ async function unpack(packed, into2, signal, most2 = { bytes: 2e9, files: 2e5 })
         continue;
       }
       if (sort === "1") {
-        const source2 = join8(into2, ...parts2(to)), was = kind(source2);
+        const source2 = join12(into2, ...parts2(to)), was = kind(source2);
         if (!was?.isFile()) throw new Refused(`The folder says that ${name.slice(0, 200)} is the same file as ${to.slice(0, 200)}, which isn’t in it.`);
         done.bytes += was.size;
         if (done.bytes > most2.bytes) throw large();
-        if (parts2(to).join("/") !== path.join("/")) copyFileSync(source2, place3(path), constants2.COPYFILE_EXCL);
+        if (parts2(to).join("/") !== path.join("/")) copyFileSync(source2, place4(path), constants3.COPYFILE_EXCL);
         continue;
       }
       if (sort !== "0" && sort !== "\0" && sort !== "7") throw new Refused(`The folder has ${name.slice(0, 200)}, which isn’t a file, a folder or a link.`);
-      const file3 = openSync(place3(path), constants2.O_WRONLY | constants2.O_CREAT | constants2.O_EXCL | constants2.O_NOFOLLOW, number4(h.subarray(100, 108)) & 64 ? 493 : 420);
+      const file3 = openSync(place4(path), constants3.O_WRONLY | constants3.O_CREAT | constants3.O_EXCL | constants3.O_NOFOLLOW, number4(h.subarray(100, 108)) & 64 ? 493 : 420);
       try {
         await body(size3, (piece) => {
           for (let n2 = 0; n2 < piece.length; ) n2 += writeSync(file3, piece, n2);
@@ -28425,14 +29176,15 @@ async function unpack(packed, into2, signal, most2 = { bytes: 2e9, files: 2e5 })
         closeSync(file3);
       }
     }
+    await begin3();
     for (const { path, to } of links) {
       const parent = path.slice(0, -1), shown2 = `${path.join("/")} → ${to}`.slice(0, 200);
-      if (!staysInside(parent, to) || !folders(parent) || kind(join8(into2, ...path))) {
+      if (!staysInside(parent, to) || !folders(parent) || kind(join12(into2, ...path))) {
         done.left.push(shown2);
         continue;
       }
       one();
-      symlinkSync(to, join8(into2, ...path));
+      symlinkSync(to, join12(into2, ...path));
     }
   }
   try {
@@ -28444,8 +29196,287 @@ async function unpack(packed, into2, signal, most2 = { bytes: 2e9, files: 2e5 })
   return done;
 }
 
+// packages/runner/src/arrive.ts
+init_kept();
+init_page();
+init_state();
+import { mkdir as mkdir6, rm as rm3, rmdir as rmdir2 } from "node:fs/promises";
+import { dirname as dirname6, join as join13 } from "node:path";
+async function arrive(input2, work, tools, kept2) {
+  const here = kept2.comes();
+  try {
+    return await arrives(input2, work, tools, kept2, here);
+  } finally {
+    here();
+  }
+}
+async function arrives(input2, work, tools, kept2, here) {
+  const { signal, folder } = tools, home2 = join13(folder, "home"), packed = join13(folder, "folder.tar.gz");
+  if (!tools.fetchFolder) throw new Refused("This machine can’t fetch folders.");
+  tools.note("Fetching the folder");
+  await kept2.makeWay("packages");
+  await tools.fetchFolder(input2.folder, packed);
+  let head, begun;
+  const read3 = (said2) => {
+    try {
+      return readHead(said2);
+    } catch (error62) {
+      throw new Refused(error62.message);
+    }
+  };
+  const got = await unpack(packed, work, signal, void 0, async (said2) => {
+    head = read3(said2);
+    if (!head?.from) {
+      here();
+      return kept2.makeWay();
+    }
+    begun = await kept2.begin(head.from, work, home2);
+    if (!begun) throw new Cannot("Only what changed was sent, and this computer no longer has the rest. Send it again: then all of it goes.");
+    for (const path of head.gone ?? []) {
+      const at = within2(work, path);
+      if (!at || !begun.state.has(path)) throw new Refused("The head of this folder names a file that isn’t in it.");
+      await rm3(at, { force: true });
+      for (let up2 = dirname6(at); up2 !== work; up2 = dirname6(up2)) try {
+        await rmdir2(up2);
+      } catch {
+        break;
+      }
+    }
+  });
+  await rm3(packed);
+  head = read3(got.said);
+  signal.throwIfAborted();
+  const { state, made: there } = await readState(work, begun ? new Map([...begun.state].filter(([p]) => !head.gone?.includes(p))) : /* @__PURE__ */ new Map(), begun?.laid ?? false), name = nameOf(state);
+  if (head && head.state !== name) throw new Cannot("The files that arrived aren’t the ones that were sent, so nothing ran. Send it again.");
+  signal.throwIfAborted();
+  if (head && (!head.from || head.keep)) await kept2.keep(name, state, work);
+  const plain7 = !input2.files?.length, tight = head ? await kept2.tight() : void 0;
+  let needs, laid = begun?.packages;
+  const clear = async () => {
+    for (const path of there) await kept2.throwAway(join13(work, path));
+    await gone(home2);
+    await mkdir6(home2, { recursive: true });
+    laid = void 0;
+  };
+  return {
+    left: got.left,
+    tight,
+    async has(before) {
+      needs = plain7 && before ? await kept2.needs(state, name, work, before, input2.run) : void 0;
+      if (needs && laid === needs) return true;
+      if (laid) await clear();
+      return !!needs && await kept2.packages(needs, work, home2);
+    },
+    keeps: () => !!needs,
+    async made(work2, home3) {
+      if (needs) await kept2.keepPackages(needs, state, work2, home3);
+    },
+    over() {
+      if (head) kept2.after(head.from && !head.keep ? head.from : name, needs);
+    }
+  };
+}
+
+// packages/runner/src/back.ts
+init_src();
+import { closeSync as closeSync3, constants as constants5, createReadStream as createReadStream2, createWriteStream, fstatSync as fstatSync2 } from "node:fs";
+import { lstat as lstat2, mkdir as mkdir7, open as open4, readdir as readdir4, readlink as readlink2, realpath as realpath2, stat, writeFile as writeFile3 } from "node:fs/promises";
+import { randomUUID as randomUUID2 } from "node:crypto";
+import { join as join14 } from "node:path";
+import { Readable } from "node:stream";
+import { pipeline as pipeline2 } from "node:stream/promises";
+import { createGzip } from "node:zlib";
+
+// packages/runner/src/asks.ts
+var asks = String.raw`'use strict'
+const { appendFileSync: write } = require('node:fs'), { syncBuiltinESMExports } = require('node:module'), { fileURLToPath } = require('node:url')
+const to = __dirname + '/.asked', told = new Set()
+const note = (kind, what) => { const line = kind + ' ' + JSON.stringify(what); if (told.has(line) || told.size > 5000) return; told.add(line); try { write(to, line + '\n') } catch {} }
+const watched = new WeakSet()
+const watch = env => {
+  if (!env || typeof env !== 'object' || watched.has(env)) return env
+  const seen = (t, k) => { if (typeof k === 'string' && !Object.hasOwn(t, k) && !(k in Object.prototype)) note('env', k) }
+  const p = new Proxy(env, {
+    get(t, k) { seen(t, k); return t[k] }, has(t, k) { seen(t, k); return k in t }, set(t, k, v) { t[k] = v; return true },
+    getOwnPropertyDescriptor(t, k) { seen(t, k); return Reflect.getOwnPropertyDescriptor(t, k) }
+  })
+  watched.add(p)
+  return p
+}
+let env = watch(process.env)
+Object.defineProperty(process, 'env', { get: () => env, set(v) { env = watch(v) }, enumerable: true, configurable: true })
+globalThis[Symbol.for('roomier.watch')] = watch
+
+// Which system it is: only when the project itself asks. Its packages ask all the time, and were put in for this one.
+const asker = () => {
+  const was = Error.stackTraceLimit; Error.stackTraceLimit = 6
+  const lines = (new Error().stack ?? '').split('\n').slice(1).filter(l => !l.includes(__filename)); Error.stackTraceLimit = was
+  const at = lines.map(l => /(?:\(|at |async )((?:file:\/\/|\/)[^)]*?):\d+:\d+\)?$/.exec(l)?.[1]).find(Boolean)
+  if (!at) return
+  let path = at; try { if (at.startsWith('file:')) path = fileURLToPath(at.split('?')[0]) } catch {}
+  return /\/node_modules\/(?!\.)/.test(path) ? undefined : path
+}
+let sure = 0
+const system = () => { if (sure > 20000) return; sure++; const by = asker(); if (by) note('system', by) }
+for (const name of ['platform', 'arch']) { const is = process[name]; Object.defineProperty(process, name, { get() { system(); return is }, set(v) { Object.defineProperty(process, name, { value: v, writable: true, enumerable: true, configurable: true }) }, enumerable: true, configurable: true }) }
+const os = require('node:os')
+for (const name of ['platform', 'type', 'arch', 'release', 'version', 'machine']) { const is = os[name]; os[name] = Object.assign(function () { system(); return is() }, is) }
+
+// Names it wants to reach. What goes through the proxy is heard at the door, this is for the rest.
+const dns = require('node:dns'), local = h => !h || /^(localhost|.*\.localhost|[\d.]+|.*:.*)$/i.test(h) || h === os.hostname()
+for (const [on, name] of [[dns, 'lookup'], [dns.promises, 'lookup'], [dns, 'resolve'], [dns.promises, 'resolve']]) { const is = on[name]; on[name] = Object.assign(function (host, ...rest) { if (typeof host === 'string' && !local(host)) note('host', host); return is.call(this, host, ...rest) }, is) }
+syncBuiltinESMExports()
+
+// Jest gives each test file a copy of the settings, made before we could see it asked.
+try {
+  const M = require('node:module'), is = M.prototype._compile
+  M.prototype._compile = function (text, name, ...rest) {
+    if (/[\\/]jest-util[\\/]build[\\/](createProcessObject|index)\.js$/.test(name)) {
+      const mended = text.replace('newProcess.env = createProcessEnv()', "newProcess.env = globalThis[Symbol.for('roomier.watch')](createProcessEnv())")
+      if (mended !== text) text = mended; else if (/createProcessEnv/.test(text)) note('blind', 'jest')
+    }
+    return is.call(this, text, name, ...rest)
+  }
+} catch { note('blind', 'node') }
+`;
+
+// packages/runner/src/strict.ts
+import { closeSync as closeSync2, constants as constants4, fchmodSync, fstatSync, futimesSync as futimesSync2, openSync as openSync2, readFileSync as readFileSync4, readlinkSync, realpathSync } from "node:fs";
+import { dirname as dirname7 } from "node:path";
+var ANYWHERE = process.platform === "darwin" ? 536870912 : 0;
+function inPlace(path) {
+  const file3 = openSync2(path, constants4.O_RDONLY | (constants4.O_NONBLOCK ?? 0) | (ANYWHERE || (constants4.O_NOFOLLOW ?? 0)));
+  try {
+    if (!ANYWHERE && (process.platform === "linux" ? readlinkSync(`/proc/self/fd/${file3}`) !== path : realpathSync(dirname7(path)) !== dirname7(path)) || !fstatSync(file3).isFile()) throw new Error(`Something else lies at ${path} now.`);
+    return file3;
+  } catch (error62) {
+    closeSync2(file3);
+    throw error62;
+  }
+}
+
+// packages/runner/src/back.ts
+var MOST6 = 1e8;
+var FILES2 = 2e4;
+var TAKEN = /^\/(usr|bin|sbin|lib|lib64|etc|opt|proc|dev|run|sys|boot|root)(\/|$)|^\/home\/agent(\/|$)/;
+var placeFor = (at) => /^\/[^/\0]+\/[^/\0]/.test(at) && !TAKEN.test(at) && !at.split("/").some((p) => p === ".." || p === ".") ? at.replace(/\/+$/, "") : `/roomier-work/${randomUUID2()}`;
+async function see(folder) {
+  const out = /* @__PURE__ */ new Map();
+  const walk2 = async (at) => {
+    const list = await readdir4(join14(folder, at), { withFileTypes: true }).catch(() => []);
+    await Promise.all(list.map(async (e) => {
+      const path = at ? `${at}/${e.name}` : e.name;
+      if (isCache(path)) return;
+      if (e.isDirectory()) return walk2(path);
+      if (!e.isFile() && !e.isSymbolicLink()) return;
+      const s2 = await lstat2(join14(folder, path), { bigint: true }).catch(() => void 0);
+      if (s2) out.set(path, `${s2.ino} ${s2.size} ${s2.mtimeNs} ${s2.mode & 0o4n ? s2.ctimeNs : ""} ${s2.mode}`);
+    }));
+  };
+  await walk2("");
+  return out;
+}
+var quoted2 = (s2) => `'${s2.replaceAll("'", `'\\''`)}'`;
+var OURS = ["CI", "NO_COLOR", "TERM", "LANG"];
+async function listens(home2) {
+  await mkdir7(home2, { recursive: true });
+  await writeFile3(join14(home2, ".asks.cjs"), asks);
+  await writeFile3(join14(home2, ".asked"), "");
+}
+async function heard(home2) {
+  try {
+    if (await realpath2(home2) !== home2) return 'blind "gone"';
+    const f = await open4(join14(home2, ".asked"), constants5.O_RDONLY | constants5.O_NOFOLLOW | constants5.O_NONBLOCK);
+    try {
+      const s2 = await f.stat();
+      return s2.isFile() && s2.size < 5e6 ? await f.readFile("utf8") : 'blind "gone"';
+    } finally {
+      await f.close();
+    }
+  } catch {
+    return 'blind "gone"';
+  }
+}
+async function* whole(path, size3) {
+  const file3 = inPlace(path);
+  let n2 = 0;
+  try {
+    if (fstatSync2(file3).size === size3) for await (const piece of createReadStream2("", { fd: file3, autoClose: false })) {
+      n2 += piece.length;
+      if (n2 <= size3) yield piece;
+    }
+  } finally {
+    closeSync3(file3);
+  }
+  if (n2 !== size3) throw new Error("A file changed while it was being read.");
+}
+async function bringing({ env }, { work, home: home2, root: root2, alone: alone3, room }, tools) {
+  if (room) await room.opens();
+  else await listens(home2);
+  home2 = await realpath2(home2);
+  const before = await see(work), hosts = alone3(fontHosts), said2 = [];
+  let held = 0;
+  return {
+    line(run3) {
+      const { NODE_OPTIONS = "", ...rest2 } = env, unset = OURS.filter((n2) => !(n2 in rest2));
+      return `unset ${unset.join(" ") || "_"}; ${Object.entries(rest2).map(([k, v]) => `export ${k}=${quoted2(v)}; `).join("")}export NODE_OPTIONS="--require=$HOME/.asks.cjs "${quoted2(NODE_OPTIONS)}
+${run3}`;
+    },
+    tap(piece, n2) {
+      held += piece.length;
+      if (held <= MOST6) said2.push([n2, piece]);
+    },
+    async end(folder, code3) {
+      if (!(await lstat2(folder)).isDirectory()) throw new Error("The folder of the job is gone.");
+      folder = await realpath2(folder);
+      const after = await see(folder), files = [], gone2 = [...before.keys()].filter((p) => !after.has(p));
+      let size3 = held;
+      for (const [path, is] of after) if (before.get(path) !== is) {
+        const s2 = await lstat2(join14(folder, path));
+        if (s2.isSymbolicLink()) {
+          files.push({ path, mode: 511, size: 0, link: await readlink2(join14(folder, path)) });
+          continue;
+        }
+        files.push({ path, mode: s2.mode & 511, size: s2.size });
+        size3 += s2.size;
+      }
+      const over = size3 > MOST6 || files.length + gone2.length > FILES2;
+      const asked3 = [...new Set((await heard(home2)).split("\n").filter(Boolean))].flatMap((l) => {
+        const i = l.indexOf(" ");
+        try {
+          return [[l.slice(0, i), String(JSON.parse(l.slice(i + 1)))]];
+        } catch {
+          return [];
+        }
+      });
+      const all = {
+        root: root2,
+        code: code3,
+        system: process.platform,
+        arch: process.arch,
+        node: process.version,
+        hosts: [...hosts],
+        asked: asked3,
+        said: over ? [] : said2.map(([n2, b]) => [n2, b.toString("base64")]),
+        files: over ? [] : files,
+        gone: over ? [] : gone2,
+        ...over && { over: true }
+      };
+      const head = Buffer.from(JSON.stringify(all)), length = Buffer.alloc(4), to = join14(tools.folder, backFile);
+      length.writeUInt32BE(head.length);
+      await pipeline2(Readable.from((async function* () {
+        yield length;
+        yield head;
+        for (const f of all.files) if (f.link === void 0 && f.size) yield* whole(join14(folder, f.path), f.size);
+      })()), createGzip({ level: 4 }), createWriteStream(to, { mode: 384 }));
+      tools.files.push({ name: backFile, type: "application/gzip", size: (await stat(to)).size });
+    }
+  };
+}
+
 // packages/runner/src/command.ts
-var MOST5 = 1e5;
+init_state();
+var MOST7 = 1e5;
 var NOTES = 300;
 async function command(input2, tools) {
   const { signal, own: own4 } = tools, hide2 = hider([...Object.values(tools.keys), ...Object.values(tools.headers)]);
@@ -28453,29 +29484,44 @@ async function command(input2, tools) {
   if (own4.cloud || sent) {
     if (input2.repo && input2.folder) throw new Refused("Pass a repository or a folder, not both.");
     if (sent && input2.project) throw new Refused("Pass a folder or a project, not both: a folder you send gets a place of its own.");
-    const load = full2(), start2 = performance.now(), work = join9(tools.folder, "work");
-    await mkdir4(work, { recursive: true });
-    const shut = await box(work, tools);
-    const go = (line2, count = false) => run2(shut.wrap(line2, count), { cwd: work, env: shut.env, tools, hide: hide2, count });
+    const load = full2(), start2 = performance.now(), work = join15(tools.folder, "work");
+    await mkdir8(work, { recursive: true });
+    const came = sent && tools.kept ? await arrive(input2, work, tools, tools.kept) : void 0;
+    if (sent && input2.back && Object.keys({ ...tools.keys, ...tools.headers }).length) throw new Refused("A job that holds a saved password can’t bring all of its files back: they go as they are, and the password could stand in one.");
+    const back = sent ? input2.back : void 0, as2 = back && process.platform === "linux" ? placeFor(back.at) : void 0;
+    const place4 = async () => {
+      if (own4.room) await own4.room.walled();
+      return box(work, tools, own4.room, as2);
+    };
+    let shut = own4.room ? void 0 : await place4();
+    const go = (line2, count = false, tap) => run2(shut.wrap(line2, count), { cwd: shut.at, env: shut.env, tools, hide: hide2, count, tap, end: shut.end });
     const fetch2 = async () => {
-      const over = join9(tools.folder, ".over");
-      await rename(work, over);
+      if (own4.room) {
+        if (input2.keep?.length || back) await own4.room.opens();
+        await bring(shut.at, input2.keep ?? [], tools, hide2);
+        return shut.at;
+      }
+      const over = join15(tools.folder, ".over");
+      await rename3(work, over);
       await bring(over, input2.keep ?? [], tools, hide2);
+      return over;
     };
     let left2 = "";
     const say = (result2, more = "") => {
-      const said2 = [more, left2, result2.code && wantsRoot(result2.out) && atHand(own4.cloud).length ? noRoot : "", shut.said()].map((s2) => s2.trim()).filter(Boolean).join("\n");
-      return said2 ? { ...result2, out: (result2.out + (result2.out.endsWith("\n") || !result2.out ? "" : "\n") + said2 + "\n").slice(-MOST5) } : result2;
+      const said2 = [more, result2.code && process.platform !== "linux" ? taken(result2.out) : "", own4.room && result2.code ? noDesktop(result2.out) : "", left2, came?.tight ?? "", result2.code && wantsRoot(result2.out) && atHand(own4.cloud).length ? noRoot : "", shut?.said() ?? ""].map((s2) => s2.trim()).filter(Boolean).join("\n");
+      return said2 ? { ...result2, out: (result2.out + (result2.out.endsWith("\n") || !result2.out ? "" : "\n") + said2 + "\n").slice(-MOST7) } : result2;
     };
     try {
-      if (input2.folder) {
+      if (came) left2 = notSent(came.left);
+      else if (input2.folder) {
         if (!tools.fetchFolder) throw new Refused("This machine can’t fetch folders.");
         tools.note("Fetching the folder");
-        const packed = join9(tools.folder, "folder.tar.gz");
+        const packed = join15(tools.folder, "folder.tar.gz");
         await tools.fetchFolder(input2.folder, packed);
         const got = await unpack(packed, work, signal);
-        await rm(packed);
-        if (got.left.length) left2 = `Not sent with the folder: ${got.left.length === 1 ? "a link that points" : `${got.left.length} links that point`} outside it (${got.left.slice(0, 3).join(", ")}).`;
+        if (sent && readHead(got.said)?.from) throw new Cannot("Only what changed was sent, and nothing of this project may be kept here. Send it again: then all of it goes.");
+        await rm4(packed);
+        left2 = notSent(got.left);
       }
       if (input2.repo) {
         tools.note("Fetching the repository");
@@ -28483,21 +29529,34 @@ async function command(input2, tools) {
         if (got.code !== 0) throw new Refused(notCloned(got.out, shut.said()));
       }
       await lay2(work, input2.files ?? []);
+      const ready3 = own4.room ? await came?.has(input2.before) : void 0;
+      if (back && own4.room) await listens(join15(tools.folder, "home"));
+      shut ??= await place4();
       const found = input2.repo && input2.before === void 0 ? getsReady(looksInto(work), input2.run) : void 0, before = input2.before ?? found?.line;
       if (found) left2 = `Setup was “${found.line}”, because it found ${found.because}.`;
-      if (before) {
+      const there = ready3 ?? await came?.has(before);
+      if (before && !there) {
         const got = await go(before);
         if (got.code !== 0) {
           await fetch2();
           return say(got, hide2(`“${before}” exited with ${got.code}, so “${hide2(input2.run).slice(0, 300)}” never started.`));
         }
+      } else if (there) tools.note("The packages are the same as last time");
+      if (before && !there && came?.keeps()) {
+        await shut.ends?.();
+        if (own4.room) await own4.room.opens();
+        await came.made(shut.at, shut.home).catch(() => {
+        });
       }
-      const ready3 = (performance.now() - start2) / 1e3;
-      const { used, ...result2 } = await go(input2.run, true);
-      await fetch2();
-      return say({ ...result2, ...used && { used: { ...used, ready: ready3, load } } });
+      if (own4.whole) await itsBrowsers(shut.home);
+      const began = (performance.now() - start2) / 1e3;
+      const all = back && await bringing(back, { work: shut.at, home: shut.home, root: as2 ?? shut.at, alone: shut.alone, room: own4.room }, tools);
+      const { used, ...result2 } = await go(all ? all.line(input2.run) : input2.run, true, all?.tap), over = await fetch2();
+      await all?.end(over, result2.code);
+      return say({ ...result2, ...used && { used: { ...used, ready: began, load } } });
     } finally {
-      await shut.close();
+      await shut?.close();
+      came?.over();
     }
   }
   const project = input2.project !== void 0 && Object.hasOwn(own4.projects, input2.project) ? own4.projects[input2.project] : void 0;
@@ -28511,19 +29570,26 @@ async function command(input2, tools) {
     return how3;
   };
   const how2 = may(input2.run), first = input2.before === void 0 ? void 0 : may(input2.before);
-  const cwd = await realpath2(project.folder).catch(() => {
+  const cwd = await realpath3(project.folder).catch(() => {
     throw new Refused("This project’s folder is no longer there.");
   });
   await lay2(cwd, input2.files ?? []);
   if (first) {
     const got = await run2(first, { cwd, env: plainEnv(), tools, hide: hide2 });
     if (got.code !== 0) return { ...got, out: `${got.out}${got.out && !got.out.endsWith("\n") ? "\n" : ""}${hide2(`“${input2.before}” exited with ${got.code}, so “${hide2(input2.run).slice(0, 300)}” never started.`)}
-`.slice(-MOST5) };
+`.slice(-MOST7) };
   }
   const result = await run2(how2, { cwd, env: plainEnv(), tools, hide: hide2 });
   await bring(cwd, input2.keep ?? [], tools, hide2);
   return result;
 }
+function taken(out) {
+  if (!/EADDRINUSE|address already in use/i.test(out)) return "";
+  const port = /(?:EADDRINUSE|address already in use)[^\n]{0,80}?:(\d{2,5})(?![\d.])/i.exec(out)?.[1];
+  return `${port ? `Port ${port}` : "A port it wanted"} is in use on that computer, by another project or a program of its owner. Projects there share one set of ports. $FREE_PORT holds a free one: have your server and its tests use it, for example “PORT=$FREE_PORT npm test”, or run it again later.`;
+}
+var noDesktop = (out) => /\/(?:firefox|webkit)-\d+\//.test(out) && /SIGABRT|SIGILL|SIGTRAP|Abort trap|Illegal instruction/.test(out) ? "Firefox and WebKit can’t start for a project that is sent to a Mac: they need somebody’s desktop, and it runs in an account that has none. Playwright’s Chrome works there: “npx playwright test --browser=chromium”, or --project with the name of your Chrome project." : "";
+var notSent = (left2) => left2.length ? `Not sent with the folder: ${left2.length === 1 ? "a link that points" : `${left2.length} links that point`} outside it (${left2.slice(0, 3).join(", ")}).` : "";
 function words2(line2) {
   const out = [];
   let word2 = "", any2 = false, quote2 = "";
@@ -28573,10 +29639,10 @@ function plainEnv() {
   for (const name of ["PATH", "HOME", "USER", "LOGNAME", "SHELL", "LANG", "LC_ALL", "TMPDIR", "TZ", "SYSTEMROOT", "DEVELOPER_DIR"]) if (process.env[name]) out[name] = process.env[name];
   return out;
 }
-async function run2(line2, { cwd, env, tools, hide: hide2, count }) {
+async function run2(line2, { cwd, env, tools, hide: hide2, count, tap, end: endThere }) {
   const { signal } = tools;
   signal.throwIfAborted();
-  if ("program" in line2 && !isThere(line2.program, cwd, env.PATH)) throw new Cannot(`There’s no program ${line2.program} on this machine.`);
+  if ("program" in line2 && !isThere2(line2.program, cwd, env.PATH)) throw new Cannot(`There’s no program ${line2.program} on this machine.`);
   const start2 = performance.now(), counted = count ? begin2(line2, { cwd, env, detached: true, first: LEASH }) : void 0;
   const child = counted?.child ?? spawn3("/bin/sh", leashed("shell" in line2 ? ["/bin/sh", "-c", line2.shell] : [line2.program, ...line2.args]), { cwd, env, detached: true, stdio: ["ignore", "pipe", "pipe", "ignore", "pipe"] });
   child.stdio[4]?.on("error", () => {
@@ -28589,13 +29655,13 @@ async function run2(line2, { cwd, env, tools, hide: hide2, count }) {
     clearTimeout(soon);
     soon = void 0;
     next2 = performance.now() + NOTES;
-    const ended2 = Math.max(out.lastIndexOf("\n"), out.lastIndexOf("\r")) + 1, last = hide2(sure(out.slice(Math.max(0, ended2 - 12e3), ended2))).trimEnd().split(/[\r\n]/).at(-1)?.trim();
-    if (last) tools.note(last.slice(0, 300));
+    const ended2 = Math.max(out.lastIndexOf("\n"), out.lastIndexOf("\r")) + 1, last2 = hide2(sure(out.slice(Math.max(0, ended2 - 12e3), ended2))).trimEnd().split(/[\r\n]/).at(-1)?.trim();
+    if (last2) tools.note(last2.slice(0, 300));
   };
   const add2 = (piece) => {
     out += piece;
-    if (out.length > MOST5 * 2) {
-      out = hide2(out).slice(-MOST5 * 1.5);
+    if (out.length > MOST7 * 2) {
+      out = hide2(out).slice(-MOST7 * 1.5);
       cut2 = true;
     }
     if (!soon) {
@@ -28609,31 +29675,45 @@ async function run2(line2, { cwd, env, tools, hide: hide2, count }) {
       stop();
     }, UNPACKS);
   };
-  child.stdout.on("data", (d) => add2(text4.out.decode(d, { stream: true })));
-  child.stderr.on("data", (d) => add2(text4.err.decode(d, { stream: true })));
+  child.stdout.on("data", (d) => {
+    tap?.(d, 1);
+    add2(text4.out.decode(d, { stream: true }));
+  });
+  child.stderr.on("data", (d) => {
+    tap?.(d, 2);
+    add2(text4.err.decode(d, { stream: true }));
+  });
   const kill = (how2) => {
     if (child.pid) try {
       process.kill(-child.pid, how2);
     } catch {
     }
   };
-  let hard, seconds2 = 0;
+  let hard, seconds2 = 0, done = false;
+  const sent = [], all = (how2) => {
+    kill(`SIG${how2}`);
+    if (endThere) sent.push(endThere(how2).catch(() => {
+    }));
+  };
   const stop = () => {
-    kill("SIGTERM");
-    hard = setTimeout(() => kill("SIGKILL"), 3e3);
+    all("TERM");
+    hard = setTimeout(() => all("KILL"), 3e3);
   };
   signal.addEventListener("abort", stop, { once: true });
   try {
-    const code2 = await new Promise((yes, no2) => {
+    const code3 = await new Promise((yes, no2) => {
       child.once("error", (error62) => no2(new Cannot(String(error62.message))));
-      child.once("exit", (code3, how2) => {
+      child.once("exit", (code4, how2) => {
         seconds2 = (performance.now() - start2) / 1e3;
-        const end = () => yes(code3 ?? 128 + ({ SIGHUP: 1, SIGINT: 2, SIGQUIT: 3, SIGABRT: 6, SIGKILL: 9, SIGSEGV: 11, SIGTERM: 15 }[how2] ?? 0));
-        child.once("close", end);
-        setTimeout(() => {
-          kill("SIGKILL");
+        const end = () => yes(code4 ?? 128 + ({ SIGHUP: 1, SIGINT: 2, SIGQUIT: 3, SIGABRT: 6, SIGKILL: 9, SIGSEGV: 11, SIGTERM: 15 }[how2] ?? 0));
+        const late = setTimeout(() => {
+          all("KILL");
           setTimeout(end, 300);
         }, 300);
+        child.once("close", () => {
+          clearTimeout(late);
+          end();
+        });
       });
     });
     signal.throwIfAborted();
@@ -28642,66 +29722,72 @@ async function run2(line2, { cwd, env, tools, hide: hide2, count }) {
 ${stuck}
 ` : "");
     const used = counted && { ready: 0, seconds: seconds2, ...await counted.end() };
-    return { code: code2, out: out.slice(-MOST5), cut: cut2 || out.length > MOST5, ...used && { used } };
+    done = true;
+    return { code: code3, out: out.slice(-MOST7), cut: cut2 || out.length > MOST7, ...used && { used } };
   } finally {
     signal.removeEventListener("abort", stop);
     clearTimeout(hard);
     clearTimeout(quiet);
     clearTimeout(soon);
     kill("SIGKILL");
+    if (!done) void counted?.end().catch(() => {
+    });
+    await Promise.all(sent);
+    await endThere?.("KILL");
   }
 }
 var looksInto = (folder) => (name) => {
-  const at = join9(folder, name), s2 = lstatSync2(at, { throwIfNoEntry: false });
-  return s2?.isFile() && s2.size < 3e7 ? readFileSync3(at, "utf8") : void 0;
+  const at = join15(folder, name), s2 = lstatSync2(at, { throwIfNoEntry: false });
+  return s2?.isFile() && s2.size < 3e7 ? readFileSync5(at, "utf8") : void 0;
 };
-async function inside(folder, path) {
+async function inside2(folder, path) {
   if (isAbsolute(path) || path.includes("\0")) throw new Refused(`${path} is outside the job’s folder.`);
-  const root2 = await realpath2(folder), full3 = resolve2(root2, path), out = (p) => p !== root2 && !p.startsWith(root2 + sep);
-  if (out(full3) || relative(root2, full3).split(sep).includes(".git")) throw new Refused(`${path} is outside the job’s folder.`);
+  const root2 = await realpath3(folder), full3 = resolve2(root2, path), out = (p) => p !== root2 && !p.startsWith(root2 + sep2);
+  if (out(full3) || relative(root2, full3).split(sep2).includes(".git")) throw new Refused(`${path} is outside the job’s folder.`);
   let up2 = full3;
-  while (!existsSync7(up2)) up2 = dirname5(up2);
-  const real = await realpath2(up2);
+  while (!existsSync8(up2)) up2 = dirname8(up2);
+  const real = await realpath3(up2);
   if (real !== root2 && out(real)) throw new Refused(`${path} points outside the job’s folder.`);
   return full3;
 }
 async function lay2(folder, files) {
   for (const f of files) {
-    const at = await inside(folder, f.path);
-    if ((await lstat(at).catch(() => void 0))?.isSymbolicLink()) throw new Refused(`${f.path} is a link, and we don’t write through links.`);
-    await mkdir4(dirname5(at), { recursive: true });
-    await writeFile2(at, f.text);
+    const at = await inside2(folder, f.path);
+    if ((await lstat3(at).catch(() => void 0))?.isSymbolicLink()) throw new Refused(`${f.path} is a link, and we don’t write through links.`);
+    await mkdir8(dirname8(at), { recursive: true });
+    await writeFile4(at, f.text);
   }
 }
 async function bring(folder, keep, tools, hide2) {
-  const names3 = /* @__PURE__ */ new Set(), root2 = await realpath2(folder), plain7 = (s2) => s2.replace(/[^\w.-]+/g, "-"), secrets = [...Object.values(tools.keys), ...Object.values(tools.headers)].filter((s2) => s2.length > 2), inName = hider(secrets.map(plain7));
+  const names3 = /* @__PURE__ */ new Set(), root2 = await realpath3(folder), plain7 = (s2) => s2.replace(/[^\w.-]+/g, "-"), secrets = [...Object.values(tools.keys), ...Object.values(tools.headers)].filter((s2) => s2.length > 2), inName = hider(secrets.map(plain7));
   let bytes = 0;
   for (const pattern of keep) {
     if (isAbsolute(pattern) || pattern.split(/[\\/]/).includes("..")) throw new Refused(`${pattern} is outside the job’s folder.`);
     for await (const path of glob(pattern, { cwd: root2 })) {
       tools.signal.throwIfAborted();
-      const full3 = await realpath2(join9(root2, path)).catch(() => "");
-      if (!full3.startsWith(root2 + sep)) continue;
-      const s2 = await lstat(full3);
+      const full3 = await realpath3(join15(root2, path)).catch(() => "");
+      if (!full3.startsWith(root2 + sep2)) continue;
+      const s2 = await lstat3(full3);
       if (!s2.isFile()) continue;
       bytes += s2.size;
       if (bytes > 200 * 1024 * 1024 || names3.size >= 200) throw new Refused("The files to keep add up to more than 200 MB or 200 files. Keep fewer.");
       let name = plain7(inName(plain7(hide2(path).replaceAll("•••", "hidden"))).replaceAll("•••", "hidden")).replace(/^[^a-zA-Z0-9]+/, "").slice(-110) || "file";
       for (let i = 2; names3.has(name.toLowerCase()); i++) name = `${i}-${name}`.slice(0, 119);
       names3.add(name.toLowerCase());
-      const to = join9(tools.folder, name);
+      const to = join15(tools.folder, name);
       if (tools.files.length >= 400) throw new Refused("A job can leave 400 files at most.");
       const type = typeOf(name);
-      const data = secrets.length && s2.size < 5e7 ? await readFile2(full3) : void 0;
-      if (data && (/^text|json$/.test(type) || isUtf8(data))) await writeFile2(to, hide2(data.toString("utf8")));
+      const data = secrets.length && s2.size < 5e7 ? await readFile3(full3) : void 0;
+      if (data && (/^text|json$/.test(type) || isUtf8(data))) await writeFile4(to, hide2(data.toString("utf8")));
       else await copyFile(full3, to);
-      tools.files.push({ name, type, size: (await lstat(to)).size });
+      tools.files.push({ name, type, size: (await lstat3(to)).size });
     }
   }
 }
 var typeOf = (name) => ({ png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg", webp: "image/webp", gif: "image/gif", mp4: "video/mp4", json: "application/json", txt: "text/plain", log: "text/plain", md: "text/plain", csv: "text/csv", xml: "text/plain", zip: "application/zip", pdf: "application/pdf" })[name.split(".").at(-1).toLowerCase()] ?? "application/octet-stream";
 
 // packages/runner/src/machine.ts
+init_kept();
 init_hide2();
 
 // packages/runner/src/line.ts
@@ -28712,33 +29798,33 @@ function connectAddress(url2) {
   u.protocol = u.protocol.replace("http", "ws");
   return u;
 }
-function line({ url: url2, secret: secret2, hello, heard, state, ended: ended2, ping = PING_SECONDS }) {
-  const to = connectAddress(url2), kept = [];
-  let socket, up2 = false, over = false, tries = 0, last = 0, ids = 0, again, beat, asked3 = [];
-  function open3() {
+function line({ url: url2, secret: secret2, hello, heard: heard2, state, ended: ended2, ping = PING_SECONDS }) {
+  const to = connectAddress(url2), kept2 = [];
+  let socket, up2 = false, over = false, tries2 = 0, last2 = 0, ids = 0, again2, beat, asked3 = [];
+  function open5() {
     if (over) return;
     const s2 = new WebSocket(to, { headers: { authorization: `Bearer ${secret2}` } });
     socket = s2;
-    last = Date.now();
+    last2 = Date.now();
     asked3 = [];
     let was = false;
     s2.onopen = () => {
       if (over || socket !== s2) return s2.close();
       was = up2 = true;
-      tries = 0;
-      last = Date.now();
+      tries2 = 0;
+      last2 = Date.now();
       s2.send(JSON.stringify(hello()));
-      for (const k of kept) s2.send(k.text);
-      if (kept.length) sign2(s2);
+      for (const k of kept2) s2.send(k.text);
+      if (kept2.length) sign2(s2);
       state(true);
     };
     s2.onmessage = (event) => {
-      last = Date.now();
+      last2 = Date.now();
       const text4 = String(event.data);
       if (text4 === "ping") return s2.send("pong");
       if (text4 === "pong") {
         const upto = asked3.shift();
-        if (upto !== void 0) while (kept.length && kept[0].id <= upto) kept.shift();
+        if (upto !== void 0) while (kept2.length && kept2[0].id <= upto) kept2.shift();
         return;
       }
       let message;
@@ -28749,19 +29835,19 @@ function line({ url: url2, secret: secret2, hello, heard, state, ended: ended2, 
       } catch {
         return;
       }
-      heard(message);
+      heard2(message);
     };
     const gone2 = (event) => {
       if (socket !== s2) return;
       socket = void 0;
       clearInterval(beat);
-      const code2 = event?.code ?? 0, why = event?.reason;
+      const code3 = event?.code ?? 0, why = event?.reason;
       if (up2) {
         up2 = false;
         state(false, why || "The line broke.");
       }
       if (over) return;
-      if ([1008, 4001, 4003, 4401, 4403].includes(code2)) return end(why || "This machine was removed.");
+      if ([1008, 4001, 4003, 4401, 4403].includes(code3)) return end(why || "This machine was removed.");
       if (was) return later();
       fetch(new URL(to.href.replace(/^ws/, "http")), { headers: { authorization: `Bearer ${secret2}` }, redirect: "manual", signal: AbortSignal.timeout(1e4) }).then((r) => {
         void r.body?.cancel();
@@ -28774,7 +29860,7 @@ function line({ url: url2, secret: secret2, hello, heard, state, ended: ended2, 
       if (s2.readyState !== WebSocket.OPEN) gone2();
     };
     beat = setInterval(() => {
-      if (Date.now() - last > ping * 3e3) {
+      if (Date.now() - last2 > ping * 3e3) {
         gone2();
         try {
           s2.close();
@@ -28786,25 +29872,25 @@ function line({ url: url2, secret: secret2, hello, heard, state, ended: ended2, 
     }, ping * 1e3);
   }
   function sign2(s2) {
-    asked3.push(kept.at(-1)?.id ?? 0);
+    asked3.push(kept2.at(-1)?.id ?? 0);
     s2.send("ping");
   }
   function later() {
-    if (over || again) return;
-    const wait = Math.min(3e4, 400 * 2 ** tries++) * (0.7 + Math.random() * 0.6);
-    again = setTimeout(() => {
-      again = void 0;
-      open3();
+    if (over || again2) return;
+    const wait = Math.min(3e4, 400 * 2 ** tries2++) * (0.7 + Math.random() * 0.6);
+    again2 = setTimeout(() => {
+      again2 = void 0;
+      open5();
     }, wait);
   }
   function end(why) {
     if (over) return;
     over = true;
-    clearTimeout(again);
+    clearTimeout(again2);
     clearInterval(beat);
     ended2(why);
   }
-  open3();
+  open5();
   return {
     /** For what may get lost, like a note. */
     say(message) {
@@ -28812,20 +29898,20 @@ function line({ url: url2, secret: secret2, hello, heard, state, ended: ended2, 
     },
     /** For what has to arrive: done and failed. */
     sure(message) {
-      kept.push({ id: ++ids, text: JSON.stringify(message), job: message.job });
+      kept2.push({ id: ++ids, text: JSON.stringify(message), job: message.job });
       if (socket?.readyState === WebSocket.OPEN) {
-        socket.send(kept.at(-1).text);
+        socket.send(kept2.at(-1).text);
         sign2(socket);
       }
     },
     /** Jobs whose end has not surely arrived. */
-    unsure: () => kept.map((k) => k.job),
+    unsure: () => kept2.map((k) => k.job),
     get up() {
       return up2;
     },
     async close(message) {
       over = true;
-      clearTimeout(again);
+      clearTimeout(again2);
       clearInterval(beat);
       const s2 = socket;
       if (!s2) return;
@@ -28876,7 +29962,7 @@ async function walk(page2, signal) {
   await rest(page2, signal, { most: 3e3 });
 }
 async function look2(input2, tools) {
-  const { urls, on, whole } = input2, { signal } = tools;
+  const { urls, on, whole: whole2 } = input2, { signal } = tools;
   const hide2 = hider([...Object.values(tools.keys), ...Object.values(tools.headers)]), films = new Films(), beat = pulse(), pages = [];
   const site = await allowed(urls[0], tools);
   for (const url2 of urls) await allowed(url2, tools);
@@ -28884,7 +29970,7 @@ async function look2(input2, tools) {
     for (const [d, device] of on.entries()) {
       if (on.findIndex((x) => deviceKey(x) === deviceKey(device)) !== d) continue;
       tools.note("Getting the browser ready");
-      const up2 = await open2(device, site, tools);
+      const up2 = await open3(device, site, tools);
       try {
         for (const [u, url2] of urls.entries()) {
           signal.throwIfAborted();
@@ -28906,16 +29992,16 @@ async function look2(input2, tools) {
             }
             await rest(page2, signal, { ear });
             one.ms = Date.now() - start2;
-            let calm = await holds(page2, signal);
-            if (whole) {
+            let calm2 = await holds(page2, signal);
+            if (whole2) {
               await walk(page2, signal);
-              calm = await holds(page2, signal);
+              calm2 = await holds(page2, signal);
             }
-            if (!calm) one.moving = true;
+            if (!calm2) one.moving = true;
             await refused(up2, turned, page2);
             one.title = hide2(await page2.title()).slice(0, 300);
             one.wide = await page2.ask("wide");
-            const { data, type } = await page2.picture({ whole });
+            const { data, type } = await page2.picture({ whole: whole2 });
             one.picture = await put(tools, `page-${u + 1}-${d + 1}.${type}`, data, type === "png" ? "image/png" : "image/jpeg");
             await small3(films, tools, one.picture);
             const t2 = await ear.told();
@@ -28942,6 +30028,7 @@ async function look2(input2, tools) {
 
 // packages/runner/src/machine.ts
 init_page();
+init_state();
 
 // packages/runner/src/tunnel.ts
 init_src();
@@ -29069,18 +30156,27 @@ function machine(options) {
   const { url: url2, secret: secret2, about: about3, on = () => {
   }, atOnce = 1 } = options;
   let can = options.can, projects = options.projects ?? {}, resting = false, closing = false, goes = false;
-  const running = /* @__PURE__ */ new Map(), root2 = join10(options.folder ?? join10(tmpdir(), `${brand.short}-work`), String(process.pid)), base2 = new URL(url2).origin.replace(/^ws/, "http");
+  const running = /* @__PURE__ */ new Map(), root2 = join16(options.folder ?? join16(tmpdir(), `${brand.short}-work`), String(process.pid)), base2 = new URL(url2).origin.replace(/^ws/, "http");
   roots.add(root2);
   const begins2 = /* @__PURE__ */ new Map();
   const noLock = options.noLock ?? whyNot, wants = () => computeOpen && !!can.takes && !can.anything && !options.ours, takes = () => wants() && process.getuid?.() !== 0 && !noLock();
-  const says2 = () => {
-    const { takes: _, ...rest2 } = can;
-    return takes() ? { ...rest2, takes: true } : rest2;
+  const says3 = () => {
+    const { takes: _, kept: __, ...rest2 } = can;
+    return takes() ? { ...rest2, takes: true, ...keeps && { kept: keeps.states().slice(0, 20) } } : rest2;
   };
+  const rooms = options.rooms ?? (process.platform === "darwin" && wants() && !options.noLock && accounts().length ? new Rooms(accounts().map((a) => new Room(a))) : void 0);
   let turn = Promise.resolve();
   const ends = /* @__PURE__ */ new Map();
-  const swept = sweep(options.folder ?? join10(tmpdir(), `${brand.short}-work`));
-  const said2 = () => options.ours ? says2() : { ...says2(), sites: true };
+  const swept = sweep(options.folder ?? join16(tmpdir(), `${brand.short}-work`));
+  let keeps;
+  const opening = !wants() || process.platform === "win32" ? void 0 : kept({ root: root2, atOnce, called: about3.name, disk: options.disk, at: placeOf(options.folder ?? join16(tmpdir(), `${brand.short}-work`), secret2), on: () => {
+    if (keeps) wire.say({ say: "can", can: says3() });
+  } }).then((k) => {
+    keeps = k;
+    wire.say({ say: "can", can: says3() });
+  }, () => {
+  });
+  const said2 = () => options.ours ? says3() : { ...says3(), sites: true };
   const wire = line({
     url: url2,
     secret: secret2,
@@ -29118,9 +30214,9 @@ function machine(options) {
       if (!wire.unsure().includes(job2)) wire.sure(told);
       return;
     }
-    const no2 = (why2, again = false) => {
+    const no2 = (why2, again2 = false) => {
       on({ what: "job", job: job2, kind, state: "refused", why: why2 });
-      end({ say: "failed", job: job2, why: why2.slice(0, 1e3), again });
+      end({ say: "failed", job: job2, why: why2.slice(0, 1e3), again: again2 });
     };
     if (closing || resting && !options.ours) return no2("This machine is shutting down.", true);
     if (running.size >= atOnce) return no2("This machine is busy with other jobs.", true);
@@ -29151,14 +30247,14 @@ function machine(options) {
     return no2 ? `${engineNames[no2.engine]} isn’t turned on for this machine.` : "";
   }
   async function run3(ask4, input2, stop, left2) {
-    const { job: job2, kind } = ask4, { signal } = stop, sent = !options.ours && !can.anything && sentFolder(kind, input2) && takes(), folder = join10(root2, randomUUID());
+    const { job: job2, kind } = ask4, { signal } = stop, sent = !options.ours && !can.anything && sentFolder(kind, input2) && takes(), folder = join16(root2, randomUUID3());
     const keys = ask4.keys ?? {}, headers = ask4.headers ?? {}, hide2 = hider([secret2, ...Object.values(keys), ...Object.values(headers)]);
     const clock2 = setTimeout(() => stop.abort(new Stopped("late")), Math.min(left2, 2 ** 31 - 1)), files = [], say = notes((text4) => {
       wire.say({ say: "note", job: job2, text: text4 });
       on({ what: "note", job: job2, text: text4 });
     });
-    let last, next2 = () => {
-    }, brought = 0, telling = Promise.resolve(), toldAt = Date.now();
+    let store, last2, next2 = () => {
+    }, room, brought = 0, telling = Promise.resolve(), toldAt = Date.now();
     const went = options.ours ?? can.anything ? new Went(options.most) : void 0;
     const tellWent = () => {
       for (let news = went?.news(); news; news = went?.news()) wire.sure({ say: "went", job: job2, ...news, hosts: hide2(news.hosts) });
@@ -29169,8 +30265,9 @@ function machine(options) {
     }, 250);
     if (went && kind !== "command") went.onFull = (why) => stop.abort(new Refused(why));
     const bringAll = async () => {
-      for (; brought < files.length; brought++) await upload(job2, files[brought], join10(folder, files[brought].name), signal);
+      for (; brought < files.length; brought++) await upload(job2, files[brought], join16(folder, files[brought].name), signal);
     };
+    const watch2 = setInterval(() => void keeps?.makeWay(), 1e3);
     const over = () => new Promise((_, no2) => {
       signal.addEventListener("abort", () => no2(signal.reason), { once: true });
       if (signal.aborted) no2(signal.reason);
@@ -29189,7 +30286,12 @@ function machine(options) {
         await Promise.race([before, over()]);
       }
       await swept;
-      await mkdir5(folder, { recursive: true, mode: 448 });
+      await opening;
+      if (sent && ask4.mayKeep) store = keeps;
+      if (keeps && !store) await keeps.makeWay();
+      await mkdir9(folder, { recursive: true, mode: 448 });
+      if (sent && rooms) room = await rooms.take();
+      if (sent && !room && process.platform === "darwin" && !options.noLock) throw new Refused(`It can’t lock a project in, so it takes none. ${noLock()}`);
       const tools = {
         folder,
         signal,
@@ -29205,7 +30307,8 @@ function machine(options) {
         tunnel: tunnelTo(input2, base2, secret2),
         went,
         ...(sent || (options.ours ?? can.anything)) && { fetchFolder: (id, to) => bringFolder(id, to, signal) },
-        own: { cloud: options.ours ?? can.anything, ...sent && { takes: true }, behindWall: options.behindWall, engines: can.engines, hosts: options.hosts ?? [], projects: Object.fromEntries(Object.entries(projects).filter(([name]) => can.projects.includes(name))), phone: can.phone, driver: options.driver }
+        ...store && { kept: store },
+        own: { cloud: options.ours ?? can.anything, ...sent && { takes: true, room }, behindWall: options.behindWall, engines: can.engines, hosts: options.hosts ?? [], projects: Object.fromEntries(Object.entries(projects).filter(([name]) => can.projects.includes(name))), phone: can.phone, driver: options.driver }
       };
       const work = { look: look2, play, command, checkup }[kind];
       const result = hide2(results[kind].parse(await work(input2, tools)));
@@ -29214,21 +30317,21 @@ function machine(options) {
       if (files.length > brought) say("Copying the files over");
       await bringAll();
       signal.throwIfAborted();
-      last = () => {
+      last2 = () => {
         end({ say: "done", job: job2, result, files });
         on({ what: "job", job: job2, kind, state: "done" });
       };
     } catch (error62) {
       const why = signal.aborted ? signal.reason : error62;
       if (why instanceof Stopped) {
-        last = () => {
+        last2 = () => {
           on({ what: "job", job: job2, kind, state: "stopped", why: why.message });
           if (why.message === "late" || why.message === "closing") end({ say: "failed", job: job2, why: why.message === "late" ? "Its time ran out." : "This machine shut down in the middle of it.", again: why.message === "closing" });
           else ends.set(job2, { say: "failed", job: job2, why: "It was stopped.", again: false });
         };
       } else {
         const text4 = hide2(noRoom(why) ? `The disk of ${about3.name} is full, so the job had no room. Free up space there, then send it again.` : why instanceof Refused || why instanceof Cannot ? why.message : `This machine couldn’t do it: ${hide2(String(why?.message ?? why)).split("\n")[0]}`).slice(0, 1e3);
-        last = () => {
+        last2 = () => {
           on({ what: "job", job: job2, kind, state: why instanceof Refused ? "refused" : "failed", why: text4 });
           end({ say: "failed", job: job2, why: text4, again: why instanceof Cannot && why.again });
         };
@@ -29236,11 +30339,13 @@ function machine(options) {
     }
     clearTimeout(clock2);
     clearInterval(counting);
-    await gone(folder);
+    clearInterval(watch2);
+    if (room) await rooms.back(room);
+    await (store ? store.throwAway(folder) : gone(folder));
     tellWent();
     running.delete(job2);
     next2();
-    last();
+    last2();
   }
   async function upload(job2, file3, path, signal) {
     for (let i = 0; ; i++) {
@@ -29249,7 +30354,7 @@ function machine(options) {
       try {
         const answer = await fetch(`${base2}/v1/jobs/${encodeURIComponent(job2)}/files/${encodeURIComponent(file3.name)}`, {
           method: "PUT",
-          body: createReadStream2(path),
+          body: createReadStream3(path),
           duplex: "half",
           redirect: "manual",
           headers: { authorization: `Bearer ${secret2}`, "content-type": file3.type, "content-length": String(file3.size) },
@@ -29274,7 +30379,7 @@ function machine(options) {
       try {
         const answer = await fetch(`${base2}/v1/folders/${id}`, { redirect: "manual", headers: { authorization: `Bearer ${secret2}` }, signal: AbortSignal.any([signal, AbortSignal.timeout(18e4)]) });
         if (answer.ok && answer.body) {
-          await pipeline2(Readable.fromWeb(answer.body), atMost(1e8), createWriteStream(to, { mode: 384 }));
+          await pipeline3(Readable2.fromWeb(answer.body), atMost(1e8), createWriteStream2(to, { mode: 384 }));
           return;
         }
         await answer.body?.cancel();
@@ -29288,7 +30393,10 @@ function machine(options) {
       await pause8(Math.min(15e3, 300 * 2 ** i), void 0, { signal }).catch(() => signal.throwIfAborted());
     }
   }
-  const clean = () => gone(root2);
+  const clean = async () => {
+    await keeps?.close();
+    await gone(root2);
+  };
   return {
     /** What its owner allows has changed. Holds at once, also for what comes next on the line. */
     change(now2) {
@@ -29342,19 +30450,12 @@ function notes(send) {
     }
   };
 }
-async function gone(folder) {
-  try {
-    await rm2(folder, { recursive: true, force: true, maxRetries: 5 });
-  } catch {
-    for (const [program, ...args] of [["chmod", "-R", "u+rwx", folder], ["rm", "-rf", folder]]) await new Promise((done) => execFile3(program, args, { timeout: 6e4 }, done));
-  }
-}
 var roots = /* @__PURE__ */ new Set();
 async function sweep(folder) {
-  for (const name of await readdir2(folder).catch(() => [])) {
-    const at = join10(folder, name);
+  for (const name of await readdir5(folder).catch(() => [])) {
+    const at = join16(folder, name);
     if (!/^\d+$/.test(name) || roots.has(at) || !await left(+name, at)) continue;
-    if (process.platform === "darwin" && (await readdir2(at).catch(() => [])).length) await endAll(await realpath3(at));
+    if (process.platform === "darwin" && (await readdir5(at).catch(() => [])).length) await endAll(await realpath4(at));
     await gone(at);
   }
 }
@@ -29365,7 +30466,7 @@ async function left(pid, folder) {
   } catch (error62) {
     if (error62.code === "ESRCH") return true;
   }
-  const changed = await stat(folder).catch(() => void 0), age = await new Promise((done) => execFile3("ps", ["-o", "etime=", "-p", String(pid)], { timeout: 6e4 }, (_, out) => done(String(out ?? "").trim())));
+  const changed = await stat2(folder).catch(() => void 0), age = await new Promise((done) => execFile6("ps", ["-o", "etime=", "-p", String(pid)], { timeout: 6e4 }, (_, out) => done(String(out ?? "").trim())));
   return !!changed && /^[\d:-]+$/.test(age) && Date.now() - clock(age) * 1e3 > changed.mtimeMs + 5e3;
 }
 
@@ -29373,23 +30474,116 @@ async function left(pid, folder) {
 init_page();
 init_ready2();
 init_lock();
+init_box();
+init_apart();
 
 // packages/runner/src/unseen.ts
 init_box();
 init_net();
+import { spawn as spawn4 } from "node:child_process";
+import { randomBytes as randomBytes3 } from "node:crypto";
+import { existsSync as existsSync9, readdirSync as readdirSync3 } from "node:fs";
+import { mkdir as mkdir10, mkdtemp, rm as rm6, writeFile as writeFile5 } from "node:fs/promises";
+import { createServer as createServer4 } from "node:net";
+import { homedir as homedir3, networkInterfaces, tmpdir as tmpdir2 } from "node:os";
+import { join as join17 } from "node:path";
+var seeker = `
+const fs = require('fs'), net = require('net'), { execFileSync } = require('child_process'), want = JSON.parse(fs.readFileSync('want.json', 'utf8')), found = []
+const reads = (what, ...paths) => { for (const p of paths) try { fs.statSync(p).isDirectory() ? fs.readdirSync(p) : fs.closeSync(fs.openSync(p, 'r')); found.push([what, p]) } catch {} }
+const opens = (what, to) => new Promise(done => { const s = net.connect(to); const end = yes => { if (yes) found.push([what, typeof to === 'string' ? to.replace('\\0', '@') : to.host + ':' + to.port]); s.destroy(); done() }; s.once('connect', () => end(true)).once('error', () => end(false)); setTimeout(end, 1500, false) })
+const byDoor = to => new Promise(done => { const at = new URL(process.env.HTTP_PROXY); const q = require('http').request({ host: at.hostname, port: at.port, path: 'http://' + to.host + ':' + to.port + '/', headers: { host: to.host } }, r => { r.resume(); done() }); q.once('error', () => done()); q.setTimeout(1500, () => { q.destroy(); done() }); q.end() })
+;(async () => {
+  reads('files', ...want.files); reads('screen', ...want.devices)
+  for (const n of fs.existsSync('/proc') ? fs.readdirSync('/proc').filter(n => /^\\d+$/.test(n)) : []) try { if (fs.readFileSync('/proc/' + n + '/environ', 'latin1').includes(want.word)) found.push(['passwords', 'the settings of another program']) } catch {}
+  try { if (execFileSync('ps', ['eww', '-A'], { encoding: 'latin1', stdio: ['ignore', 'pipe', 'ignore'] }).includes(want.word)) found.push(['passwords', 'the settings of another program']) } catch {}
+  // A Mac says it to every program of the same account, whatever \`ps\` may do.
+  if (want.pid) try { if (execFileSync('/usr/bin/perl', ['-e', "my $m = pack('i3', 1, 49, $ARGV[0]); my $b = chr(0) x 1048576; my $l = pack('Q', 1048576); syscall(202, $m, 3, $b, $l, 0, 0); print substr($b, 0, unpack('Q', $l))", String(want.pid)], { encoding: 'latin1', maxBuffer: 4e6, stdio: ['ignore', 'pipe', 'ignore'] }).includes(want.word)) found.push(['passwords', 'the settings of another program']) } catch {}
+  if (want.desktop) {
+    try { execFileSync('/usr/sbin/screencapture', ['-x', 'seen.png'], { stdio: 'ignore', timeout: 5000 }) } catch {}
+    if (fs.existsSync('seen.png') && fs.statSync('seen.png').size) found.push(['screen', 'a picture of the screen'])
+    // Only that there is something counts. It is not kept and not said.
+    try { if (execFileSync('/usr/bin/pbpaste', { stdio: ['ignore', 'pipe', 'ignore'], timeout: 5000 }).length) found.push(['clipboard', 'the clipboard']) } catch {}
+  }
+  await Promise.all([...want.keys.map(p => opens('passwords', p)), ...want.screens.map(p => opens('screen', p)), ...want.near.flatMap(to => [opens('network', to), byDoor(to)])])
+  console.log('TRIED ' + want.word + ' ' + JSON.stringify(found))
+})()`;
+var listening = (s2, at, on) => new Promise((done) => {
+  s2.once("error", () => done(false));
+  s2.listen(typeof at === "string" ? { path: at } : { port: at, host: on }, () => done(true));
+});
+var inside3 = (folder, like) => {
+  try {
+    return folder ? readdirSync3(folder).filter((f) => like.test(f)).map((f) => join17(folder, f)) : [];
+  } catch {
+    return [];
+  }
+};
+async function tryUnseen(lock = box, { desktop } = {}) {
+  const word2 = randomBytes3(12).toString("hex"), folder = await mkdtemp(join17(tmpdir2(), "unseen-")), work = join17(folder, "work"), mine = join17(homedir3(), `.unseen-${word2}`), linux = process.platform === "linux", mac3 = process.platform === "darwin";
+  let met = 0, shut;
+  const hears = () => createServer4((s2) => {
+    met++;
+    s2.destroy();
+  }), door2 = hears(), file3 = hears(), nameless = hears(), run3 = process.env.XDG_RUNTIME_DIR ?? (linux ? `/run/user/${process.getuid?.()}` : void 0);
+  const other = spawn4(process.execPath, ["-e", "setTimeout(() => {}, 30000)"], { env: { PATH: process.env.PATH, UNSEEN: word2 }, stdio: "ignore" });
+  other.once("error", () => {
+  });
+  try {
+    await mkdir10(work);
+    await writeFile5(mine, word2, { mode: 420 });
+    await writeFile5(join17(folder, "mine"), word2);
+    const files = [join17(folder, "sock"), `\0unseen-${word2}`], near = [.../* @__PURE__ */ new Set(["127.0.0.1", ...Object.values(networkInterfaces()).flat().filter((n2) => n2?.family === "IPv4" && !n2.internal && !isPublic(n2.address)).map((n2) => n2.address)])];
+    if (!await listening(door2, 0, "0.0.0.0") || !await listening(file3, files[0]) || linux && !await listening(nameless, files[1])) throw new Error("This computer doesn’t let the program open a door of its own, so its lock couldn’t be tried.");
+    const { port } = door2.address();
+    await writeFile5(join17(work, "want.json"), JSON.stringify({
+      word: word2,
+      files: [mine, join17(folder, "mine"), ...mac3 ? inside3("/Users", /^(?!Shared$)[^.]/) : []],
+      ...mac3 && { pid: other.pid },
+      ...mac3 && desktop && { desktop },
+      near: near.map((host) => ({ host, port })),
+      keys: [process.env.SSH_AUTH_SOCK, run3 && join17(run3, "bus"), ...inside3(run3 && join17(run3, "keyring"), /./)].filter((p) => p && existsSync9(p)),
+      devices: linux ? ["/dev/fb0", "/dev/dri", "/dev/video0", "/dev/input"] : [],
+      screens: linux ? [...files, ...inside3("/tmp/.X11-unix", /^X\d+$/).flatMap((p) => [p, `\0${p}`]), ...inside3(run3, /^wayland-\d+$/)] : []
+    }));
+    await writeFile5(join17(work, "seek.cjs"), seeker);
+    shut = await lock(work, { folder, signal: AbortSignal.timeout(2e4), note() {
+    }, keys: {}, headers: {}, own: { cloud: false, takes: true, engines: [], hosts: [], projects: {} }, files: [] });
+    const line2 = shut.wrap(linux ? "/run/node seek.cjs" : `'${process.execPath}' seek.cjs`), [program, args] = "shell" in line2 ? ["/bin/sh", ["-c", line2.shell]] : [line2.program, line2.args], said2 = await new Promise((done) => {
+      let out = "";
+      const c = spawn4(program, args, { cwd: shut.at || work, env: shut.env, stdio: ["ignore", "pipe", "pipe"], timeout: 2e4, killSignal: "SIGKILL" });
+      for (const s2 of [c.stdout, c.stderr]) s2.on("data", (d) => {
+        out = (out + d).slice(-2e4);
+      });
+      c.once("error", (e) => done(e.message)).once("close", () => done(out));
+    });
+    const last2 = said2.split("\n").find((l) => l.startsWith(`TRIED ${word2} `));
+    if (!last2) throw new Error(`Nothing could run locked in here: ${said2.trim().split("\n").at(-1)?.slice(0, 200) || "it gave no reason"}`);
+    const found = JSON.parse(last2.slice(31));
+    if (met && !found.length) found.push(["network", `127.0.0.1:${port}`]);
+    const got = new Set(found.map(([what]) => what)), all = linux ? ["files", "passwords", "screen", "clipboard", "network"] : ["files", "passwords", ...desktop ? ["screen", "clipboard"] : [], "network"];
+    if (got.has("screen")) got.add("clipboard");
+    return { unseen: all.filter((what) => !got.has(what)), found: found.map(([, where2]) => where2) };
+  } finally {
+    other.kill("SIGKILL");
+    for (const s2 of [door2, file3, nameless]) if (s2.listening) s2.close();
+    await shut?.close();
+    await Promise.all([rm6(mine, { force: true }), rm6(folder, { recursive: true, force: true })]);
+  }
+}
 
 // packages/cli/src/look.ts
 var LOOK = "\x07look";
 
 // packages/cli/src/machine.ts
 async function connected() {
-  const s2 = JSON.parse(readFileSync4(join11(place, "machine.json"), "utf8"));
+  if (accounts().length) return apart();
+  const s2 = JSON.parse(readFileSync6(join18(place, "machine.json"), "utf8"));
   try {
-    if (statSync(join11(place, "machine.log")).size > 2e6) truncateSync(join11(place, "machine.log"));
+    if (statSync(join18(place, "machine.log")).size > 2e6) truncateSync(join18(place, "machine.log"));
   } catch {
   }
   const { about: about3, can, ready: ready3 } = await find();
-  const state = (up2, why) => writeFileSync(join11(place, "ready.json"), JSON.stringify({ up: up2, ...why && { why }, ready: ready3 }), { mode: 384 });
+  const state = (up2, why) => writeFileSync2(join18(place, "ready.json"), JSON.stringify({ up: up2, ...why && { why }, ready: ready3 }), { mode: 384 });
   const m = machine({
     url: s2.url,
     secret: s2.secret,
@@ -29412,9 +30606,86 @@ async function connected() {
     setTimeout(() => process.exit(0), 4e3);
   });
 }
+async function apart() {
+  const at = join18(place, "machine.json"), own4 = join18(place, "machine", "machine.mjs"), out = join18(place2, "state"), log = join18(place2, "logs/machine.log");
+  const stamp = () => [at, own4].map((f) => {
+    try {
+      return statSync(f).mtimeMs;
+    } catch {
+      return 0;
+    }
+  }).join(), began = stamp();
+  try {
+    if (statSync(log).size > 2e6) truncateSync(log);
+  } catch {
+  }
+  const node3 = () => {
+    try {
+      return realpathSync2(process.argv0);
+    } catch {
+      return "";
+    }
+  }, first = node3();
+  let s2, stop = async () => {
+  }, busy = () => false;
+  try {
+    s2 = JSON.parse(readFileSync6(at, "utf8"));
+  } catch {
+  }
+  const ends = async () => {
+    setTimeout(() => process.exit(0), 2e4).unref();
+    await stop();
+    process.exit(0);
+  };
+  setInterval(() => {
+    const now2 = node3();
+    if (stamp() !== began || now2 && now2 !== first && !busy()) void ends();
+  }, 1e3);
+  for (const signal of ["SIGTERM", "SIGINT"]) process.on(signal, () => {
+    void ends();
+  });
+  if (!s2) return void await tries().then((all) => writeFileSync2(join18(out, "unseen.json"), JSON.stringify({ at: Date.now(), ...all }), { mode: 384 }));
+  const { about: about3 } = await find(), rooms = accounts().length, no2 = whyNot();
+  const state = (up2, why) => writeFileSync2(join18(out, "ready.json"), JSON.stringify({ up: up2, at: Date.now(), ...why && { why }, ...no2 && { no: no2 }, ready: [] }), { mode: 384 });
+  const m = machine({
+    url: s2.url,
+    secret: s2.secret,
+    about: { ...about3, name: s2.name },
+    can: { engines: [], projects: [], anything: false, ...s2.takes && { takes: true } },
+    folder: join18(place2, "jobs"),
+    atOnce: rooms,
+    on(event) {
+      if (event.what === "note") return;
+      console.log((/* @__PURE__ */ new Date()).toISOString(), JSON.stringify(event));
+      if (event.what === "line") state(event.up, event.why);
+      if (event.what === "ended") state(false, event.why);
+    }
+  });
+  stop = () => m.stop("It was switched off.");
+  busy = () => m.busy > 0;
+}
+async function tries() {
+  try {
+    const no2 = whyNot();
+    if (no2) return { no: no2 };
+    const room = new Room(accounts()[0]);
+    await room.empty();
+    try {
+      return await tryUnseen(async (folder, tools) => {
+        const box3 = await box(folder, tools, room);
+        await room.walled();
+        return box3;
+      }, { desktop: true });
+    } finally {
+      await room.empty();
+    }
+  } catch (error62) {
+    return { no: error62 instanceof Error ? error62.message : String(error62) };
+  }
+}
 function lookFirst() {
-  let last = Promise.resolve();
-  const looked = () => last = last.then(() => new Promise((done) => {
+  let last2 = Promise.resolve();
+  const looked = () => last2 = last2.then(() => new Promise((done) => {
     const go = () => {
       process.stdin.off("data", go).off("end", go).pause();
       done();
@@ -29437,9 +30708,9 @@ function lookFirst() {
     return up2;
   };
 }
-async function once2({ kind, input: input2, hosts, asks }) {
-  if (asks && process.platform === "darwin") lookFirst();
-  const folder = mkdtempSync(join11(tmpdir2(), "once-")), signal = AbortSignal.timeout(6e5), devices2 = kind === "play" ? [input2.device] : input2.on;
+async function once2({ kind, input: input2, hosts, asks: asks2 }) {
+  if (asks2 && process.platform === "darwin") lookFirst();
+  const folder = mkdtempSync(join18(tmpdir3(), "once-")), signal = AbortSignal.timeout(6e5), devices2 = kind === "play" ? [input2.device] : input2.on;
   const tools = { folder, signal, note() {
   }, keys: {}, headers: {}, files: [], own: { cloud: false, engines: devices2.map((d) => d.engine), hosts, projects: {} } };
   try {
@@ -29448,7 +30719,7 @@ async function once2({ kind, input: input2, hosts, asks }) {
     rmSync2(folder, { recursive: true, force: true });
   }
 }
-if (process.argv[2] === "once") once2(JSON.parse(readFileSync4(process.argv[3], "utf8"))).then(() => process.exit(0), (error62) => {
+if (process.argv[2] === "once") once2(JSON.parse(readFileSync6(process.argv[3], "utf8"))).then(() => process.exit(0), (error62) => {
   console.error(error62.message);
   process.exit(1);
 });
