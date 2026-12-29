@@ -3,7 +3,7 @@
   "name": "dev.roomier/rent-a-mac",
   "title": "Rent a Mac: a whole Mac mini M6 for Xcode and Safari",
   "description": "A whole Mac mini M6: US$15 a day, US$59 a week, US$139 a month. An agent orders, a person pays.",
-  "version": "1.0.16",
+  "version": "1.0.17",
   "websiteUrl": "https://roomier.dev/mac",
   "remotes": [
     {

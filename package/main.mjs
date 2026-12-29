@@ -14704,7 +14704,7 @@ function inAndOut(g, rentals) {
   if (!one) return rentals.some(ordered) ? [`A person who’s signed in can cancel here: ${page}`] : [];
   return [`To build and start an app that’s in a folder here, run this in a shell in that folder: npx -y ${brand.cli} up`, `To run something on it: ${step(g, "run_command", { run: "sw_vers", ...g.only ? rentals.filter((r) => r.machine).length > 1 && { machine: one.machine } : { machine: one.machine, project: macFolder } })}. For a shell from a terminal: npx -y ${brand.cli} ssh`, `Its desktop opens in the browser, for a person who’s signed in. They can cancel there, too: ${page}`];
 }
-var macInstructions, availableInstructions, ordered, inTurn, nothingYet, machine, macFolder, whichMac, admin, mayChoose, itsPrice, itsRights, withSudo, itsName, sees, orders, seeMacs, macs2, openTools, whenPaid, called, lengths, noneNow, macList, rentalLine, healthLine;
+var macInstructions, availableInstructions, ordered, inTurn, nothingYet, machine, macFolder, whichMac, admin, mayChoose, itsPrice, itsRights, asAsked, withSudo, itsName, sees, orders, seeMacs, macs2, openTools, whenPaid, called, lengths, noneNow, macList, rentalLine, healthLine;
 var init_macs2 = __esm({
   "packages/contract/src/tools/macs.ts"() {
     "use strict";
@@ -14739,7 +14739,8 @@ Once a person has paid, connect ${brand.site}/mcp/mac and have them sign in. The
     mayChoose = macWhole ? admin : {};
     itsPrice = (offer, every, goesOn, sudo) => `${called(offer)}, ${dollars(offer[every])} a ${every}${goesOn ? ", renews until a person cancels" : ", ends on its own"}.${itsRights(offer, sudo)}`;
     itsRights = ({ access: access2, sudo: other }, sudo) => !other ? "" : sudo ? ` ${other.access}: ${other.holds}` : ` ${access2}.`;
-    withSudo = (g, { model, sudo: other }, every, sudo) => other && !sudo ? `If the user needs sudo, order this instead, for the same price: ${step(g, "rent_mac", { mac: model, for: every, sudo: true })}` : "";
+    asAsked = (offer, sudo) => sudo && offer.sudo?.minutes ? { ...offer, minutes: offer.sudo.minutes } : offer;
+    withSudo = (g, { model, sudo: other }, every, sudo) => other && !sudo ? `If the user needs sudo, order this instead, for the same price${other.minutes ? `, usually theirs in about ${minutesWord(other.minutes)}` : ""}: ${step(g, "rent_mac", { mac: model, for: every, sudo: true })}` : "";
     itsName = external_exports.string().trim().min(1).max(60).optional().describe("What the user will call it. Ordering the same again returns the same link until it’s paid. For a second Mac, pass another name.");
     sees = "list_macs shows which ones there are, for how long and for how much.";
     orders = 'This call charges nothing: it returns a link, and only a person can add a card there. The Mac then joins this workspace as a machine. Example: {"mac": "small", "for": "day"}.';
@@ -14773,7 +14774,7 @@ Once a person has paid, connect ${brand.site}/mcp/mac and have them sign in. The
             }
             const key3 = `Your work and the Mac will then share one workspace, and your key keeps working there. To see where the order stands: ${step(g, seeMacs(g))}`;
             return { text: list([
-              `${its(macGoesOn(every))} ${whenPaid(offer)}`,
+              `${its(macGoesOn(every))} ${whenPaid(asAsked(offer, i.sudo))}`,
               withSudo(g, offer, every, i.sudo),
               nothingYet + " Next: give this link to the user and nobody else, because anyone who opens it can take over this trial. There they enter a code we email them, say what the Mac is for, and add a card.",
               to.orderPage,
@@ -14819,7 +14820,7 @@ Once a person has paid, connect ${brand.site}/mcp/mac and have them sign in. The
         return { text: list([
           "Nothing is ordered yet. A person has to open this link and pay there, so give it to the user:",
           orderPage,
-          `${itsPrice(offer, every, macGoesOn(every), i.sudo)} ${whenPaid(offer)}`,
+          `${itsPrice(offer, every, macGoesOn(every), i.sudo)} ${whenPaid(asAsked(offer, i.sudo))}`,
           withSudo(g, offer, every, i.sudo),
           `There they agree to this: “${macPurpose}”`,
           `Once it’s paid, connect this server and have the user sign in with the same email address, then run_command runs on the Mac: ${brand.site}/mcp/mac`
@@ -14834,7 +14835,7 @@ Once a person has paid, connect ${brand.site}/mcp/mac and have them sign in. The
       ...macs5.map((m) => `${m.model}: ${called(m)}, ${m.holds ?? macSize(m)}. ${m.access ? `${m.access}. ` : ""}${(m.open ?? open4).map((t2) => `${dollars(m[t2])} a ${t2}`).join(", ")}. ${whenPaid(m)}`),
       `You can rent ${macSpans(open4)} right now. Apple’s rules: one customer per Mac, for at least ${macRules.leastHours} hours, and only to develop software. If you paid and the Mac isn’t yours in time, you get your money back automatically. ${taxWords}`,
       // What the service says is true today, also for a command that has been out for a year.
-      ...macs5.flatMap((m) => m.sudo ? [`Need sudo? The same Mac for the same price: ${m.sudo.access}, ${m.sudo.holds} To order that: ${step(g, "rent_mac", { mac: m.model, for: (m.open ?? open4)[0], sudo: true })}`] : []),
+      ...macs5.flatMap((m) => m.sudo ? [`Need sudo? The same Mac for the same price: ${m.sudo.access}, ${m.sudo.holds}${m.sudo.minutes ? ` Right now it’s usually yours in about ${minutesWord(m.sudo.minutes)}.` : ""} To order that: ${step(g, "rent_mac", { mac: m.model, for: (m.open ?? open4)[0], sudo: true })}`] : []),
       ...[...new Set(macs5.map((m) => m.limits ?? macBefore))].filter(Boolean),
       ...macs5.flatMap((m) => m.leave ? [`${macs5.length > 1 ? `${m.model}: ` : ""}${m.leave}`] : []),
       `To order${macGoesOn(open4[0]) ? " a month, which renews until a person cancels" : ""}: ${step(g, "rent_mac", { mac: "small", for: open4[0] })}`
@@ -17471,7 +17472,7 @@ var init_kit2 = __esm({
     init_args();
     init_door();
     init_home();
-    version3 = false ? "0.0.0" : "1.0.16";
+    version3 = false ? "0.0.0" : "1.0.17";
     run2 = `npx -y ${brand.cli}`;
     way2 = (args) => ({ site: args.one("site"), key: args.one("key"), source: args.one("source"), quiet: args.has("quiet") });
     hasKey = (args) => !!(args.one("key") || process.env[`${brand.short.toUpperCase()}_KEY`] || load().keys[site(args.one("site"))]);
@@ -18620,17 +18621,17 @@ async function applesTools() {
   })().catch(() => void 0) };
   return filled.file;
 }
-function onMac({ work, home: home4, node: node3, port: port2, env: env3, said: said3, shut: shut2, apart: apart2, whole: whole2, reads: reads5, apples }) {
-  const beside = dirname8(home4), others = apart2 ? apart2.others() : whole2 ? DOORS.filter((p) => p !== port2).flatMap((p) => [p, p + WEB]) : [];
-  const q9 = (p) => JSON.stringify(p), all2 = (paths) => paths.map((p) => `(subpath ${q9(p)})`).join(""), mine2 = all2([work, home4, ...apart2?.own ? OWN.map((d) => join15(apart2.own, d)) : []]);
+function onMac({ work, home: home4, node: node3, port: port2, env: env3, said: said3, shut: shut2, apart: apart3, whole: whole2, reads: reads5, apples }) {
+  const beside = dirname8(home4), others = apart3 ? apart3.others() : whole2 ? DOORS.filter((p) => p !== port2).flatMap((p) => [p, p + WEB]) : [];
+  const q9 = (p) => JSON.stringify(p), all2 = (paths) => paths.map((p) => `(subpath ${q9(p)})`).join(""), mine2 = all2([work, home4, ...apart3?.own ? OWN.map((d) => join15(apart3.own, d)) : []]);
   const theirs3 = all2([dirname8(homedir6()), place3, "/Users", "/private/var/folders", "/private/tmp", "/private/var/tmp", "/Volumes", "/Library/Keychains", "/opt/homebrew/var", "/usr/local/var"]);
-  const profile = `(version 1)(allow default)(deny network*)(allow network-outbound (remote ip "localhost:${apart2 || whole2 ? "*" : port2}"))${shuts(others)}(allow network-bind network-inbound (local ip "localhost:*"))
+  const profile = `(version 1)(allow default)(deny network*)(allow network-outbound (remote ip "localhost:${apart3 || whole2 ? "*" : port2}"))${shuts(others)}(allow network-bind network-inbound (local ip "localhost:*"))
 (deny file-write*)(allow file-write* ${mine2}(literal "/dev/null")(literal "/dev/tty")(literal "/dev/stdout")(literal "/dev/stderr")(regex #"^/dev/fd/"))
-(deny file-read* file-link ${theirs3})(allow file-read-metadata ${theirs3})(allow file-read* file-link ${mine2})${apples ? `(allow file-read* (literal ${q9(apples)}))` : ""}${reads5 ? `(allow file-read* ${all2([reads5])})` : ""}${node3 ? `(allow file-read* ${all2([`${node3}/bin`, `${node3}/lib/node_modules/npm`])})` : ""}${apart2 ? "" : `(deny file-read-data (literal ${q9(beside)}))(allow file-read-data (literal ${q9(join15(beside, MARK))}))`}
+(deny file-read* file-link ${theirs3})(allow file-read-metadata ${theirs3})(allow file-read* file-link ${mine2})${apples ? `(allow file-read* (literal ${q9(apples)}))` : ""}${reads5 ? `(allow file-read* ${all2([reads5])})` : ""}${node3 ? `(allow file-read* ${all2([`${node3}/bin`, `${node3}/lib/node_modules/npm`])})` : ""}${apart3 ? "" : `(deny file-read-data (literal ${q9(beside)}))(allow file-read-data (literal ${q9(join15(beside, MARK))}))`}
 (deny process-info*)(allow process-info* (target self)(target same-sandbox))(deny signal)(allow signal (target self)(target same-sandbox))(deny appleevent-send)(deny job-creation)(deny lsopen)(deny user-preference-read)
 (deny mach-lookup)(allow mach-lookup ${SERVICES.map((n2) => `(global-name ${q9(n2)})`).join("")}(global-name-regex #"^[A-Za-z.]+\\.MachPortRendezvousServer\\.[0-9]+$"))`;
   const vars = { ...env3({ home: home4, port: port2, temporary: home4, path: "/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin", node: node3 }), LANG: "en_US.UTF-8", MAC_CHROMIUM_TMPDIR: home4 };
-  if (apart2) return { env: { PATH: "/usr/bin:/bin" }, said: said3, wrap: (line7) => apart2.starts(vars, "/usr/bin/sandbox-exec", "-p", profile, "/bin/sh", "-c", line7), end: (how2) => apart2.end(how2), close: shut2, ends: () => apart2.end() };
+  if (apart3) return { env: { PATH: "/usr/bin:/bin" }, said: said3, wrap: (line7) => apart3.starts(vars, "/usr/bin/sandbox-exec", "-p", profile, "/bin/sh", "-c", line7), end: (how2) => apart3.end(how2), close: shut2, ends: () => apart3.end() };
   writeFileSync8(join15(beside, MARK), "");
   return { env: vars, said: said3, wrap: (line7) => ({ program: "/usr/bin/sandbox-exec", args: ["-p", profile, "/bin/sh", "-c", line7] }), ends: () => endAll(beside), close: async () => {
     await shut2();
@@ -18703,11 +18704,11 @@ var init_browsers = __esm({
 import { existsSync as existsSync15 } from "node:fs";
 import { mkdir as mkdir3, realpath as realpath2 } from "node:fs/promises";
 import { dirname as dirname9, join as join17 } from "node:path";
-async function box(folder2, tools3, apart2, as, { place: place6, first, reads: reads5 } = {}) {
+async function box(folder2, tools3, apart3, as, { place: place6, first, reads: reads5 } = {}) {
   if (!canBox()) throw new Refused("Commands are off on this computer: it can’t sandbox them safely.");
-  const laid3 = apart2 && await apart2.fill(folder2, existsSync15(join17(tools3.folder, "home")) ? join17(tools3.folder, "home") : void 0), work = laid3?.work ?? await realpath2(folder2), home4 = laid3?.home ?? join17(place6 ?? dirname9(work), "home"), node3 = first ?? besideNode();
-  if (!laid3) await mkdir3(home4, { recursive: true });
-  const opens3 = (port2) => door2({ allow: tools3.own.hosts, names: tools3.own.names, port: port2, behindWall: tools3.own.behindWall, went: tools3.went }), way5 = !apart2 && tools3.own.whole && process.platform === "darwin" ? await oneOf(DOORS, opens3) : await opens3(apart2?.account.door);
+  const laid4 = apart3 && await apart3.fill(folder2, existsSync15(join17(tools3.folder, "home")) ? join17(tools3.folder, "home") : void 0), work = laid4?.work ?? await realpath2(folder2), home4 = laid4?.home ?? join17(place6 ?? dirname9(work), "home"), node3 = first ?? besideNode();
+  if (!laid4) await mkdir3(home4, { recursive: true });
+  const opens3 = (port2) => door2({ allow: tools3.own.hosts, names: tools3.own.names, port: port2, behindWall: tools3.own.behindWall, went: tools3.went }), way5 = !apart3 && tools3.own.whole && process.platform === "darwin" ? await oneOf(DOORS, opens3) : await opens3(apart3?.account.door);
   const said3 = () => {
     const no2 = [.../* @__PURE__ */ new Set([tools3.went?.full ?? "", ...way5.closed.map((c) => c.why)])].filter(Boolean).slice(0, 3);
     return no2.length ? `
@@ -18749,8 +18750,8 @@ ${no2.join("\n")}` : "";
   };
   const browsers = atHand(tools3.own.cloud);
   if (browsers.length) await lay2(home4);
-  const apples = process.platform === "darwin" && !apart2 ? await applesTools() : void 0;
-  const room = { work, ...as && { as }, ...apples && { apples }, home: await realpath2(home4), node: node3, browsers, port: way5.port, shut: way5.close, said: said3, env: env3, apart: apart2, whole: tools3.own.whole, ...reads5 && { reads: await realpath2(reads5) } };
+  const apples = process.platform === "darwin" && !apart3 ? await applesTools() : void 0;
+  const room = { work, ...as && { as }, ...apples && { apples }, home: await realpath2(home4), node: node3, browsers, port: way5.port, shut: way5.close, said: said3, env: env3, apart: apart3, whole: tools3.own.whole, ...reads5 && { reads: await realpath2(reads5) } };
   return { ...await (process.platform === "darwin" ? onMac(room) : onLinux(room)), at: work, home: home4, port: way5.port, alone: way5.shutAll };
 }
 async function oneOf(ports, opens3) {
@@ -19314,7 +19315,7 @@ async function pair2(base4, as, name2, why2, asks3, again3 = `npx -y ${brand.cli
     });
   }
   const link2 = trial ? `${p.url}/${trial}` : p.url;
-  const first = fresh && !!asks3?.takes, alone3 = !somebody(), behind2 = !!process.env[WAITS];
+  const alone3 = !somebody(), behind2 = !!process.env[WAITS], first = fresh && (!!asks3?.takes || as === "key" && alone3);
   if (behind2 && fresh) throw new Problem("not_signed_in", "What this computer would be asked for has changed.", `Run ${again3} there again`);
   if (!behind2 && p.pid) change((h) => {
     delete h.pairing?.[at4]?.pid;
@@ -19343,7 +19344,7 @@ ${alone3 && !first ? `This waits ${ALONE} seconds. The link works until ${by2}: 
     }
     await sleep2(2e3);
   }
-  if (first && alone3) {
+  if (first && alone3 && asks3?.takes) {
     const pid = stays2();
     if (pid) {
       change((h) => {
@@ -19354,7 +19355,7 @@ ${alone3 && !first ? `This waits ${ALONE} seconds. The link works until ${by2}: 
     }
   }
   if (new Date(p.until) <= /* @__PURE__ */ new Date()) throw new Problem("not_signed_in", `Nobody said yes in time at ${link2}`, `Run ${again3} for a new link`);
-  throw new Problem("not_signed_in", `Nobody has said yes yet at ${link2}`, first ? `Give the user this link now: ${link2}. It has to show the code ${p.code}. Then run ${again3} there again right away, without waiting for them: it goes on by itself once they say yes.` : `The link works until ${by2}. Have a person open it and say yes, then run ${again3} by then`);
+  throw new Problem("not_signed_in", `Nobody has said yes yet at ${link2}`, first ? `Give the user this link now: ${link2}. It has to show the code ${p.code}. Then run ${again3}${as === "machine" ? " there again" : again3.endsWith(" again") ? "" : " again"} right away, without waiting for them: it goes on by itself once they say yes.` : `The link works until ${by2}. Have a person open it and say yes, then run ${again3} by then`);
 }
 var ALONE, WAITS, waitLog, saidNo;
 var init_pair = __esm({
@@ -19664,7 +19665,7 @@ async function up(says4 = () => {
   return state2;
 }
 async function disconnect(base4) {
-  const was = settings4(), wasApart = isMac2() ? settings3() : null, apart2 = isMac2() && (here() || accounts2().length > 0);
+  const was = settings4(), wasApart = isMac2() ? settings3() : null, apart3 = isMac2() && (here() || accounts2().length > 0);
   stopService();
   if (load().wrote?.some((w) => w.what === "stays")) stayNoMore();
   for (const path of [settingsPath(), statePath(), partsFolder(), join22(folder(), "browsers"), log(), waitLog()]) rmSync9(path, { recursive: true, force: true });
@@ -19686,7 +19687,7 @@ async function disconnect(base4) {
     delete h.pairing?.[`${base4} machine`];
   });
   if (left2 && !Object.keys(left2.keys).length && !left2.wrote?.length && !Object.keys(left2.pairing ?? {}).length) forget();
-  if (apart2) {
+  if (apart3) {
     rest();
     const stayed2 = await remove().catch((error2) => {
       if (error2 instanceof Problem) throw new Problem(error2.code, `${error2.message} This computer takes no projects any more, but the accounts and the program for them are still on it.`, `To remove them, run it on that Mac itself, in the Terminal app: npx -y ${brand.cli} connect --stop`);
@@ -20141,7 +20142,7 @@ import { fileURLToPath } from 'node:url'
 void start(dirname(fileURLToPath(import.meta.url)), process.argv[2], process.argv[3])
 `;
     laid2 = () => join24(at3(), "version");
-    version5 = false ? "0.0.0" : "1.0.16";
+    version5 = false ? "0.0.0" : "1.0.17";
     withWord = /^-[BbcDEeFIiJLlmOoPpQRSWw]$/;
   }
 });
@@ -20900,16 +20901,16 @@ function land(c, root, since, went, changed) {
     return f.link !== void 0 ? was.isSymbolicLink() && readlinkSync3(to) === f.link : was.isFile() && was.size === f.size && !((was.mode ^ f.mode) & (went(f.path) ? 511 : 73)) && (f.like ? hashOf(readFileSync19(to)) === f.like.hash : readFileSync19(to).equals(c.data.get(f.path)));
   })), gone3 = c.gone.filter((p) => may3(p, () => false, true));
   if (over3.size) throw new Stays(`it would change ${[...over3][0]}, and only this laptop may do that`, void 0, void 0, [...over3]);
-  const made4 = [], laid3 = [];
+  const made4 = [], laid4 = [];
   try {
     for (const f of files4) {
       for (const up3 of above(f.path).reverse()) if (!look3(up3)) {
         mkdirSync16(join28(root, up3));
         made4.push(up3);
       }
-      const to = join28(root, f.path), next = join28(dirname14(to), `.${process.pid}-${laid3.length}.part`);
+      const to = join28(root, f.path), next = join28(dirname14(to), `.${process.pid}-${laid4.length}.part`);
       rmSync12(next, { force: true });
-      laid3.push([next, to]);
+      laid4.push([next, to]);
       if (f.link !== void 0) symlinkSync(f.link, next);
       else if (f.like) {
         copyFileSync4(join28(root, f.like.path), next, constants.COPYFILE_FICLONE);
@@ -20924,14 +20925,14 @@ function land(c, root, since, went, changed) {
       }
     }
   } catch (e) {
-    for (const [next] of laid3) rmSync12(next, { force: true });
+    for (const [next] of laid4) rmSync12(next, { force: true });
     for (const up3 of made4.reverse()) try {
       rmdirSync2(join28(root, up3));
     } catch {
     }
     throw e;
   }
-  for (const [next, to] of laid3) renameSync7(next, to);
+  for (const [next, to] of laid4) renameSync7(next, to);
   for (const path of gone3) {
     rmSync12(join28(root, path), { force: true });
     for (const up3 of above(path)) try {
@@ -23575,7 +23576,7 @@ function now(root) {
     }
     git3(root, ["add", "-u", ":/"], { env: env3 });
     const top = git3(root, ["rev-parse", "--show-toplevel"]), list6 = (...args) => git3(top, args, { env: env3 }).split("\0").filter(Boolean);
-    const every = [...list6("ls-files", "-z"), ...list6("ls-files", "-o", "--exclude-standard", "-z")], asked3 = keeps(top, every), went = [];
+    const every = [...list6("ls-files", "-z"), ...list6("ls-files", "-o", "--exclude-standard", ...apart2, "-z")], asked3 = keeps(top, every), went = [];
     const secret2 = (p) => {
       if (!lstatSync7(join36(top, p), { throwIfNoEntry: false })?.isFile()) return false;
       const data = readFileSync27(join36(top, p));
@@ -23590,7 +23591,7 @@ function now(root) {
     };
     const changed = list6("diff", "--cached", "--name-only", "--no-renames", "--diff-filter=AMT", "-z", "HEAD").filter((p) => secret2(p) && !had(p));
     if (changed.length) git3(top, ["reset", "-q", "HEAD", "--pathspec-from-file=-", "--pathspec-file-nul"], { env: env3, input: changed.map((p) => `:(literal)${p}`).join("\0") });
-    const fresh = list6("ls-files", "-o", "--exclude-standard", "-z"), left2 = [...changed, ...fresh.filter((p) => {
+    const fresh = list6("ls-files", "-o", "--exclude-standard", ...apart2, "-z"), left2 = [...changed, ...fresh.filter((p) => {
       const s2 = lstatSync7(join36(top, p), { throwIfNoEntry: false });
       return !s2 || !(s2.isFile() || s2.isSymbolicLink()) || secret2(p);
     })];
@@ -23733,14 +23734,15 @@ async function bring(b, way5) {
     if (first.node) text5.push("", `This project needs Node.js, and ${r.name} doesn’t have it yet. ${node3 ? `Install it there once: ${ssh} "${node3}"` : `How to install it: ${brand.site}/docs/runner#homebrew-and-node-js`}`);
     text5.push(...first.node ? [] : [""], `${first.node ? "After that, run" : "Run"} anything there: ${ssh} "cd ${quoted4(first.at ? `${at4}/${first.at}` : at4)} && ${first.run}"`, `Get it back: ${pulls()}`);
     if (here3.along.length) text5.push(`Already in this project’s Git history, so ${here3.along.length === 1 ? "it" : "they"} came along: ${some2(here3.along)}. These can hold secrets.`);
-    if (here3.left.length) text5.push(`Stayed here, because these can hold secrets: ${some2(here3.left)}. To copy one over: scp ${here3.left[0]} ${r.host}:${at4}/${here3.left[0]}`);
+    const one = here3.left.find(plain7), arg = (path) => /^[\w./@:+-]+$/.test(path) ? path : `"${path}"`;
+    if (here3.left.length) text5.push(`Stayed here, because these can hold secrets: ${some2(here3.left)}.${one ? ` To copy one over: scp ${arg(one)} ${arg(`${r.host}:${at4}/${one}`)}` : ""}`);
   }
   if (here3) text5.push(...keptSays(here3.named));
   if (data.agent) text5.push("Your agents’ settings, hooks, MCP servers and sign-ins stayed here too, because they can hold keys.");
   if (r.fresh && all2) say2(`From now on "ssh ${r.host}" works here.`);
   return { text: text5.join("\n"), code: 0, data };
 }
-var run6, q5, MARK2, some2, many2, isIn2, maybe, whyNot2, look2, put3, kits, never2, topOf, nameOf2, keptSays;
+var run6, q5, MARK2, some2, many2, laid3, apart2, isIn2, maybe, whyNot2, look2, put3, kits, never2, topOf, nameOf2, keptSays;
 var init_bring = __esm({
   "packages/cli/src/bring.ts"() {
     "use strict";
@@ -23756,6 +23758,8 @@ var init_bring = __esm({
     MARK2 = "refs/brought";
     some2 = (names5, n2 = 4) => names5.slice(0, n2).join(", ") + (names5.length > n2 ? ` and ${names5.length - n2} more` : "");
     many2 = (n2, one, more = one + "s") => `${n2} ${n2 === 1 ? one : more}`;
+    laid3 = ["node_modules", ".venv", "__pycache__", "DerivedData", ".DS_Store"];
+    apart2 = laid3.flatMap((name2) => ["-x", name2]);
     isIn2 = (at4, commit2) => !!commit2 && spawnSync8("git", ["merge-base", "--is-ancestor", commit2, "HEAD"], { cwd: at4, stdio: "ignore" }).status === 0;
     maybe = (at4, ...args) => {
       try {
@@ -23777,6 +23781,7 @@ git config --global user.email >/dev/null || echo 'who no'
 mkdir -p "$d" && cd "$d" || exit 3
 if [ ! -d .git ]; then [ -z "$(ls -A)" ] || { echo 'is other'; exit 0; }; git init -q; git config brought.from "$from"; git config receive.shallowUpdate true; fi
 [ "$(git config brought.from)" = "$from" ] || { echo 'is other'; exit 0; }
+mkdir -p .git/info; for p in ${laid3.join(" ")}; do grep -qxF "$p" .git/info/exclude 2>/dev/null || echo "$p" >> .git/info/exclude; done
 last=$(git rev-parse -q --verify ${MARK2}/last) || {
   # Another folder of the same project lies here already, as with git worktree: what it has need not come over again. It's a copy, so either folder can go later. It counts only when nothing in it is missing: that folder may be tidying itself this moment, and what this name promises is never sent.
   [ -z "$first" ] || git rev-parse -q --verify ${MARK2}/near >/dev/null || for o in $(ls -td "$HOME"/work/*/.git 2>/dev/null); do
@@ -24531,6 +24536,8 @@ ${THEN}
       `One step needs a person: signing in to Apple. Apple gives Xcode only to someone who’s signed in, and a free Apple account is enough.`,
       `1. Open the Mac’s screen: ${screen}`,
       `2. Safari is open there, on Apple’s own page. Sign in, and Xcode${x.version ? ` ${x.version}` : ""} downloads by itself${x.gb ? `, ${x.gb} GB` : ""}. If Safari or macOS asks, click Allow.`,
+      // Somebody who agreed to it stood before that page and thought they had to pay (xtool, issue 207, March 2026).
+      `New to Apple’s developer site with that account? Then Apple shows its free agreement first. Accept it. If nothing downloads after that, or it says “Your account can’t access this page”, paste this into the same Safari: ${x.page}`,
       `That’s all. The Mac notices, installs it and goes on. Your password goes to Apple, and to nobody else.`,
       `To skip this step on every Mac you’ll ever have: download that file once on your own computer, from ${x.page}, and pass it: ${run7} --xcode ~/Downloads/${x.file}`
     );
