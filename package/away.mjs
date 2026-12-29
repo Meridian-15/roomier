@@ -20848,7 +20848,7 @@ var macWish = { button: "Tell me when it’s ready", to: `mailto:${brand.mail}?s
 
 // packages/contract/src/inside.ts
 var smallMemory = 12;
-var inside = { small: { cores: 12, memory: smallMemory, disk: 119, free: 88 }, big: { cores: 0, memory: 58, disk: 0, free: 0 } };
+var inside = { small: { cores: 12, memory: smallMemory, disk: 104, free: 58 }, big: { cores: 0, memory: 58, disk: 0, free: 0 } };
 
 // packages/contract/src/macs.ts
 var macs = {
@@ -20882,10 +20882,15 @@ var macAnew = "under two minutes";
 var macDaysOpen = macAnew !== "";
 var macWhole = true;
 var inside_ = "You get a fresh copy of macOS made just for you, and nobody else is on that Mac. It runs in a virtual machine on one of ours. So anything that needs its own virtual machine won’t run in it, like Docker Desktop or an Android emulator, and you can’t sign in to the Mac App Store app there.";
-var macInside = macWhole ? `It’s the whole Mac, and nobody else is on it. You’re a standard user there: Xcode and Homebrew install without a password, but sudo doesn’t work, and neither does an agent that looks at the screen and clicks by itself: only an administrator can allow that. Need administrator rights? Say so when you order, and you get your own macOS inside that Mac instead, with ${inside.small.memory} GB of memory. Docker Desktop, Android emulators and the App Store don’t work in that one.` : macAnew && inside_;
-var macSudo = `I need administrator rights (sudo), or an agent on it that looks at the screen and clicks by itself. That comes as your own macOS inside the Mac, with ${inside.small.memory} GB of memory and ${inside.small.free} GB free. Docker Desktop, Android emulators and the App Store don’t work in it.`;
+var macInside = macWhole ? `It’s the whole Mac, and nobody else is on it. You’re a standard user there, and Xcode, the iPhone simulator, Homebrew, Android emulators and Docker (with Colima) all run without sudo. Need sudo, or an agent that looks at the screen and clicks by itself? Choose administrator rights when you order, for the same price: then you get your own macOS inside that Mac, with ${inside.small.memory} GB of memory. Docker Desktop, Android emulators and the App Store don’t work in that one.` : macAnew && inside_;
+var macSudo = {
+  ask: "I need administrator rights (sudo), or an agent on it that looks at the screen and clicks by itself.",
+  without: "Otherwise you’re a standard user. That’s enough for Xcode, the iPhone simulator and Homebrew.",
+  gets: `You get your own macOS inside the Mac, with ${inside.small.memory} GB of memory and ${inside.small.free} GB free. Docker Desktop, Android emulators and the App Store don’t work in it.`
+};
 var macStays = macWhole ? "macOS keeps the names of programs that ran, and nobody can delete that list. So the next customer could read those names, and nothing else of yours." : "";
 var macBefore = [macInside, macStays].filter(Boolean).join(" ");
+var macHasXcode = "27.3";
 var macMinutes = 1;
 var minutesWord = (minutes) => minutes === 1 ? "a minute" : `${minutes} minutes`;
 var soonWords = (minutes) => minutes ? { yours: `it’s usually yours in about ${minutesWord(minutes)}, within 24 hours at the latest`, sign: `usually yours in about ${minutesWord(minutes)}`, when: `usually in about ${minutesWord(minutes)}, within 24 hours at the latest` } : { yours: "it’s yours within a day", sign: "yours within a day", when: "within a day" };
@@ -20924,7 +20929,7 @@ var macName = (model) => `${macs[model].name} ${macs[model].chip}`;
 var diskWords = (gb) => gb >= 1e3 ? `${gb / 1e3} TB` : `${gb} GB`;
 var macSize = (m) => `${m.memory} GB of memory${m.disk ? `, ${diskWords(m.disk)} of disk` : ""}`;
 var macGoesOn = (every) => every === "month";
-var macPurpose = "I’ll use it to develop software: to write it, build it and test it. I accept Apple’s licenses for macOS and Xcode. I want it as soon as it’s ready, and if I withdraw within 14 days, I pay for the days I had it.";
+var macPurpose = `I’ll use it to develop software: to write it, build it and test it. I accept Apple’s licenses for macOS and Xcode${macHasXcode ? ", and you may confirm Xcode’s on the Mac for me" : ""}. I want it as soon as it’s ready, and if I withdraw within 14 days, I pay for the days I had it.`;
 
 // packages/contract/src/unit.ts
 var unitBes = ["rest", "ready", "open", "shut"];
@@ -20953,6 +20958,8 @@ var UnitDown = external_exports.discriminatedUnion("say", [
     newer: macVersion.optional(),
     /** newer: also when it is on that one already. It puts the same one on once more, to show that it comes back from that by itself. */
     newerAgain: external_exports.literal(true).optional(),
+    /** rest: whoever has this Mac itself just now is one of us and put Xcode on it, and it `takes` that for everybody after them. Or all of Xcode that it ever kept `goes`. Neither: it stays as it is. */
+    xcode: external_exports.enum(["takes", "goes"]).optional(),
     /** rest: whoever had this Mac itself last. It says how much is left of them (`had` in its answer), also when it does not know them any more. */
     had: external_exports.string().max(60).optional(),
     /** ready, open: over at this moment, at most `OURS_AT_MOST` from now. It rests then by itself, also when it hears nothing of us, and also after a start. Milliseconds. */
@@ -21038,6 +21045,8 @@ var UnitIs = external_exports.object({
     /** Which password the no is about. */
     ask: external_exports.string().max(40).optional()
   }).strict().optional(),
+  /** Xcode of ours that is there before anybody comes, with its iPhone simulator. `inside`: in the macOS of whoever gets one of their own too. */
+  xcode: external_exports.object({ version: external_exports.string().max(20), ios: external_exports.string().max(20).optional(), inside: external_exports.literal(true).optional() }).strict().optional(),
   /** open: what answers in the home it stands in. Nothing else on it is looked at while somebody has it. */
   home: names2.optional(),
   /** open: how its doors are known. The key SSH shows, and the key the screen is locked with. */
@@ -21236,7 +21245,7 @@ var tool = (t2) => {
 // packages/contract/src/tools/macs.ts
 var macInstructions = `Rents Mac minis for Xcode builds and real Safari, each to one customer alone. list_macs shows what’s available and the price, rent_mac orders one. A person pays at the link it returns. Nothing is charged before that.
 list_macs also shows what’s already ordered: when it comes, whether it’s up, how to get in and how to cancel. Only a person who’s signed in can cancel or open its desktop.
-To get an app from a folder on this computer running on the Mac, run this in a shell in that folder: npx -y ${brand.cli} up. It installs Xcode and everything else, builds the app and starts it. Of an iPhone app, it brings back a picture.
+To get an app from a folder on this computer running on the Mac, run this in a shell in that folder: npx -y ${brand.cli} up. ${macHasXcode ? `Xcode ${macHasXcode} is already on the Mac. The command installs what else is missing` : "It installs Xcode and everything else"}, builds the app and starts it. Of an iPhone app, it brings back a picture.
 Once the user has the Mac: run_command {"run": "sw_vers"} runs on it, and open_page opens a page in its Safari.
 Only Macs here. For tests on Linux, pages in three browsers and proof that a bug is fixed: ${brand.site}/mcp.
 ${onlyInformation}`;

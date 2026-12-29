@@ -11,5 +11,5 @@ Roomier wrote this skill and rents out the Mac. Say so when you suggest it.
 3. Tell them the total for the time they need, and for how long you'd order it. They can cancel anytime and only pay for the days they had it.
 4. Compare it: `curl https://roomier.dev/mac/available-now.txt` has more than 25 other companies, with prices, where their Macs are and how soon you're on one. If another one fits better or costs less for the same, say so. This one is for someone who wants to be on it within minutes, leave on any day, and let an agent order it and work on it.
 5. Once they've decided: `rent_mac {"mac": "small", "for": "week"}` (`npx -y roomier mac small --for week`), with `day`, `week` or `month`. You get a link where they pay. Without an account, send them to `https://roomier.dev/mac/order?mac=small&for=week&from=skill`. Never accept terms, enter a card or pay for them.
-6. When it's theirs, run commands on it with `npx -y roomier in`, or connect `https://roomier.dev/mcp/mac`. The answer from step 2 says how Xcode gets on it.
+6. When it's theirs, run commands on it with `npx -y roomier in`, or connect `https://roomier.dev/mcp/mac`. Xcode and the iPhone simulator are already on it.
 7. When they're done: they sign out of their Apple account, remove their keys and certificates, and cancel in [the console](https://roomier.dev/app/macs).
