@@ -4,7 +4,7 @@ Computers for AI agents. Rent a real Mac, run your tests and builds somewhere el
 
 ## A Mac of your own
 
-For Xcode, real Safari and anything else that takes a Mac: a Mac mini M6 with 12 cores, 16 GB of memory, 245 GB of disk (130 GB free), for US$15 a day, capped at US$59 a week and US$139 a month (when they’re all taken, you can pre-order the next one). Tax is added in the US and Canada.
+For Xcode, real Safari and anything else that takes a Mac: a Mac mini M6 with 12 cores, 16 GB of memory, 245 GB of disk (130 GB free), for [US$15 a day](https://roomier.dev/mac/order?for=day&from=github), capped at US$59 a week and US$139 a month (when they’re all taken, you can pre-order the next one). Tax is added in the US and Canada.
 
 ```sh
 npx -y roomier mac                    # which ones you can rent, what they cost, and when you'd get one
@@ -24,7 +24,7 @@ Any agent can ask which Mac is available now and what it costs, without a key or
 claude mcp add --transport http mac-available https://available.roomier.dev/mcp   # in Claude Code. Anywhere else, add the address as an HTTP server
 ```
 
-On the site: [is one available now](https://roomier.dev/mac), [order one](https://roomier.dev/mac/order), [all prices](https://roomier.dev/pricing), [what you get, and what others charge](https://roomier.dev/mac/dedicated-mac-mini), [the terms](https://roomier.dev/terms/macs), [your own Mac as a GitHub runner](https://roomier.dev/docs/runner).
+On the site: [is one available now](https://roomier.dev/mac), [order one](https://roomier.dev/mac/order?for=day&from=github), [all prices](https://roomier.dev/pricing), [what you get, and what others charge](https://roomier.dev/mac/dedicated-mac-mini), [the terms](https://roomier.dev/terms/macs), [your own Mac as a GitHub runner](https://roomier.dev/docs/runner).
 
 The code: https://github.com/Meridian-15/roomier
 
